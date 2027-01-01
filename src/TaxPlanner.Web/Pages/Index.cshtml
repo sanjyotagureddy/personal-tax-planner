@@ -11,7 +11,8 @@
     var consultingGross = r.ConsultingSummary?.GrossReceipts ?? 0m;
     var consultingProfit = r.ConsultingSummary?.TaxableProfitUsed ?? 0m;
     var cgTotal = winner.SpecialRateStcgEquity + winner.SpecialRateOtherLtcg + winner.SpecialRateLtcgEquity + winner.SlabRateCapitalGains;
-    var otherEntriesTotal = Model.Workspace.OtherIncomeEntries?.Sum(e => e.Amount) ?? 0m;
+    var otherEntriesTotal = Model.Workspace.OtherIncomeEntries?.Sum(e => e.Type == OtherIncomeType.HouseProperty
+        ? HousePropertyCalculator.Calculate(e.Amount, e.HouseProperty!).Income : e.Amount) ?? 0m;
     var totalIncomeMix = s.BaseSalaryGross + winner.BonusIncome + consultingProfit + cgTotal + otherEntriesTotal;
     var mixDenom = Math.Max(1m, totalIncomeMix);
     var ctcTotal = Math.Max(1m, s.AnnualCtc);
@@ -54,6 +55,8 @@
         <div class="kpi-value">@r.RecommendedRegime Regime</div>
         <div class="kpi-sub">Saves @FormatInr.Currency(r.AnnualSavings) / yr</div>
     </div>
+    @if (r.ActiveSources.HasSalary)
+    {
     <div class="card">
         @{
             var dashGross = s.BaseSalaryGross + winner.BonusIncome;
@@ -64,6 +67,7 @@
         <div class="kpi-value">@FormatInr.Currency(dashMonthlyExBonus)</div>
         <div class="kpi-sub">TDS credited: @FormatInr.Currency(winner.TdsPaid)</div>
     </div>
+    }
     <div class="card">
         <div class="kpi-label">Declared Deductions</div>
         <div class="kpi-value">@FormatInr.Currency(Model.DeclaredDeductionsTotal)</div>

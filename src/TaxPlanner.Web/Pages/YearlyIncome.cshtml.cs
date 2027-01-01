@@ -163,7 +163,9 @@ public sealed class YearlyIncomeModel(ITaxYearContext taxYearContext) : PageMode
                 .Sum(l => l.SaleValue - l.BuyCost - l.TransferExpenses);
             var mOther = otherEntries
                 .Where(o => o.Date.Year == year && o.Date.Month == month)
-                .Sum(o => o.Amount);
+                .Sum(o => o.Type == OtherIncomeType.HouseProperty
+                    ? HousePropertyCalculator.Calculate(o.Amount, o.HouseProperty!).GrossRent
+                    : o.Amount);
             var mTds = payments
                 .Where(p => p.Type == TaxPaymentType.Tds && p.Date.Year == year && p.Date.Month == month)
                 .Sum(p => p.Amount)
@@ -227,7 +229,8 @@ public sealed class YearlyIncomeModel(ITaxYearContext taxYearContext) : PageMode
         ConsultingTaxable = Result.ConsultingSummary?.TaxableProfitUsed ?? 0m;
         CapitalGainsRealized = lots.Where(l => l.SellDate.HasValue).Sum(l => l.SaleValue - l.BuyCost - l.TransferExpenses);
         CapitalGainsTaxable = winner.SlabRateCapitalGains + winner.SpecialRateStcgEquity + winner.SpecialRateOtherLtcg + winner.SpecialRateLtcgEquity;
-        OtherEntriesTotal = otherEntries.Sum(o => o.Amount);
+        OtherEntriesTotal = otherEntries.Sum(o => o.Type == OtherIncomeType.HouseProperty
+            ? HousePropertyCalculator.Calculate(o.Amount, o.HouseProperty!).GrossRent : o.Amount);
         OneOffOtherTotal = Workspace.Settings.OtherTaxableIncome;
         TotalAllSourcesGross = TotalSalaryGross + BonusAmount + ConsultingGross + Math.Max(0m, CapitalGainsRealized) + OtherEntriesTotal + OneOffOtherTotal;
     }

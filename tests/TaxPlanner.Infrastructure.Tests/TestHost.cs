@@ -33,7 +33,8 @@ internal sealed class TestHost : IAsyncDisposable
         services.AddApplication();
         services.AddInfrastructure(dataDirectory, Path.Combine(AppContext.BaseDirectory, "rules"));
         var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
-        await provider.GetRequiredService<MigrationRunner>().MigrateAsync();
+        await using var scope = provider.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<MigrationRunner>().MigrateAsync();
         return new TestHost(provider, dataDirectory);
     }
 

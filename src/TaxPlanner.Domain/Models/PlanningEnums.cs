@@ -91,7 +91,8 @@ public enum OtherIncomeType
     SavingsInterest,
     FdInterest,
     Dividend,
-    OtherSlab
+    OtherSlab,
+    HouseProperty
 }
 
 public enum AgeBracket

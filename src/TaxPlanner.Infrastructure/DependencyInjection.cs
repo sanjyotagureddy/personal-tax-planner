@@ -15,9 +15,10 @@ public static class DependencyInjection
     {
         var store = DataStoreOptions.Create(dataDirectory);
         services.AddSingleton(store);
-        services.AddSingleton<IDataStoreInfo, DataStoreInfo>();
-        services.AddSingleton<SqliteConnectionFactory>();
-        services.AddSingleton<MigrationRunner>();
+        services.AddSingleton(_ => new PersonStoreCatalog(store));
+        services.AddScoped<IDataStoreInfo, DataStoreInfo>();
+        services.AddScoped<SqliteConnectionFactory>();
+        services.AddScoped<MigrationRunner>();
         services.AddSingleton<IBackupCodec, BackupCodec>();
         services.AddSingleton<IBrokerStatementImporter, StatementImports.BrokerStatementImporter>();
         services.AddSingleton<IRuleCatalog>(_ => new FileRuleCatalog(rulesDirectory));
@@ -53,10 +54,9 @@ public static class DependencyInjection
     public static async Task InitializeDataStoreAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(services);
-        await services.GetRequiredService<MigrationRunner>().MigrateAsync(cancellationToken).ConfigureAwait(false);
-
         await using var scope = services.CreateAsyncScope();
         var sp = scope.ServiceProvider;
+        await sp.GetRequiredService<MigrationRunner>().MigrateAsync(cancellationToken).ConfigureAwait(false);
         var catalog = sp.GetRequiredService<IRuleCatalog>();
         var defaultTaxYear = TaxYearContext.LatestRuleYear(catalog).ToString();
 

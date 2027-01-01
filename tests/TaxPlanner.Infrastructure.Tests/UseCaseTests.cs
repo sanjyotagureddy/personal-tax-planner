@@ -2,6 +2,7 @@ using TaxPlanner.Application;
 using TaxPlanner.Application.Abstractions;
 using TaxPlanner.Application.Features.Backup;
 using TaxPlanner.Application.Features.Hra;
+using TaxPlanner.Application.Features.Income;
 using TaxPlanner.Application.Features.Planner;
 using TaxPlanner.Application.Features.Salary;
 using TaxPlanner.Application.Features.Scenarios;
@@ -19,6 +20,26 @@ public sealed class UseCaseTests : IAsyncLifetime
     public async Task InitializeAsync() => _host = await TestHost.StartAsync();
 
     public async Task DisposeAsync() => await _host.DisposeAsync();
+
+    [Fact]
+    public async Task RentalProperty_SurvivesBackupRestoreAndFeedsTaxCalculations()
+    {
+        var details = new TaxPlanner.Domain.Income.HousePropertyDetails(60_000m, 100_000m, 50m);
+        var saved = await _host.SendAsync(new SaveOtherIncomeCommand(
+            Year, OtherIncomeType.HouseProperty, new DateOnly(2027, 3, 31), 960_000m,
+            4_000m, "Test property", HouseProperty: details));
+        Assert.True(saved.IsSuccess);
+
+        var backup = await _host.QueryAsync(new ExportBackupQuery(Year));
+        await _host.SendAsync(new ResetTaxYearCommand(Year));
+        var restored = await _host.SendAsync(new RestoreBackupCommand(backup.Json));
+        Assert.True(restored.IsSuccess);
+
+        var calculator = await _host.QueryAsync(new GetTaxCalculatorQuery(Year));
+        Assert.Equal(details, Assert.Single(calculator.Workspace.OtherIncomeEntries!).HouseProperty);
+        Assert.Equal(265_000m, calculator.Baseline.NewRegime.TaxableIncomeRaw);
+        Assert.Equal(4_000m, calculator.Baseline.NewRegime.TdsPaid);
+    }
 
     private Task<Result<SalarySummary>> SaveSyntheticSalaryAsync(string employer = "Synthetic Co") =>
         _host.SendAsync(new SaveSalaryProfileCommand(

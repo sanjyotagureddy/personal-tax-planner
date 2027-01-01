@@ -169,6 +169,16 @@ public static class TaxEngine
         var cgRule = rule.CapitalGains ?? DefaultCapitalGainsRules();
         var trace = new List<TraceNode>();
         var warnings = new List<ValidationWarning>(sharedWarnings);
+        if (regime == TaxRegime.Old && input.IsResident && input.AgeBracket != AgeBracket.Under60)
+        {
+            var exemption = input.AgeBracket == AgeBracket.SuperSenior80Plus ? 500_000m : 300_000m;
+            config = config with
+            {
+                Slabs = [new TaxSlab(0m, exemption, 0m), .. config.Slabs
+                    .Where(s => s.Rate > 0m && (s.To is null || s.To > exemption))
+                    .Select(s => s with { From = Math.Max(s.From, exemption) })],
+            };
+        }
 
         // ── Step 1: Compute each income head ───────────────────────────────────────────
         var employerNpsSalary = summary.EmployerNps;
@@ -241,7 +251,29 @@ public static class TaxEngine
 
         var otherEntries = input.OtherIncomeEntries ?? [];
         var dividendIncome = otherEntries.Where(e => e.Type == OtherIncomeType.Dividend).Sum(e => Math.Max(0m, e.Amount));
-        var otherEntriesTotal = otherEntries.Sum(e => Math.Max(0m, e.Amount));
+        var otherEntriesTotal = otherEntries.Where(e => e.Type != OtherIncomeType.HouseProperty)
+            .Sum(e => Math.Max(0m, e.Amount));
+        var properties = otherEntries.Where(e => e.Type == OtherIncomeType.HouseProperty)
+            .Select(e => HousePropertyCalculator.Calculate(e.Amount, e.HouseProperty
+                ?? throw new ArgumentException("House-property income requires property inputs.")))
+            .ToList();
+        var housePropertyIncome = properties.Sum(p => p.Income);
+        var allowedHousePropertyIncome = regime == TaxRegime.New
+            ? Math.Max(0m, housePropertyIncome)
+            : Math.Max(-200_000m, housePropertyIncome);
+        if (properties.Count > 0)
+        {
+            trace.Add(new TraceNode(
+                "Income from House Property",
+                "(Gross annual value - municipal taxes) - 30% standard deduction - loan interest, at ownership share",
+                $"{properties.Count} let-out property entry/entries",
+                regime == TaxRegime.Old ? "Cross-head loss set-off limited to 200,000" : "No cross-head loss set-off",
+                "House-property income; verify draft tax-year rules",
+                housePropertyIncome, allowedHousePropertyIncome));
+            if (housePropertyIncome < allowedHousePropertyIncome)
+                warnings.Add(new ValidationWarning("HousePropertyLossNotSetOff", WarningSeverity.Info,
+                    "House-property loss exceeds the cross-head set-off allowed in this regime. Carry-forward losses are not tracked; confirm the treatment with your CA."));
+        }
 
         // ── Step 2: Classify capital gains and set off losses ──────────────────────────
         var slabCapitalGains = cgSummary?.SlabRateGains ?? 0m;
@@ -249,7 +281,8 @@ public static class TaxEngine
         var netLtcgEquity = cgSummary?.NetLtcgEquityBeforeExemption ?? 0m;
         var netOtherLtcg = cgSummary?.OtherLtcgGains ?? 0m;
 
-        var totalOtherSlabIncome = input.OtherTaxableIncome + otherEntriesTotal + slabCapitalGains;
+        var totalOtherSlabIncome = input.OtherTaxableIncome + otherEntriesTotal + slabCapitalGains
+            + allowedHousePropertyIncome;
 
         // ── Step 3: Apply deductions to slab-rate income only ──────────────────────────
         var deductionLines = new List<DeductionLine>();
@@ -530,7 +563,8 @@ public static class TaxEngine
         var effectiveBase = summary.BaseSalaryGross + bonusIncome + consultingProfit + totalOtherSlabIncome + taxableStcgEquity + taxableOtherLtcg + taxableLtcgEquity;
         var effectiveRate = effectiveBase > 0m ? totalTaxRounded / effectiveBase : 0m;
         var consultingCash = consulting is null ? 0m : consulting.GrossReceipts - consulting.TotalExpenses;
-        var annualTakeHome = (summary.BaseSalaryGross + bonusIncome + consultingCash + otherEntriesTotal)
+        var annualTakeHome = (summary.BaseSalaryGross + bonusIncome + consultingCash + otherEntriesTotal
+            + properties.Sum(p => p.CashIncome))
             - summary.EmployeePf
             - summary.ProfessionalTaxAnnual
             - input.OtherPayrollDeductionsAnnual

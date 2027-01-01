@@ -1,6 +1,6 @@
 # Personal Tax Planning & CTC Optimizer
 
-A private, single-user, **non-SPA** web app for planning Indian salary structures, comparing Old vs New Tax Regimes (baseline **TY 2026-27**, Income-tax Act, 2025 & Rules, 2026), simulating hikes/offers, modeling HRA, tracking deductions/proofs, and projecting year-over-year post-tax pay.
+A private, locally operated, **non-SPA** web app for planning Indian salary structures, comparing Old vs New Tax Regimes (baseline **TY 2026-27**, Income-tax Act, 2025 & Rules, 2026), simulating hikes/offers, modeling HRA, tracking deductions/proofs, and projecting year-over-year post-tax pay.
 
 > Planning estimator only — not tax filing software or tax advice. All values in source control are synthetic; personal salary data lives strictly in the gitignored `data/` folder.
 
@@ -47,6 +47,20 @@ dotnet run --project src/TaxPlanner.Web
 Then open **http://localhost:5001** (dev `launchSettings.json`) or **http://127.0.0.1:5080** (default binding).
 
 On first launch, `DatabaseInitializer` runs SQLite migrations, registers all profiles in `rules/*.json`, and imports the optional gitignored `data/seed.local.json` if the active tax year has no salary data yet.
+
+## People and Rental Income
+
+- Open the person menu in the top bar to switch people, edit the personal profile, or **Manage People**.
+- Primary navigation is **Overview**, **Income**, **Tax Calculator**, **Planner** and **Settings**. Income sources and advanced tools are grouped in collapsible sections that open automatically for the current page. The top bar contains only person and tax-year menus.
+- The original profile keeps `data/taxplanner.db` and its attachments unchanged. Other people use isolated `data/people/<id>/taxplanner.db` stores and attachment directories; `data/people.db` contains the local person catalog.
+- Each person's tax-year selection, income, deductions, TDS, scenarios, resets and backup/restore operations are independent. New people start without copied financial data. A stale form is rejected if you switch people in another tab before saving.
+- This remains a local operator tool, not a multi-user authentication system. Person selection is shared between tabs in the same browser.
+- Set residency and age bracket in **Personal Profile**. Resident senior/super-senior basic exemptions are used in the old-regime comparison.
+- Use **Rental Income** for annual let-out property values, municipal taxes actually paid, ownership percentage, loan interest and your own credited TDS. **Add Property** and **Edit** open the same reusable modal. These are separate from **HRA & Rent**, which records rent paid.
+- Rental Income includes annual summary cards and a gross-to-net deduction chart. Investments & Other Income shows rental properties separately from interest/dividends, with a link back to the shared property editor.
+- Salary in-hand is displayed only when salary is an active source. Unticking Salary in the tax preview hides its in-hand panel without deleting saved salary records or excluding other selected income sources.
+- Property calculations apply ownership share, deduct municipal taxes and 30% of net annual value, then deduct interest. Old-regime cross-head property-loss set-off is capped at 200,000; new-regime cross-head loss set-off is disallowed. Carry-forward losses and automated expected-rent/vacancy valuation are not supported; enter the applicable gross annual value after checking with your CA. Do not claim the same interest again as a self-occupied home-loan deduction.
+- Rental inputs are included in each tax-year backup. Draft tax rules still require verification before filing.
 
 ## Build & Test
 

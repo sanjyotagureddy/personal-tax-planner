@@ -27,6 +27,8 @@ public sealed partial class MigrationRunner(SqliteConnectionFactory connectionFa
             EnsureColumnAsync(connection, transaction, "tax_year_settings", "bonus_amount", "TEXT NOT NULL DEFAULT '0'")),
         new(7, "IncomeSources", SqlScript("007_IncomeSources.sql")),
         new(8, "TaxpayerProfile", SqlScript("008_TaxpayerProfile.sql")),
+        new(9, "HouseProperty", (connection, transaction) =>
+            EnsureColumnAsync(connection, transaction, "other_income_entries", "house_property_json", "TEXT NULL")),
     ];
 
     public static int LatestVersion => Migrations[^1].Version;

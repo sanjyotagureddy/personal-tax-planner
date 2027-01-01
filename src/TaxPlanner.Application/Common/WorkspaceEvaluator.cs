@@ -98,6 +98,7 @@ public sealed class WorkspaceEvaluator(
             ConsultingSettings: effectiveCs,
             CapitalGainLots: workspace.CapitalGainLots is { Count: > 0 } cg ? [.. cg.Select(l => l.ToEngineModel())] : null,
             OtherIncomeEntries: workspace.OtherIncomeEntries is { Count: > 0 } oi ? [.. oi.Select(o => o.ToEngineModel())] : null,
-            IsResident: p.IsResident);
+            IsResident: p.IsResident,
+            AgeBracket: p.AgeBracket);
     }
 }

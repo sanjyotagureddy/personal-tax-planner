@@ -213,7 +213,8 @@ public sealed record SaveOtherIncomeCommand(
     decimal Amount,
     decimal TdsDeducted,
     string? Description,
-    long Id = 0) : ICommand<Result<long>>;
+    long Id = 0,
+    TaxPlanner.Domain.Income.HousePropertyDetails? HouseProperty = null) : ICommand<Result<long>>;
 
 public sealed class SaveOtherIncomeHandler(IOtherIncomeRepository repo)
     : ICommandHandler<SaveOtherIncomeCommand, Result<long>>
@@ -223,10 +224,16 @@ public sealed class SaveOtherIncomeHandler(IOtherIncomeRepository repo)
         ArgumentNullException.ThrowIfNull(command);
         if (command.Amount < 0m || command.TdsDeducted < 0m)
             return Error.Validation("other.amount", "Amounts cannot be negative.");
+        if (command.Type == OtherIncomeType.HouseProperty
+            && (command.HouseProperty is not { } property || property.MunicipalTaxesPaid < 0m
+                || property.LoanInterest < 0m || property.OwnershipPercent <= 0m || property.OwnershipPercent > 100m))
+            return Error.Validation("property.inputs", "Enter non-negative property amounts and ownership greater than 0 and at most 100 percent.");
+        if (command.Type != OtherIncomeType.HouseProperty && command.HouseProperty is not null)
+            return Error.Validation("property.type", "Property inputs require the house-property income type.");
 
         return await repo.SaveAsync(new PersistedOtherIncome(
             command.Id, command.TaxYear, command.Type, command.Date, command.Amount, command.TdsDeducted,
-            command.Description?.Trim() ?? string.Empty), cancellationToken).ConfigureAwait(false);
+            command.Description?.Trim() ?? string.Empty, command.HouseProperty), cancellationToken).ConfigureAwait(false);
     }
 }
 

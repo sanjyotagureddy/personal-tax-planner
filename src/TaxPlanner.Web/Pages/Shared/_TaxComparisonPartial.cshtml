@@ -23,7 +23,7 @@
         (FixedBaseAnnual - summary.EmployeePf - summary.ProfessionalTaxAnnual - OtherPayrollFor(r) - BaseTaxFor(r)) / 12m;
 }
 
-<div class="tax-stage-with-inhand">
+<div class="@(comparison.ActiveSources.HasSalary ? "tax-stage-with-inhand" : null)">
     <div class="tax-stage">
         <div class="winner-hero">
             <div>
@@ -33,14 +33,18 @@
                     <span class="winner-amount">@FormatInr.Currency(comparison.AnnualSavings)</span>/yr
                 </div>
                 <div class="winner-sub">
-                    @FormatInr.Currency(comparison.AnnualSavings / 12m)/mo lower tax than @other.Regime Regime ·
-                    @if (winner.BonusIncome > 0)
+                    @FormatInr.Currency(comparison.AnnualSavings / 12m)/mo lower tax than @other.Regime Regime
+                    @if (comparison.ActiveSources.HasSalary)
                     {
-                        <span>Regular monthly: <strong>@FormatInr.Currency(RegularMonthlyNet(winner))/mo</strong> · Bonus tax: <strong>@FormatInr.Currency(BonusTaxFor(winner))</strong></span>
-                    }
-                    else
-                    {
-                        <span>Est. take-home: <strong>@FormatInr.Currency(winner.MonthlyTakeHome)/mo</strong></span>
+                        <span> · </span>
+                        if (winner.BonusIncome > 0)
+                        {
+                            <span>Regular monthly: <strong>@FormatInr.Currency(RegularMonthlyNet(winner))/mo</strong> · Bonus tax: <strong>@FormatInr.Currency(BonusTaxFor(winner))</strong></span>
+                        }
+                        else
+                        {
+                            <span>Est. take-home: <strong>@FormatInr.Currency(winner.MonthlyTakeHome)/mo</strong></span>
+                        }
                     }
                 </div>
             </div>
@@ -118,6 +122,8 @@
                     </div>
 
                     <div class="regime-hero-num">@FormatInr.Currency(regime.TotalTaxRounded)</div>
+                    @if (comparison.ActiveSources.HasSalary)
+                    {
                     <div class="regime-hero-sub">
                         @if (regime.BonusIncome > 0)
                         {
@@ -128,6 +134,7 @@
                             <span>Take-home: <strong>@FormatInr.Currency(regime.MonthlyTakeHome)/mo</strong> (@FormatInr.Currency(regime.AnnualTakeHome)/yr)</span>
                         }
                     </div>
+                    }
 
                     <div class="table-wrap" style="margin-top: 12px;">
                         <table class="compact-table">
@@ -441,7 +448,8 @@
         </div>
     </div>
 
-    <!-- Right Sticky In-Hand Salary Calculator -->
+    @if (comparison.ActiveSources.HasSalary)
+    {
     <aside class="card inhand-card" id="inhand-calculator" data-default-regime="@defaultInHand">
         <div class="inhand-head">
             <h2 class="inhand-title">In-Hand Salary</h2>
@@ -621,4 +629,5 @@
             </div>
         }
     </aside>
+    }
 </div>

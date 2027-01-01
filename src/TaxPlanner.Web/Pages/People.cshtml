@@ -1,0 +1,37 @@
+@page
+@model PeopleModel
+@{
+    ViewData["Title"] = "People";
+    ViewData["ActivePage"] = "People";
+}
+<section class="card">
+    <h2 class="card-title">People</h2>
+    <p>Each person has a separate local database, tax-year settings, income, payments, attachments and backups. Adding a person does not copy anyone else's financial records.</p>
+    @foreach (var person in Model.People)
+    {
+        <div class="people-row">
+            <form method="post" asp-page-handler="Switch" class="people-form">
+                <input type="hidden" name="personId" value="@person.Id" />
+                <button class="btn btn-primary" type="submit">Switch to @person.Name</button>
+            </form>
+            <form method="post" asp-page-handler="Rename" class="people-form people-rename-form">
+                <input type="hidden" name="personId" value="@person.Id" />
+                <div class="field">
+                    <label class="sr-only" for="person-name-@person.Id">Person name</label>
+                    <input id="person-name-@person.Id" name="name" value="@person.Name" maxlength="100" required />
+                </div>
+                <button class="btn" type="submit">Rename</button>
+            </form>
+        </div>
+    }
+</section>
+<section class="card">
+    <h2 class="card-title">Add a person</h2>
+    <form method="post" asp-page-handler="Add" class="people-form people-add-form">
+        <div class="field">
+            <label for="person-name">Name</label>
+            <input id="person-name" name="name" maxlength="100" required />
+        </div>
+        <button class="btn btn-primary" type="submit">Add Person</button>
+    </form>
+</section>

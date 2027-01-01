@@ -301,14 +301,16 @@ internal sealed class OtherIncomeRepository(DbSession db) : IOtherIncomeReposito
     {
         var rows = await db.QueryAsync<Row>(
             """
-            SELECT id, tax_year, type, entry_date, amount, tds_deducted, description
+            SELECT id, tax_year, type, entry_date, amount, tds_deducted, description, house_property_json
             FROM other_income_entries WHERE tax_year = @taxYear ORDER BY entry_date ASC, id ASC
             """, new { taxYear }, cancellationToken).ConfigureAwait(false);
         return [.. rows.Select(r => new PersistedOtherIncome(
             r.Id, r.TaxYear,
             Enum.TryParse<OtherIncomeType>(r.Type, true, out var t) ? t : OtherIncomeType.OtherSlab,
             StorageFormat.ParseDate(r.EntryDate), StorageFormat.ParseDecimal(r.Amount),
-            StorageFormat.ParseDecimal(r.TdsDeducted), r.Description))];
+            StorageFormat.ParseDecimal(r.TdsDeducted), r.Description,
+            r.HousePropertyJson is null ? null
+                : System.Text.Json.JsonSerializer.Deserialize<TaxPlanner.Domain.Income.HousePropertyDetails>(r.HousePropertyJson, StorageJson.Options)))];
     }
 
     public async Task<long> SaveAsync(PersistedOtherIncome entry, CancellationToken cancellationToken = default)
@@ -323,6 +325,8 @@ internal sealed class OtherIncomeRepository(DbSession db) : IOtherIncomeReposito
             Amount = StorageFormat.Format(entry.Amount),
             TdsDeducted = StorageFormat.Format(entry.TdsDeducted),
             Description = entry.Description ?? string.Empty,
+            HousePropertyJson = entry.HouseProperty is null ? null
+                : System.Text.Json.JsonSerializer.Serialize(entry.HouseProperty, StorageJson.Options),
         };
 
         if (entry.Id > 0)
@@ -330,7 +334,8 @@ internal sealed class OtherIncomeRepository(DbSession db) : IOtherIncomeReposito
             await db.ExecuteAsync(
                 """
                 UPDATE other_income_entries SET type = @Type, entry_date = @EntryDate,
-                    amount = @Amount, tds_deducted = @TdsDeducted, description = @Description
+                    amount = @Amount, tds_deducted = @TdsDeducted, description = @Description,
+                    house_property_json = @HousePropertyJson
                 WHERE id = @Id AND tax_year = @TaxYear
                 """, args, cancellationToken).ConfigureAwait(false);
             return entry.Id;
@@ -338,8 +343,8 @@ internal sealed class OtherIncomeRepository(DbSession db) : IOtherIncomeReposito
 
         return await db.ExecuteScalarAsync<long>(
             """
-            INSERT INTO other_income_entries (tax_year, type, entry_date, amount, tds_deducted, description)
-            VALUES (@TaxYear, @Type, @EntryDate, @Amount, @TdsDeducted, @Description);
+            INSERT INTO other_income_entries (tax_year, type, entry_date, amount, tds_deducted, description, house_property_json)
+            VALUES (@TaxYear, @Type, @EntryDate, @Amount, @TdsDeducted, @Description, @HousePropertyJson);
             SELECT last_insert_rowid();
             """, args, cancellationToken).ConfigureAwait(false);
     }
@@ -356,5 +361,6 @@ internal sealed class OtherIncomeRepository(DbSession db) : IOtherIncomeReposito
         public string Amount { get; set; } = "0";
         public string TdsDeducted { get; set; } = "0";
         public string Description { get; set; } = "";
+        public string? HousePropertyJson { get; set; }
     }
 }

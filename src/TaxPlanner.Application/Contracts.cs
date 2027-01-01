@@ -77,10 +77,12 @@ public sealed record PersistedOtherIncome(
     DateOnly Date,
     decimal Amount,
     decimal TdsDeducted = 0m,
-    string Description = "")
+    string Description = "",
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    TaxPlanner.Domain.Income.HousePropertyDetails? HouseProperty = null)
 {
     public OtherIncomeEntry ToEngineModel() =>
-        new(Type, Date, Amount, TdsDeducted, Description);
+        new(Type, Date, Amount, TdsDeducted, Description, HouseProperty);
 }
 
 public sealed record PersistedSalaryPeriod(

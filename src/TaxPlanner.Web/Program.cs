@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.DataProtection;
 using TaxPlanner.Application;
 using TaxPlanner.Infrastructure;
 using TaxPlanner.Web.Infrastructure;
+using TaxPlanner.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +15,10 @@ var dataDir = Environment.GetEnvironmentVariable("TAXPLANNER_DATA_DIR")
 // Composition root: Application use cases + Infrastructure adapters.
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(dataDir, rulesDir);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped(sp =>
+    sp.GetRequiredService<IHttpContextAccessor>().HttpContext?.Items[PersonContext.StoreKey] as DataStoreOptions
+    ?? DataStoreOptions.Create(dataDir));
 builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(dataDir, "keys")))
     .SetApplicationName("TaxPlanner.Web");
@@ -35,6 +40,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStaticFiles();
 app.UseRouting();
+app.Use(PersonContext.SelectAsync);
 app.UseAuthorization();
 app.MapRazorPages();
 

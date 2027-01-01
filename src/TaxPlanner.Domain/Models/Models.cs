@@ -404,7 +404,8 @@ public sealed record OtherIncomeEntry(
     DateOnly Date,
     decimal Amount,
     decimal TdsDeducted = 0m,
-    string Description = "");
+    string Description = "",
+    HousePropertyDetails? HouseProperty = null);
 
 public sealed record IncomeSourcesSummary(
     bool HasSalary,
@@ -476,7 +477,8 @@ public sealed record TaxCalculationInput(
     List<OtherIncomeEntry>? OtherIncomeEntries = null,
     decimal BroughtForwardShortTermLoss = 0m,
     decimal BroughtForwardLongTermLoss = 0m,
-    bool IsResident = true);
+    bool IsResident = true,
+    AgeBracket AgeBracket = AgeBracket.Under60);
 
 public sealed record RegimeTaxResult(
     TaxRegime Regime,

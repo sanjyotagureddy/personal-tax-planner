@@ -5,8 +5,11 @@
     ViewData["ActivePage"] = "Investments";
     var v = Model.View;
     var g = Model.GainsSummary;
-    var otherTotal = v.OtherIncomeEntries.Sum(o => o.Amount);
-    var otherTds = v.OtherIncomeEntries.Sum(o => o.TdsDeducted);
+    var otherEntries = v.OtherIncomeEntries.Where(o => o.Type != OtherIncomeType.HouseProperty).ToList();
+    var otherTotal = otherEntries.Sum(o => o.Amount);
+    var otherTds = otherEntries.Sum(o => o.TdsDeducted);
+    var rentals = v.OtherIncomeEntries.Where(o => o.Type == OtherIncomeType.HouseProperty)
+        .Select(o => (Entry: o, Summary: HousePropertyCalculator.Calculate(o.Amount, o.HouseProperty!))).ToList();
     var defaultDate = TaxPlanner.Domain.Common.TaxYear.Parse(v.TaxYear).StartDate.ToString("yyyy-MM-dd");
 }
 
@@ -38,6 +41,14 @@
         <div class="kpi-value">@FormatInr.Currency(otherTotal)</div>
         <div class="kpi-sub">TDS: @FormatInr.Currency(otherTds)</div>
     </div>
+    @if (rentals.Count > 0)
+    {
+        <div class="card">
+            <div class="kpi-label">Rental Income (Net)</div>
+            <div class="kpi-value">@FormatInr.Currency(rentals.Sum(r => r.Summary.Income))</div>
+            <div class="kpi-sub">Before regime loss set-off · <a asp-page="/Rental">Manage properties →</a></div>
+        </div>
+    }
     <div class="card card-winner">
         <div class="kpi-label">Special-Rate Tax (New)</div>
         <div class="kpi-value">@FormatInr.Currency(v.Comparison.NewRegime.SpecialRateTax)</div>
@@ -50,6 +61,37 @@
         </div>
     </div>
 </section>
+
+@if (rentals.Count > 0)
+{
+    <section class="card" id="rental-income">
+        <h2 class="card-title">
+            <span>Rental Income</span>
+            <a class="btn" asp-page="/Rental">Manage Properties</a>
+        </h2>
+        <p class="trace-meta">Included automatically in tax calculations. Values below reflect your ownership share; rental income is separate from interest and dividends.</p>
+        <div class="table-wrap">
+            <table class="compact-table rental-table">
+                <thead><tr><th>Property</th><th class="num">Gross Rent</th><th class="num">Municipal Taxes</th><th class="num">30% Deduction</th><th class="num">Loan Interest</th><th class="num">Net Rental Income</th><th class="num">TDS</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody>
+                    @foreach (var (entry, summary) in rentals)
+                    {
+                        <tr>
+                            <td>@entry.Description</td>
+                            <td class="num">@FormatInr.Currency(summary.GrossRent)</td>
+                            <td class="num">@FormatInr.Currency(summary.MunicipalTaxes)</td>
+                            <td class="num">@FormatInr.Currency(summary.StandardDeduction)</td>
+                            <td class="num">@FormatInr.Currency(summary.LoanInterest)</td>
+                            <td class="num">@FormatInr.Currency(summary.Income)</td>
+                            <td class="num">@FormatInr.Currency(entry.TdsDeducted)</td>
+                            <td><a class="btn" asp-page="/Rental" asp-route-id="@entry.Id">Edit Property</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
 
 @if (g is not null && (g.CarryForwardShortTermLoss > 0m || g.CarryForwardLongTermLoss > 0m))
 {
@@ -151,13 +193,13 @@
     <p class="trace-meta" style="margin-top:0;">
         Savings interest qualifies automatically for up to ₹10,000 deduction in Old Regime. Dividends are included in slab income with the 15% surcharge cap applied.
     </p>
-    @if (v.OtherIncomeEntries.Count > 0)
+    @if (otherEntries.Count > 0)
     {
         <div class="table-wrap">
             <table class="compact-table">
                 <thead><tr><th>Type</th><th>Date</th><th>Description</th><th class="num">Amount</th><th class="num">TDS</th><th></th></tr></thead>
                 <tbody>
-                    @foreach (var o in v.OtherIncomeEntries)
+                    @foreach (var o in otherEntries)
                     {
                         <tr>
                             <td><strong>@o.Type</strong></td>

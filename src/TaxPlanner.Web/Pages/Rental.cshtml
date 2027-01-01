@@ -1,0 +1,168 @@
+@page
+@model RentalModel
+@{
+    ViewData["Title"] = "Rental Income";
+    ViewData["ActivePage"] = "Rental";
+    var properties = Model.Properties.Select(row =>
+        (Entry: row, Summary: HousePropertyCalculator.Calculate(row.Amount, row.HouseProperty!))).ToList();
+    var grossRent = properties.Sum(p => p.Summary.GrossRent);
+    var municipalTaxes = properties.Sum(p => p.Summary.MunicipalTaxes);
+    var standardDeduction = properties.Sum(p => p.Summary.StandardDeduction);
+    var loanInterest = properties.Sum(p => p.Summary.LoanInterest);
+    var netIncome = properties.Sum(p => p.Summary.Income);
+    var tds = properties.Sum(p => p.Entry.TdsDeducted);
+}
+<section class="kpi-grid">
+    <div class="card">
+        <div class="kpi-label">Annual Gross Rent</div>
+        <div class="kpi-value">@FormatInr.Currency(grossRent)</div>
+        <div class="kpi-sub">@properties.Count property entry/entries · your ownership share</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Property Deductions</div>
+        <div class="kpi-value">@FormatInr.Currency(municipalTaxes + standardDeduction + loanInterest)</div>
+        <div class="kpi-sub">Municipal taxes + 30% allowance + loan interest</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Net Rental Income</div>
+        <div class="kpi-value">@FormatInr.Currency(netIncome)</div>
+        <div class="kpi-sub">Before regime loss set-off · <a asp-page="/Tax">View tax impact →</a></div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Rental TDS Credited</div>
+        <div class="kpi-value">@FormatInr.Currency(tds)</div>
+        <div class="kpi-sub">Actual withholding, included in total TDS credit</div>
+    </div>
+</section>
+@if (properties.Count > 0)
+{
+    <section class="card">
+        <h2 class="card-title">Rental Income Breakdown</h2>
+        @{
+            var bars = new[] {
+                ("Gross rent", grossRent, "#1e4231"),
+                ("Municipal taxes", municipalTaxes, "#7c9485"),
+                ("30% deduction", standardDeduction, "#c25b3d"),
+                ("Loan interest", loanInterest, "#9e4329"),
+                ("Net rental income", netIncome, netIncome < 0m ? "#9f2c22" : "#1e4231")
+            };
+            var minimum = Math.Min(0m, netIncome);
+            var maximum = Math.Max(1m, bars.Max(b => b.Item2));
+            var range = maximum - minimum;
+            var zeroX = 140m - minimum / range * 320m;
+        }
+        <div class="table-wrap">
+            <svg class="rental-breakdown-chart" viewBox="0 0 620 200" width="100%" height="200" role="img" aria-label="Annual rental income and deductions breakdown">
+                <line x1="@zeroX.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" y1="8"
+                      x2="@zeroX.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" y2="196" stroke="#c5b89f" />
+                @for (var i = 0; i < bars.Length; i++)
+                {
+                    var (label, amount, color) = bars[i];
+                    var width = Math.Abs(amount) / range * 320m;
+                    var x = amount < 0m ? zeroX - width : zeroX;
+                    var y = 12 + i * 38;
+                    <g>
+                        <text x="0" y="@(y + 18)" fill="#1b2620" font-size="12">@label</text>
+                        <rect x="@x.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" y="@y"
+                              width="@width.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" height="26" rx="3" fill="@color" />
+                        <text x="610" y="@(y + 18)" text-anchor="end" fill="#1b2620" font-size="12">@FormatInr.Currency(amount)</text>
+                    </g>
+                }
+            </svg>
+        </div>
+    </section>
+}
+<section class="card">
+    <h2 class="card-title">
+        <span>Let-out property income - TY @Model.TaxYear</span>
+        <button type="button" class="btn btn-primary" onclick="openRentalModal()">+ Add Property</button>
+    </h2>
+    <details class="rental-guidance">
+        <summary>Calculation notes</summary>
+        <p>Enter annual property totals before ownership share. Gross annual value should reflect applicable expected rent, actual rent and vacancy rules; confirm it with your CA. Enter municipal taxes actually paid by the owner. TDS is your own credited amount, not the whole property's TDS.</p>
+        <p>The calculation deducts municipal taxes, 30% of net annual value and loan interest. Old-regime cross-head loss set-off is limited to 200,000; new-regime cross-head loss set-off is not allowed. Carry-forward losses are not tracked. Do not also enter this property's interest as a self-occupied home-loan deduction.</p>
+        <p>Eligible let-out property loan interest is deductible in the new regime, unlike self-occupied property interest or HRA relief for rent paid. New-regime house-property loss cannot be carried forward. <a href="https://www.incometax.gov.in/iec/foportal/help/individual/return-applicable-2">Official guidance</a>. TY 2027-28 rules remain projected and require verification.</p>
+    </details>
+    <div class="table-wrap">
+        <table class="compact-table rental-table">
+            <thead><tr><th>Property</th><th class="num">Gross (your share)</th><th class="num">30% deduction</th><th class="num">Net property income</th><th class="num">TDS</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody>
+                @foreach (var (row, summary) in properties)
+                {
+                    <tr>
+                        <td>@row.Description</td>
+                        <td class="num">@FormatInr.Currency(summary.GrossRent)</td>
+                        <td class="num">@FormatInr.Currency(summary.StandardDeduction)</td>
+                        <td class="num">@FormatInr.Currency(summary.Income)</td>
+                        <td class="num">@FormatInr.Currency(row.TdsDeducted)</td>
+                        <td class="rental-actions-cell">
+                            <div class="rental-actions">
+                            <button type="button" class="btn" onclick="openRentalModal(this)"
+                                    data-id="@row.Id" data-description="@row.Description"
+                                    data-date="@row.Date.ToString("yyyy-MM-dd")"
+                                    data-gross="@row.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                    data-municipal="@row.HouseProperty!.MunicipalTaxesPaid.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                    data-interest="@row.HouseProperty.LoanInterest.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                    data-ownership="@row.HouseProperty.OwnershipPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                    data-tds="@row.TdsDeducted.ToString(System.Globalization.CultureInfo.InvariantCulture)">Edit</button>
+                            <form method="post" asp-page-handler="Delete">
+                                <input type="hidden" name="id" value="@row.Id" />
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+<dialog id="rental-modal" class="modal-dialog" aria-labelledby="rental-modal-title">
+    <form method="post" asp-page-handler="Save">
+        <div class="modal-head">
+            <h3 id="rental-modal-title">@(Model.Input.Id > 0 ? "Edit Property" : "Add Property")</h3>
+            <button type="button" class="modal-close" aria-label="Close" onclick="document.getElementById('rental-modal').close()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div asp-validation-summary="All"></div>
+            <input type="hidden" asp-for="Input.Id" />
+            <div class="form-grid">
+                <div class="field"><label asp-for="Input.Description">Property name / description</label><input asp-for="Input.Description" required /></div>
+                <div class="field"><label asp-for="Input.Date">Annual entry date</label><input asp-for="Input.Date" type="date" required /></div>
+                <div class="field"><label asp-for="Input.GrossAnnualValue">Gross annual value</label><input asp-for="Input.GrossAnnualValue" type="number" step="0.01" min="0" /></div>
+                <div class="field"><label asp-for="Input.MunicipalTaxesPaid">Municipal taxes paid</label><input asp-for="Input.MunicipalTaxesPaid" type="number" step="0.01" min="0" /></div>
+                <div class="field"><label asp-for="Input.LoanInterest">Annual loan interest</label><input asp-for="Input.LoanInterest" type="number" step="0.01" min="0" /></div>
+                <div class="field"><label asp-for="Input.OwnershipPercent">Ownership (%)</label><input asp-for="Input.OwnershipPercent" type="number" step="0.01" min="0.01" max="100" /></div>
+                <div class="field"><label asp-for="Input.TdsDeducted">Your actual TDS credited</label><input asp-for="Input.TdsDeducted" type="number" step="0.01" min="0" /></div>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn" onclick="document.getElementById('rental-modal').close()">Cancel</button>
+            <button id="rental-submit-btn" type="submit" class="btn btn-primary">@(Model.Input.Id > 0 ? "Update Property" : "Save Property")</button>
+        </div>
+    </form>
+</dialog>
+@section Scripts {
+<script>
+function openRentalModal(btn) {
+    const editing = !!btn;
+    const modal = document.getElementById('rental-modal');
+    document.getElementById('rental-modal-title').textContent = editing ? 'Edit Property' : 'Add Property';
+    document.getElementById('rental-submit-btn').textContent = editing ? 'Update Property' : 'Save Property';
+    document.getElementById('Input_Id').value = editing ? btn.dataset.id : '0';
+    document.getElementById('Input_Description').value = editing ? btn.dataset.description : '';
+    document.getElementById('Input_Date').value = editing ? btn.dataset.date : '@TaxPlanner.Domain.Common.TaxYear.Parse(Model.TaxYear).EndDate.ToString("yyyy-MM-dd")';
+    document.getElementById('Input_GrossAnnualValue').value = editing ? btn.dataset.gross : '0';
+    document.getElementById('Input_MunicipalTaxesPaid').value = editing ? btn.dataset.municipal : '0';
+    document.getElementById('Input_LoanInterest').value = editing ? btn.dataset.interest : '0';
+    document.getElementById('Input_OwnershipPercent').value = editing ? btn.dataset.ownership : '100';
+    document.getElementById('Input_TdsDeducted').value = editing ? btn.dataset.tds : '0';
+    modal.querySelector('.validation-summary-errors')?.replaceChildren();
+    modal.showModal();
+}
+@if (Model.Input.Id > 0 || !ViewData.ModelState.IsValid)
+{
+    <text>document.getElementById('rental-modal').showModal();</text>
+}
+</script>
+}

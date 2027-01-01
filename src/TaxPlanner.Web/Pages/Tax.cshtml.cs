@@ -192,7 +192,8 @@ public sealed class TaxModel(
             + view.Baseline.NewRegime.SpecialRateLtcgEquity
             + view.Baseline.NewRegime.SlabRateCapitalGains;
         var otherEntries = view.Workspace.OtherIncomeEntries ?? [];
-        SyncedOtherEntriesTotal = otherEntries.Sum(e => e.Amount);
+        SyncedOtherEntriesTotal = otherEntries.Sum(e => e.Type == OtherIncomeType.HouseProperty
+            ? TaxPlanner.Domain.Income.HousePropertyCalculator.Calculate(e.Amount, e.HouseProperty!).Income : e.Amount);
         SyncedOtherEntriesTds = otherEntries.Sum(e => e.TdsDeducted);
         HasConsultingData = view.Baseline.ActiveSources.HasConsulting;
         HasCapitalGainsData = view.Baseline.ActiveSources.HasCapitalGains;
