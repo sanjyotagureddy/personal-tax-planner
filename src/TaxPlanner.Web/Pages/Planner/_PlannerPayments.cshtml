@@ -15,6 +15,10 @@
             <div style="padding:10px; border:1px solid var(--border); border-radius:var(--radius-sm); background:#fffdf8;">
                 <div class="kpi-label">TDS Credited</div>
                 <div class="kpi-value" style="font-size:17px;">@FormatInr.Currency(at.TotalTdsCredited)</div>
+                @if (at.ExpectedSalaryTds > 0m)
+                {
+                    <div class="kpi-sub">Projected salary TDS: @FormatInr.Currency(at.ExpectedSalaryTds)</div>
+                }
             </div>
             <div style="padding:10px; border:1px solid var(--border); border-radius:var(--radius-sm); background:#fffdf8;">
                 <div class="kpi-label">Advance Paid</div>
@@ -49,8 +53,8 @@
                     <th>Installment</th>
                     <th>Due Date</th>
                     <th class="num">Cumulative Target</th>
-                    <th class="num">Paid by Date</th>
-                    <th class="num">Shortfall</th>
+                    <th class="num">Advance Tax Paid by Date</th>
+                    <th class="num">Advance Tax Shortfall</th>
                 </tr>
             </thead>
             <tbody>
@@ -117,6 +121,7 @@
                     <label asp-for="Payment.Type">Type</label>
                     <select asp-for="Payment.Type" id="pay-type">
                         <option value="Tds">TDS</option>
+                        <option value="ProjectedTds">Projected Salary TDS</option>
                         <option value="AdvanceTax">Advance Tax</option>
                         <option value="SelfAssessment">Self-Assessment Tax</option>
                     </select>

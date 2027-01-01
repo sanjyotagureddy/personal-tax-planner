@@ -29,6 +29,25 @@ public sealed class UseCaseTests : IAsyncLifetime
             PfMode: PfCalculationMode.PercentOfBasic, PfRatePercent: 12m, GratuityRatePercent: 4.81m, MinWagePercent: 50m,
             AutoDeriveStatutoryComponents: false));
 
+    [Fact]
+    public async Task Planner_UsesProjectedSalaryTdsWithoutCountingItAsCreditedTds()
+    {
+        await SaveSyntheticSalaryAsync();
+        await _host.SendAsync(new AddTaxPaymentCommand(
+            Year, TaxPaymentType.Tds, new DateOnly(2026, 12, 31), 549_850m, "Payroll TDS"));
+        await _host.SendAsync(new AddTaxPaymentCommand(
+            Year, TaxPaymentType.ProjectedTds, new DateOnly(2027, 3, 31), 184_978.64m, "Projected payroll TDS"));
+
+        var summary = await _host.QueryAsync(new GetPlannerQuery(Year));
+        var advanceTax = summary.AdvanceTaxSummary!;
+
+        Assert.Equal(549_850m, advanceTax.TotalTdsCredited);
+        Assert.Equal(184_978.64m, advanceTax.ExpectedSalaryTds);
+        Assert.Equal(
+            Math.Max(0m, advanceTax.TotalTax - advanceTax.TotalTdsCredited - advanceTax.ExpectedSalaryTds),
+            advanceTax.NetAdvanceTaxLiability);
+    }
+
     private static WhatIfPreviewRequest WhatIf(decimal rent, string city, decimal sec123 = 150_000m, long? scenarioId = null) => new(
         Year, MonthlyRent: rent, City: city, Sec123: sec123, Sec124OwnNps: 0m, Sec126Self: 0m, Sec126Parents: 0m,
         ParentsSenior: false, Sec133: 0m, HomeLoanInterest: 0m, OtherTaxableIncome: 0m, TdsPaid: 0m, ScenarioId: scenarioId);

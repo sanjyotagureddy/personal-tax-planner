@@ -112,6 +112,21 @@ public sealed class MilestonesM3ToM6Tests
     }
 
     [Fact]
+    public void AdvanceTax_ProjectedSalaryTdsReducesBalanceWithoutIncreasingCreditedTds()
+    {
+        var rule = TestRules.Load();
+
+        var summary = AdvanceTaxCalculator.Calculate(
+            Ty2026.ToString(), 798_890m, 549_850m, 184_978.64m, [], false, false,
+            new DateOnly(2027, 1, 1), rule);
+
+        Assert.Equal(549_850m, summary.TotalTdsCredited);
+        Assert.Equal(184_978.64m, summary.ExpectedSalaryTds);
+        Assert.Equal(64_061.36m, summary.NetAdvanceTaxLiability);
+        Assert.Equal(64_061.36m, summary.BalanceRemaining);
+    }
+
+    [Fact]
     public void OptimisationEngine_GeneratesCrossIncomeIdeasAndComparator()
     {
         var rule = TestRules.Load();

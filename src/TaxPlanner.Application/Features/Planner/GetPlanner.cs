@@ -35,6 +35,9 @@ public sealed class GetPlannerHandler(
             .Where(p => p.Type is TaxPaymentType.AdvanceTax or TaxPaymentType.SelfAssessment)
             .Select(p => (p.Date, p.Amount))
             .ToList();
+        var expectedSalaryTds = ws.TaxPayments
+            .Where(p => p.Type == TaxPaymentType.ProjectedTds)
+            .Sum(p => p.Amount);
         var isPresumptiveOnly = res.ActiveSources.HasConsulting
             && !res.ActiveSources.HasSalary
             && !res.ActiveSources.HasCapitalGains
@@ -48,7 +51,7 @@ public sealed class GetPlannerHandler(
             query.TaxYear,
             winner.TotalTaxRounded,
             recordedTdsCredited: winner.TdsPaid,
-            expectedSalaryTds: 0m,
+            expectedSalaryTds,
             advPayments,
             isPresumptiveOnly,
             hasMixedPresumptive,
@@ -128,7 +131,9 @@ public sealed class GetPlannerHandler(
                 EstimatedNetPay: gross - employeePf - professionalTax - monthlyTax,
                 RentPaid: hra?.RentPaid ?? 0m,
                 HraExemption: hra?.Exemption ?? 0m,
-                RecordedPayments: ws.TaxPayments.Where(p => p.Date.Year == y && p.Date.Month == m).Sum(p => p.Amount),
+                RecordedPayments: ws.TaxPayments
+                    .Where(p => p.Type != TaxPaymentType.ProjectedTds && p.Date.Year == y && p.Date.Month == m)
+                    .Sum(p => p.Amount),
                 IsPastMonth: monthEnd < today));
         }
         return rows;

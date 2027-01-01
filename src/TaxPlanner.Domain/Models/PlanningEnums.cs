@@ -10,6 +10,7 @@ public enum RegimePreference
 public enum TaxPaymentType
 {
     Tds,
+    ProjectedTds,
     AdvanceTax,
     SelfAssessment
 }

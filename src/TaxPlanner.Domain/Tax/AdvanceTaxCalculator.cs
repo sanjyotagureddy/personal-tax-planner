@@ -117,7 +117,7 @@ public static class AdvanceTaxCalculator
 
         return new AdvanceTaxSummary(
             TotalTax: totalTax,
-            TotalTdsCredited: totalTds,
+            TotalTdsCredited: recordedTdsCredited,
             ExpectedSalaryTds: expectedSalaryTds,
             NetAdvanceTaxLiability: netLiability,
             AdvanceTaxPaid: totalPaid,

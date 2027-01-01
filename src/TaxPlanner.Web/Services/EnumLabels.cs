@@ -8,6 +8,7 @@ public static class EnumLabels
     public static string Label(this TaxPaymentType type) => type switch
     {
         TaxPaymentType.Tds => "TDS",
+        TaxPaymentType.ProjectedTds => "Projected TDS",
         TaxPaymentType.AdvanceTax => "Advance Tax",
         TaxPaymentType.SelfAssessment => "Self-Assessment Tax",
         _ => type.ToString(),
