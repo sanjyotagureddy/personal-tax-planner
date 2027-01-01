@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\TaxPlanner.Domain\TaxPlanner.Domain.csproj" />
+    <ProjectReference Include="..\TaxPlanner.Infrastructure\TaxPlanner.Infrastructure.csproj" />
+    <ProjectReference Include="..\TaxPlanner.Application\TaxPlanner.Application.csproj" />
+  </ItemGroup>
+
+</Project>

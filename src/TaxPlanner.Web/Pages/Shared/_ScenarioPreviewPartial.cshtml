@@ -1,0 +1,57 @@
+@using TaxPlanner.Web.ViewModels
+@model HikeScenarioResult
+@{
+    var vm = ScenarioPreviewViewModel.From(Model);
+    var t = Model.TaxResult;
+}
+
+<div class="scenario-stage-with-highlights">
+    <div class="tax-stage">
+        <div class="winner-hero">
+            <div>
+                <div class="winner-eyebrow">@Model.Name · @t.RecommendedRegime Regime Recommended</div>
+                @if (Model.EffectiveMonthCount < 12)
+                {
+                    <div class="winner-headline">
+                        <span class="winner-amount">@ScenarioPreviewViewModel.FormatSigned(Model.PostEffectiveMonthlyIncrement)/mo</span> monthly run-rate increase
+                    </div>
+                    <div class="winner-sub">
+                        This year's gain: <strong>@ScenarioPreviewViewModel.FormatSigned(Model.AnnualPostTaxIncrement)</strong> (@Model.EffectiveMonthCount mo in FY) ·
+                        Avg @ScenarioPreviewViewModel.FormatSigned(Model.MonthlyPostTaxIncrement)/mo across 12 mo
+                    </div>
+                }
+                else
+                {
+                    <div class="winner-headline">
+                        <span class="winner-amount">@ScenarioPreviewViewModel.FormatSigned(Model.MonthlyPostTaxIncrement)/mo</span> monthly run-rate increase
+                    </div>
+                    <div class="winner-sub">
+                        This year's gain: <strong>@ScenarioPreviewViewModel.FormatSigned(Model.AnnualPostTaxIncrement)</strong> ·
+                        @FormatInr.Currency(vm.BaseBest.MonthlyTakeHome) → <strong>@FormatInr.Currency(vm.NewBest.MonthlyTakeHome)/mo</strong>
+                        (@Model.EffectivePostTaxHikePercent.ToString("+#0.0;-#0.0;0.0")% net on a @Model.CtcChangePercent.ToString("+#0.0;-#0.0;0.0")% CTC hike)
+                    </div>
+                }
+            </div>
+            <div class="winner-stat">
+                <div class="winner-eyebrow">CTC: @FormatInr.Currency(vm.Baseline.AnnualCtc) →</div>
+                <div class="winner-tax">@FormatInr.Currency(vm.Revised.AnnualCtc)</div>
+                <div class="winner-sub">Extra tax: <strong>@ScenarioPreviewViewModel.FormatSigned(vm.TaxIncrease)</strong> / yr</div>
+            </div>
+        </div>
+
+        @foreach (var w in Model.Warnings.Where(w => w.Code != "DraftRuleInUse" && w.Code != "ProportionalBasisNote"))
+        {
+            var cls = w.Severity == WarningSeverity.Error ? "banner-error"
+                : w.Severity == WarningSeverity.Warning ? "banner-warn"
+                : "banner-info";
+            <div class="banner @cls">@w.Message</div>
+        }
+
+        <partial name="_ScenarioBreakdown" model="vm" />
+        <partial name="_ScenarioTaxJumpTable" model="vm" />
+    </div>
+
+    <aside class="card highlights-rail">
+        <partial name="_ScenarioHighlights" model="vm" />
+    </aside>
+</div>

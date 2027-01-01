@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TaxPlanner.Web\TaxPlanner.Web.csproj" />
+    <ProjectReference Include="..\..\src\TaxPlanner.Domain\TaxPlanner.Domain.csproj" />
+    <ProjectReference Include="..\..\src\TaxPlanner.Infrastructure\TaxPlanner.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\TaxPlanner.Application\TaxPlanner.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+
+</Project>

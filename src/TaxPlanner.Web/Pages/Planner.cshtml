@@ -1,0 +1,81 @@
+@page
+@model PlannerModel
+@{
+    ViewData["Title"] = "Deductions & Planner";
+    ViewData["ActivePage"] = "Planner";
+}
+
+<partial name="Planner/_PlannerHeadroom" model="Model" />
+<partial name="Planner/_PlannerSuggestions" model="Model.Summary" />
+
+<div class="grid-2">
+    <partial name="Planner/_PlannerDeductions" model="Model" />
+    <partial name="Planner/_PlannerAttachments" model="Model" />
+</div>
+
+<div class="grid-2">
+    <partial name="Planner/_PlannerPayments" model="Model" />
+    <partial name="Planner/_PlannerEmployers" model="Model" />
+</div>
+
+<partial name="Planner/_PlannerCashflow" model="Model" />
+
+@section Scripts {
+<script>
+const defaultPayDate = '@Model.Payment.Date.ToString("yyyy-MM-dd")';
+const defaultEmpStart = '@Model.PreviousEmployer.StartDate.ToString("yyyy-MM-dd")';
+const defaultEmpEnd = '@Model.PreviousEmployer.EndDate.ToString("yyyy-MM-dd")';
+
+function openDeductionModal(btn) {
+    const editing = !!btn;
+    document.getElementById('deduction-modal-title').textContent = editing ? 'Edit Deduction Entry' : 'Add Deduction Entry';
+    document.getElementById('deduction-submit-btn').textContent = editing ? 'Update Entry' : 'Save Entry';
+    document.getElementById('ded-id').value = editing ? btn.dataset.id : '0';
+    if (editing) {
+        document.getElementById('ded-category').value = btn.dataset.category;
+        document.getElementById('ded-paid').value = btn.dataset.paid;
+        document.getElementById('ded-eligible').value = btn.dataset.eligible;
+        document.getElementById('ded-senior').checked = btn.dataset.senior === 'true';
+        document.getElementById('ded-planning').value = btn.dataset.planning;
+        document.getElementById('ded-proof').value = btn.dataset.proof;
+        document.getElementById('ded-note').value = btn.dataset.note;
+    } else {
+        document.getElementById('ded-paid').value = '0';
+        document.getElementById('ded-eligible').value = '0';
+        document.getElementById('ded-senior').checked = false;
+        document.getElementById('ded-planning').value = 'Planned';
+        document.getElementById('ded-proof').value = 'NotStarted';
+        document.getElementById('ded-note').value = '';
+    }
+    document.getElementById('deduction-modal').showModal();
+}
+
+function openPaymentModal(btn) {
+    const editing = !!btn;
+    document.getElementById('payment-modal-title').textContent = editing ? 'Edit Tax Payment' : 'Record Tax Payment';
+    document.getElementById('payment-submit-btn').textContent = editing ? 'Update Payment' : 'Record Payment';
+    document.getElementById('pay-id').value = editing ? btn.dataset.id : '0';
+    document.getElementById('pay-employer-id').value = editing ? btn.dataset.employerId : '';
+    document.getElementById('pay-type').value = editing ? btn.dataset.type : 'Tds';
+    document.getElementById('pay-date').value = editing ? btn.dataset.date : defaultPayDate;
+    document.getElementById('pay-amount').value = editing ? btn.dataset.amount : '0';
+    document.getElementById('pay-notes').value = editing ? btn.dataset.notes : '';
+    document.getElementById('payment-modal').showModal();
+}
+
+function openEmployerModal(btn) {
+    const editing = !!btn;
+    document.getElementById('employer-modal-title').textContent = editing ? 'Edit Employer Period' : 'Add Previous Employer';
+    document.getElementById('employer-submit-btn').textContent = editing ? 'Update Employer' : 'Save Employer';
+    document.getElementById('emp-id').value = editing ? btn.dataset.id : '0';
+    document.getElementById('emp-name').value = editing ? btn.dataset.name : '';
+    document.getElementById('emp-start').value = editing ? btn.dataset.start : defaultEmpStart;
+    document.getElementById('emp-end').value = editing ? btn.dataset.end : defaultEmpEnd;
+    document.getElementById('emp-basic').value = editing ? btn.dataset.basic : '0';
+    document.getElementById('emp-basket').value = editing ? btn.dataset.basket : '0';
+    document.getElementById('emp-hra').value = editing ? btn.dataset.hra : '0';
+    document.getElementById('emp-pt').value = editing ? btn.dataset.pt : '0';
+    document.getElementById('employer-modal').showModal();
+}
+</script>
+}

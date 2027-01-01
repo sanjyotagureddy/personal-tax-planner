@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\TaxPlanner.Domain\TaxPlanner.Domain.csproj" />
+    <ProjectReference Include="..\..\src\TaxPlanner.Application\TaxPlanner.Application.csproj" />
+  </ItemGroup>
+
+</Project>

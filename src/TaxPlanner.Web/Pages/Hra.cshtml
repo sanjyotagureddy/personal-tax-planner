@@ -1,0 +1,288 @@
+@page
+@model HraModel
+@{
+    ViewData["Title"] = "HRA & Rent";
+    ViewData["ActivePage"] = "Hra";
+    var hasRelativeRent = Model.RentPeriods.Any(r =>
+        r.LandlordRelationship is LandlordRelationship.Parent or LandlordRelationship.Relative or LandlordRelationship.Spouse);
+}
+
+<section class="kpi-grid">
+    <div class="card">
+        <div class="kpi-label">Eligible HRA Exemption (Old Regime)</div>
+        <div class="kpi-value">@FormatInr.Currency(Model.TotalHraExemption)</div>
+        <div class="kpi-sub">City baseline: @Model.AnalysisCity (@(HraCalculator.IsMetroCity(Model.AnalysisCity, Model.Rule) ? "50% Metro" : "40% Non-metro"))</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Break-Even Monthly Rent</div>
+        <div class="kpi-value">@(Model.BreakEvenMonthlyRent.HasValue ? FormatInr.Currency(Model.BreakEvenMonthlyRent.Value) + "/mo" : "N/A")</div>
+        <div class="kpi-sub">Rent where Old Regime tax equals New Regime tax</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Formula Max Threshold Rent</div>
+        <div class="kpi-value">@FormatInr.Currency(Model.ThresholdMonthlyRent)/mo</div>
+        <div class="kpi-sub">Mathematical cap for max @FormatInr.Currency(Model.MaxAnnualExemption)/yr (not a directive to pay more rent)</div>
+    </div>
+</section>
+
+@if (hasRelativeRent)
+{
+    <div class="banner banner-warn">
+        <strong>Compliance reminder:</strong> You indicated rent paid to a relative/parent. Ensure genuine tenancy,
+        actual bank transfers, rent agreement, receipts, landlord PAN, and accurate disclosure on <strong>@Model.Rule.Hra.FormCitation</strong>.
+    </div>
+}
+
+<section class="card">
+    <h2 class="card-title">
+        <span>Rent Periods (TY @Model.TaxYear)</span>
+        <button type="button" class="btn btn-primary" onclick="openRentModal()">+ Add Rent Period</button>
+    </h2>
+    @if (Model.RentPeriods.Count > 0)
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Period</th>
+                        <th>City</th>
+                        <th class="num">Monthly Rent</th>
+                        <th>Relationship</th>
+                        <th>PAN Ready?</th>
+                        <th>Proof Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var rp in Model.RentPeriods)
+                    {
+                        <tr>
+                            <td>@rp.StartDate.ToString("dd MMM yyyy") – @rp.EndDate.ToString("dd MMM yyyy")</td>
+                            <td>@rp.City</td>
+                            <td class="num">@FormatInr.Currency(rp.MonthlyRent)</td>
+                            <td>@rp.LandlordRelationship</td>
+                            <td>@(rp.LandlordPanAvailable ? "Yes" : "No")</td>
+                            <td>@rp.DocumentationStatus.Label()</td>
+                            <td class="num" style="white-space:nowrap;">
+                                <button type="button" class="btn" style="padding:3px 9px; font-size:11px; margin-right:4px;"
+                                        data-id="@rp.Id"
+                                        data-start="@rp.StartDate.ToString("yyyy-MM-dd")"
+                                        data-end="@rp.EndDate.ToString("yyyy-MM-dd")"
+                                        data-city="@rp.City"
+                                        data-rent="@rp.MonthlyRent.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                        data-rel="@rp.LandlordRelationship"
+                                        data-status="@rp.DocumentationStatus"
+                                        data-pan="@(rp.LandlordPanAvailable ? "true" : "false")"
+                                        onclick="openRentModal(this)">Edit</button>
+                                <form method="post" asp-page-handler="Delete" style="display:inline;">
+                                    <input type="hidden" name="id" value="@rp.Id" />
+                                    <button type="submit" class="btn btn-danger" style="padding:3px 9px; font-size:11px;">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="trace-meta" style="margin:0;">No rent periods recorded for TY @Model.TaxYear.</p>
+    }
+</section>
+
+<dialog id="rent-modal" class="modal-dialog">
+    <form method="post" asp-page-handler="Add">
+        <div class="modal-head">
+            <h3 id="rent-modal-title">Add Rent Period</h3>
+            <button type="button" class="modal-close" aria-label="Close" onclick="document.getElementById('rent-modal').close()">×</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" asp-for="Id" id="rent-id" value="0" />
+            <div class="form-grid">
+                <div class="field">
+                    <label asp-for="StartDate">Start Date</label>
+                    <input asp-for="StartDate" id="rent-start" type="date" />
+                </div>
+                <div class="field">
+                    <label asp-for="EndDate">End Date</label>
+                    <input asp-for="EndDate" id="rent-end" type="date" />
+                </div>
+                <div class="field">
+                    <label asp-for="City">City (Rule 279)</label>
+                    <select asp-for="City" id="rent-city">
+                        <option value="Pune">Pune (50%)</option>
+                        <option value="Bengaluru">Bengaluru (50%)</option>
+                        <option value="Hyderabad">Hyderabad (50%)</option>
+                        <option value="Ahmedabad">Ahmedabad (50%)</option>
+                        <option value="Mumbai">Mumbai (50%)</option>
+                        <option value="Delhi">Delhi (50%)</option>
+                        <option value="Kolkata">Kolkata (50%)</option>
+                        <option value="Chennai">Chennai (50%)</option>
+                        <option value="Other">Other City (40%)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label asp-for="MonthlyRent">Actual Monthly Rent (₹)</label>
+                    <input asp-for="MonthlyRent" id="rent-amount" type="number" step="any" min="0" />
+                </div>
+                <div class="field">
+                    <label asp-for="LandlordRelationship">Landlord Relationship</label>
+                    <select asp-for="LandlordRelationship" id="rent-rel">
+                        <option value="Unrelated">Unrelated</option>
+                        <option value="Parent">Parent</option>
+                        <option value="Relative">Other Relative</option>
+                        <option value="Spouse">Spouse</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label asp-for="DocumentationStatus">Form 124 Proof Status</label>
+                    <select asp-for="DocumentationStatus" id="rent-status">
+                        <option value="NotStarted">Not Started</option>
+                        <option value="Declared">Declared</option>
+                        <option value="ProofUploaded">Proof Collected</option>
+                        <option value="Verified">Verified</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-top:12px;">
+                <label class="field-inline">
+                    <input asp-for="LandlordPanAvailable" id="rent-pan" type="checkbox" />
+                    Landlord PAN available (required above @FormatInr.Currency(Model.Rule.Hra.LandlordPanAnnualThreshold)/yr — PAN number itself is never stored)
+                </label>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn" onclick="document.getElementById('rent-modal').close()">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="rent-submit-btn">Save Rent Period</button>
+        </div>
+    </form>
+</dialog>
+
+@if (Model.Scenarios.Count >= 2)
+{
+    var minX = Model.Scenarios.Min(p => p.MonthlyRent);
+    var maxX = Math.Max(minX + 1m, Model.Scenarios.Max(p => p.MonthlyRent));
+    var minY = Math.Min(Model.Scenarios.Min(p => p.OldRegimeTax), Model.Scenarios.Min(p => p.NewRegimeTax)) * 0.96m;
+    var maxY = Math.Max(minY + 1m, Math.Max(Model.Scenarios.Max(p => p.OldRegimeTax), Model.Scenarios.Max(p => p.NewRegimeTax)) * 1.03m);
+    decimal Sx(decimal x) => 70m + ((x - minX) / (maxX - minX)) * 580m;
+    decimal Sy(decimal y) => 205m - ((y - minY) / (maxY - minY)) * 175m;
+    string F(decimal v) => v.ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+    var oldPts = string.Join(" ", Model.Scenarios.Select(p => $"{F(Sx(p.MonthlyRent))},{F(Sy(p.OldRegimeTax))}"));
+    var newPts = string.Join(" ", Model.Scenarios.Select(p => $"{F(Sx(p.MonthlyRent))},{F(Sy(p.NewRegimeTax))}"));
+    var bePt = Model.BreakEvenMonthlyRent.HasValue
+        ? Model.Scenarios.FirstOrDefault(p => p.MonthlyRent == Math.Round(Model.BreakEvenMonthlyRent.Value, 0))
+        : null;
+
+    <section class="card">
+        <h2 class="card-title">
+            <span>Rent Scenario Curve &amp; Comparison (@Model.AnalysisCity)</span>
+            <a asp-page-handler="ExportCsv" class="btn" style="padding:5px 10px; font-size:12px;">Export Monthly CSV</a>
+        </h2>
+        <svg viewBox="0 0 680 240" width="100%" height="240" role="img" aria-label="Old vs New regime tax across rent levels">
+            <line x1="70" y1="205" x2="650" y2="205" stroke="#c5b89f" stroke-width="1" />
+            <line x1="70" y1="30" x2="70" y2="205" stroke="#c5b89f" stroke-width="1" />
+            <polyline fill="none" stroke="#c25b3d" stroke-width="2.5" stroke-dasharray="6,4" points="@newPts" />
+            <polyline fill="none" stroke="#1e4231" stroke-width="3" points="@oldPts" />
+            @if (bePt is not null)
+            {
+                var labelX = F(Math.Min(500m, Sx(bePt.MonthlyRent) + 10m));
+                var labelY = F(Math.Max(45m, Sy(bePt.OldRegimeTax) - 10m));
+                <circle cx="@F(Sx(bePt.MonthlyRent))" cy="@F(Sy(bePt.OldRegimeTax))" r="6" fill="#c25b3d" stroke="#fdfaf3" stroke-width="2" />
+                @Html.Raw($"<text x=\"{labelX}\" y=\"{labelY}\" font-size=\"11\" font-weight=\"700\" fill=\"#9e4329\">Break-even: {System.Net.WebUtility.HtmlEncode(FormatInr.Currency(bePt.MonthlyRent))}/mo</text>")
+            }
+            <text x="64" y="34" font-size="10" text-anchor="end" fill="#6b766c">@FormatInr.Currency(maxY)</text>
+            <text x="64" y="205" font-size="10" text-anchor="end" fill="#6b766c">@FormatInr.Currency(minY)</text>
+            <text x="70" y="224" font-size="10" text-anchor="start" fill="#6b766c">@FormatInr.Currency(minX)/mo</text>
+            <text x="650" y="224" font-size="10" text-anchor="end" fill="#6b766c">@FormatInr.Currency(maxX)/mo</text>
+        </svg>
+        <div class="legend" style="margin-bottom: 12px;">
+            <span><span class="legend-dot" style="background:#1e4231"></span>Old Regime Tax (drops as eligible HRA rises)</span>
+            <span><span class="legend-dot" style="background:#c25b3d"></span>New Regime Tax (constant; no HRA)</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="num">Monthly Rent</th>
+                        <th>Scenario</th>
+                        <th class="num">HRA Exemption</th>
+                        <th class="num">Old Tax</th>
+                        <th class="num">New Tax</th>
+                        <th class="num">Old Savings vs New</th>
+                        <th>Limiting Limb</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Scenarios)
+                    {
+                        var isBe = p.Label.Contains("Break-even", StringComparison.OrdinalIgnoreCase);
+                        <tr class="@(isBe ? "row-winner" : p.Label.Contains("Current") ? "row-highlight" : "")">
+                            <td class="num">@FormatInr.Currency(p.MonthlyRent)</td>
+                            <td>@p.Label</td>
+                            <td class="num">@FormatInr.Currency(p.HraExemption)</td>
+                            <td class="num">@FormatInr.Currency(p.OldRegimeTax)</td>
+                            <td class="num">@FormatInr.Currency(p.NewRegimeTax)</td>
+                            <td class="num">@(p.SavingsVsNew >= 0 ? "+" : "")@FormatInr.Currency(p.SavingsVsNew)</td>
+                            <td>@p.LimitingLimb</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+<section class="card">
+    <h2 class="card-title">Month-by-Month 3-Limb Breakdown (Old Regime)</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>City</th>
+                    <th class="num">Actual HRA</th>
+                    <th class="num">City % Salary</th>
+                    <th class="num">Rent − 10%</th>
+                    <th class="num">Exemption</th>
+                    <th>Limiting Factor</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Months)
+                {
+                    <tr>
+                        <td>@FormatInr.MonthLabel(m.Year, m.Month)</td>
+                        <td>@(string.IsNullOrEmpty(m.City) ? "—" : m.City)</td>
+                        <td class="num">@FormatInr.Currency(m.LimbActualHra)</td>
+                        <td class="num">@FormatInr.Currency(m.LimbCityPercent)</td>
+                        <td class="num">@FormatInr.Currency(m.LimbRentMinus10)</td>
+                        <td class="num"><strong>@FormatInr.Currency(m.Exemption)</strong></td>
+                        <td>@m.LimitingLimb</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@section Scripts {
+<script>
+const defaultRentStart = '@Model.StartDate.ToString("yyyy-MM-dd")';
+const defaultRentEnd = '@Model.EndDate.ToString("yyyy-MM-dd")';
+function openRentModal(btn) {
+    const editing = !!btn;
+    document.getElementById('rent-modal-title').textContent = editing ? 'Edit Rent Period' : 'Add Rent Period';
+    document.getElementById('rent-submit-btn').textContent = editing ? 'Update Rent Period' : 'Save Rent Period';
+    document.getElementById('rent-id').value = editing ? btn.dataset.id : '0';
+    document.getElementById('rent-start').value = editing ? btn.dataset.start : defaultRentStart;
+    document.getElementById('rent-end').value = editing ? btn.dataset.end : defaultRentEnd;
+    document.getElementById('rent-city').value = editing ? btn.dataset.city : 'Pune';
+    document.getElementById('rent-amount').value = editing ? btn.dataset.rent : '0';
+    document.getElementById('rent-rel').value = editing ? btn.dataset.rel : 'Unrelated';
+    document.getElementById('rent-status').value = editing ? btn.dataset.status : 'NotStarted';
+    document.getElementById('rent-pan').checked = editing && btn.dataset.pan === 'true';
+    document.getElementById('rent-modal').showModal();
+}
+</script>
+}

@@ -1,0 +1,75 @@
+@using TaxPlanner.Web.ViewModels
+@model ScenarioPreviewViewModel
+@{
+    var bt = Model.Result.BaselineTax;
+    var t = Model.Result.TaxResult;
+}
+
+<section class="card">
+    <h2 class="card-title">Exact Tax Jump Breakdown</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Component</th>
+                    <th class="num">Old Regime Δ</th>
+                    <th class="num">New Regime Δ</th>
+                    <th>Explanation</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Taxable Income Change</td>
+                    <td class="num">@ScenarioPreviewViewModel.FormatSigned(t.OldRegime.TaxableIncomeRounded - bt.OldRegime.TaxableIncomeRounded)</td>
+                    <td class="num">@ScenarioPreviewViewModel.FormatSigned(t.NewRegime.TaxableIncomeRounded - bt.NewRegime.TaxableIncomeRounded)</td>
+                    <td class="trace-meta">
+                        Old: @FormatInr.Currency(bt.OldRegime.TaxableIncomeRounded) → @FormatInr.Currency(t.OldRegime.TaxableIncomeRounded)
+                        @if (Model.HraDrop > 0) { <span> (includes −@FormatInr.Currency(Model.HraDrop) lost HRA)</span> }
+                    </td>
+                </tr>
+                <tr>
+                    <td>Slab Tax Change</td>
+                    <td class="num">@ScenarioPreviewViewModel.FormatSigned(Model.OldSlabDelta)</td>
+                    <td class="num">@ScenarioPreviewViewModel.FormatSigned(Model.NewSlabDelta)</td>
+                    <td class="trace-meta">Normal progressive slab rates</td>
+                </tr>
+                @if (Math.Abs(Model.OldRebateDelta) > 0 || Math.Abs(Model.NewRebateDelta) > 0)
+                {
+                    <tr>
+                        <td>Rebate / Rebate MR Lost</td>
+                        <td class="num">@ScenarioPreviewViewModel.FormatSigned(Model.OldRebateDelta)</td>
+                        <td class="num">@ScenarioPreviewViewModel.FormatSigned(Model.NewRebateDelta)</td>
+                        <td class="trace-meta">Rebate phase-out</td>
+                    </tr>
+                }
+                <tr>
+                    <td>Surcharge Change</td>
+                    <td class="num" style="color:@(Model.OldSurchargeDelta > 0 ? "var(--terra-dark)" : "var(--ink)");">@ScenarioPreviewViewModel.FormatSigned(Model.OldSurchargeDelta)</td>
+                    <td class="num" style="color:@(Model.NewSurchargeDelta > 0 ? "var(--terra-dark)" : "var(--ink)");">@ScenarioPreviewViewModel.FormatSigned(Model.NewSurchargeDelta)</td>
+                    <td class="trace-meta">Old: @FormatInr.Percent(bt.OldRegime.SurchargeRate, 0) → @FormatInr.Percent(t.OldRegime.SurchargeRate, 0) · New: @FormatInr.Percent(bt.NewRegime.SurchargeRate, 0) → @FormatInr.Percent(t.NewRegime.SurchargeRate, 0)</td>
+                </tr>
+                @if (Math.Abs(Model.OldMarginalReliefDelta) > 0 || Math.Abs(Model.NewMarginalReliefDelta) > 0)
+                {
+                    <tr>
+                        <td>Marginal Relief Lost (+) / Gained (−)</td>
+                        <td class="num" style="color:@(Model.OldMarginalReliefDelta > 0 ? "var(--terra-dark)" : "var(--forest)");">@ScenarioPreviewViewModel.FormatSigned(Model.OldMarginalReliefDelta)</td>
+                        <td class="num" style="color:@(Model.NewMarginalReliefDelta > 0 ? "var(--terra-dark)" : "var(--forest)");">@ScenarioPreviewViewModel.FormatSigned(Model.NewMarginalReliefDelta)</td>
+                        <td class="trace-meta">Old MR: @FormatInr.Currency(bt.OldRegime.SurchargeMarginalRelief) → @FormatInr.Currency(t.OldRegime.SurchargeMarginalRelief)</td>
+                    </tr>
+                }
+                <tr>
+                    <td>Health &amp; Education Cess (4%)</td>
+                    <td class="num">@ScenarioPreviewViewModel.FormatSigned(Model.OldCessDelta)</td>
+                    <td class="num">@ScenarioPreviewViewModel.FormatSigned(Model.NewCessDelta)</td>
+                    <td class="trace-meta">4% on tax + surcharge</td>
+                </tr>
+                <tr class="row-highlight">
+                    <td>Total Tax Jump (Sec. 516)</td>
+                    <td class="num" style="color:@(Model.OldTaxJump > 0 ? "var(--terra-dark)" : "var(--forest)");">@ScenarioPreviewViewModel.FormatSigned(Model.OldTaxJump)</td>
+                    <td class="num" style="color:@(Model.NewTaxJump > 0 ? "var(--terra-dark)" : "var(--forest)");">@ScenarioPreviewViewModel.FormatSigned(Model.NewTaxJump)</td>
+                    <td class="trace-meta">Rounding adj: Old @ScenarioPreviewViewModel.FormatSigned(Model.OldRoundingDelta) · New @ScenarioPreviewViewModel.FormatSigned(Model.NewRoundingDelta)</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>

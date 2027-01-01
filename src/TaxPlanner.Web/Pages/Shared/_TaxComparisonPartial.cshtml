@@ -1,0 +1,624 @@
+@using TaxPlanner.Web.ViewModels
+@model TaxComparisonViewModel
+@{
+    var comparison = Model.Comparison;
+    var bonusSplit = Model.BonusBreakdown;
+    var winner = comparison.RecommendedRegime == TaxRegime.New ? comparison.NewRegime : comparison.OldRegime;
+    var other = comparison.RecommendedRegime == TaxRegime.New ? comparison.OldRegime : comparison.NewRegime;
+    var defaultInHand = comparison.RecommendedRegime;
+    var summary = comparison.SalarySummary;
+
+    decimal OtherPayrollFor(RegimeTaxResult r)
+    {
+        var gross = summary.BaseSalaryGross + r.BonusIncome;
+        return Math.Max(0m, gross - summary.EmployeePf - summary.ProfessionalTaxAnnual - r.TotalTaxRounded - r.AnnualTakeHome);
+    }
+
+    decimal BaseTaxFor(RegimeTaxResult r) => bonusSplit is not null ? bonusSplit.BaseTaxFor(r.Regime) : r.TotalTaxRounded;
+    decimal BonusTaxFor(RegimeTaxResult r) => bonusSplit is not null ? bonusSplit.BonusTaxFor(r.Regime) : 0m;
+    decimal RegularAnnualNet(RegimeTaxResult r) =>
+        summary.BaseSalaryGross - summary.EmployeePf - summary.ProfessionalTaxAnnual - OtherPayrollFor(r) - BaseTaxFor(r);
+    decimal FixedBaseAnnual = summary.Basic + summary.Hra + summary.Basket;
+    decimal RegularMonthlyNet(RegimeTaxResult r) =>
+        (FixedBaseAnnual - summary.EmployeePf - summary.ProfessionalTaxAnnual - OtherPayrollFor(r) - BaseTaxFor(r)) / 12m;
+}
+
+<div class="tax-stage-with-inhand">
+    <div class="tax-stage">
+        <div class="winner-hero">
+            <div>
+                <div class="winner-eyebrow">Recommended Regime · TY @comparison.TaxYear</div>
+                <div class="winner-headline">
+                    <strong>@comparison.RecommendedRegime Regime</strong> saves you
+                    <span class="winner-amount">@FormatInr.Currency(comparison.AnnualSavings)</span>/yr
+                </div>
+                <div class="winner-sub">
+                    @FormatInr.Currency(comparison.AnnualSavings / 12m)/mo lower tax than @other.Regime Regime ·
+                    @if (winner.BonusIncome > 0)
+                    {
+                        <span>Regular monthly: <strong>@FormatInr.Currency(RegularMonthlyNet(winner))/mo</strong> · Bonus tax: <strong>@FormatInr.Currency(BonusTaxFor(winner))</strong></span>
+                    }
+                    else
+                    {
+                        <span>Est. take-home: <strong>@FormatInr.Currency(winner.MonthlyTakeHome)/mo</strong></span>
+                    }
+                </div>
+            </div>
+            <div class="winner-stat">
+                <div class="winner-eyebrow">Best Total Tax (Sec. 516)</div>
+                <div class="winner-tax">@FormatInr.Currency(winner.TotalTaxRounded)</div>
+                <div class="winner-sub">
+                    Eff. rate @FormatInr.Percent(winner.EffectiveTaxRate, 2)
+                    @if (winner.TdsPaid > 0)
+                    {
+                        <span> · </span>
+                        if (winner.TdsGap > 0)
+                        {
+                            <strong style="color:#ffd8cb;">You owe @FormatInr.Currency(winner.TdsGap)</strong>
+                        }
+                        else if (winner.TdsGap < 0)
+                        {
+                            <strong style="color:#b8f0cf;">Refund due @FormatInr.Currency(-winner.TdsGap)</strong>
+                        }
+                        else
+                        {
+                            <strong style="color:#b8f0cf;">Fully settled</strong>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        @{
+            var visibleWarnings = comparison.SharedWarnings
+                .Where(w => w.Code != "DraftRuleInUse")
+                .ToList();
+            var nonEqConfirm = visibleWarnings.Where(w => w.Code == "NonEquityGainConfirm").ToList();
+            var otherWarnings = visibleWarnings.Where(w => w.Code != "NonEquityGainConfirm").ToList();
+        }
+        @foreach (var w in otherWarnings)
+        {
+            var cls = w.Severity == WarningSeverity.Error ? "banner-error"
+                : w.Severity == WarningSeverity.Warning ? "banner-warn"
+                : "banner-info";
+            var dismissKey = $"banner:{comparison.TaxYear}:{w.Code}";
+            <div class="banner @cls banner-dismissible" data-dismiss-key="@dismissKey">
+                <span>@w.Message</span>
+                <button type="button" class="banner-close" aria-label="Dismiss" onclick="dismissBanner(this)">×</button>
+            </div>
+        }
+        @if (nonEqConfirm.Count > 0)
+        {
+            var dismissKey = $"banner:{comparison.TaxYear}:NonEquityGainConfirm:{nonEqConfirm.Count}";
+            <div class="banner banner-info banner-dismissible" data-dismiss-key="@dismissKey">
+                <span>
+                    <strong>@nonEqConfirm.Count non-equity lot(s)</strong> use default holding-period rules (Gold/Silver/FoF/Debt) — confirm category treatment with your CA.
+                    <a asp-page="/Investments" asp-fragment="capital-gains" style="font-weight:600;">Review lots →</a>
+                </span>
+                <button type="button" class="banner-close" aria-label="Dismiss" onclick="dismissBanner(this)">×</button>
+            </div>
+        }
+
+        <div class="grid-2 regime-grid">
+            @foreach (var regime in new[] { comparison.NewRegime, comparison.OldRegime })
+            {
+                var isWinner = regime.Regime == comparison.RecommendedRegime;
+                var regimeBonusTax = BonusTaxFor(regime);
+                var regimeBonusRate = regime.BonusIncome > 0 ? regimeBonusTax / regime.BonusIncome : 0m;
+                <section class="card regime-card @(isWinner ? "card-winner" : "")">
+                    <div class="regime-card-head">
+                        <div>
+                            <h2 class="regime-name">@regime.Regime Regime</h2>
+                            <div class="trace-meta">Eff. rate @FormatInr.Percent(regime.EffectiveTaxRate, 2)</div>
+                        </div>
+                        @if (isWinner)
+                        {
+                            <span class="badge badge-verified">Winner</span>
+                        }
+                    </div>
+
+                    <div class="regime-hero-num">@FormatInr.Currency(regime.TotalTaxRounded)</div>
+                    <div class="regime-hero-sub">
+                        @if (regime.BonusIncome > 0)
+                        {
+                            <span>Regular: <strong>@FormatInr.Currency(RegularMonthlyNet(regime))/mo</strong> · Bonus tax: <strong>@FormatInr.Currency(regimeBonusTax)</strong> (@FormatInr.Percent(regimeBonusRate, 1))</span>
+                        }
+                        else
+                        {
+                            <span>Take-home: <strong>@FormatInr.Currency(regime.MonthlyTakeHome)/mo</strong> (@FormatInr.Currency(regime.AnnualTakeHome)/yr)</span>
+                        }
+                    </div>
+
+                    <div class="table-wrap" style="margin-top: 12px;">
+                        <table class="compact-table">
+                            <tbody>
+                                @if (regime.BonusIncome > 0)
+                                {
+                                    <tr>
+                                        <td>
+                                            Base Salary &amp; Perquisites
+                                            @if (summary.OtherCash > 0)
+                                            {
+                                                <div class="trace-meta">Fixed @FormatInr.Currency(FixedBaseAnnual) + Other Cash/RSU @FormatInr.Currency(summary.OtherCash)</div>
+                                            }
+                                        </td>
+                                        <td class="num">@FormatInr.Currency(regime.GrossSalary - regime.BonusIncome + regime.EmployerPerquisiteExcess + regime.EmployerPerquisiteAccretion + summary.EmployerNps)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            Add: Bonus / Variable Pay
+                                            @if (bonusSplit is not null)
+                                            {
+                                                <div class="trace-meta">Tax on bonus: @FormatInr.Currency(regimeBonusTax) (@FormatInr.Percent(regimeBonusRate, 1))</div>
+                                            }
+                                        </td>
+                                        <td class="num">@FormatInr.Currency(regime.BonusIncome)</td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td>Gross Salary &amp; Perquisites</td>
+                                        <td class="num">@FormatInr.Currency(regime.GrossSalary + regime.EmployerPerquisiteExcess + regime.EmployerPerquisiteAccretion + summary.EmployerNps)</td>
+                                    </tr>
+                                }
+                                @if (regime.Regime == TaxRegime.Old && regime.HraExemption > 0)
+                                {
+                                    <tr>
+                                        <td>Less: HRA Exemption</td>
+                                        <td class="num neg">−@FormatInr.Currency(regime.HraExemption)</td>
+                                    </tr>
+                                }
+                                <tr>
+                                    <td>Less: Standard Deduction</td>
+                                    <td class="num neg">−@FormatInr.Currency(regime.StandardDeduction)</td>
+                                </tr>
+                                @if (regime.ProfessionalTaxDeduction > 0)
+                                {
+                                    <tr>
+                                        <td>Less: Professional Tax</td>
+                                        <td class="num neg">−@FormatInr.Currency(regime.ProfessionalTaxDeduction)</td>
+                                    </tr>
+                                }
+                                @if (regime.TotalDeductions > 0)
+                                {
+                                    <tr>
+                                        <td>Less: Eligible Deductions</td>
+                                        <td class="num neg">−@FormatInr.Currency(regime.TotalDeductions)</td>
+                                    </tr>
+                                }
+                                @if (regime.ConsultingTaxableIncome > 0)
+                                {
+                                    <tr>
+                                        <td>
+                                            Add: Freelance / Consulting
+                                            <div class="trace-meta"><a asp-page="/Consulting">@(comparison.ConsultingSummary?.SelectedMethod == ConsultingMethod.PresumptiveSec58 ? "Sec. 58 presumptive" : "Actual expenses") →</a></div>
+                                        </td>
+                                        <td class="num">@FormatInr.Currency(regime.ConsultingTaxableIncome)</td>
+                                    </tr>
+                                }
+                                @if (regime.SlabRateCapitalGains > 0)
+                                {
+                                    <tr>
+                                        <td>
+                                            Add: Capital Gains (Slab Rate)
+                                            <div class="trace-meta"><a asp-page="/Investments" asp-fragment="capital-gains">Short-term Debt / Gold / FoF →</a></div>
+                                        </td>
+                                        <td class="num">@FormatInr.Currency(regime.SlabRateCapitalGains)</td>
+                                    </tr>
+                                }
+                                @if (regime.OtherTaxableIncome - regime.SlabRateCapitalGains > 0)
+                                {
+                                    <tr>
+                                        <td>
+                                            Add: Other Income (Slab)
+                                            <div class="trace-meta"><a asp-page="/Investments" asp-fragment="other-income">Interest / Dividends / Slab →</a></div>
+                                        </td>
+                                        <td class="num">@FormatInr.Currency(regime.OtherTaxableIncome - regime.SlabRateCapitalGains)</td>
+                                    </tr>
+                                }
+                                @if (comparison.CapitalGainsSummary is { LtcgExemptionApplied: > 0 } cgExempt)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="trace-meta">Equity LTCG exempt (₹1.25L limit)</span>
+                                        </td>
+                                        <td class="num trace-meta">@FormatInr.Currency(cgExempt.LtcgExemptionApplied) (₹0 tax)</td>
+                                    </tr>
+                                }
+                                @if (comparison.CapitalGainsSummary is { } cgLoss && (cgLoss.CarryForwardShortTermLoss > 0m || cgLoss.CarryForwardLongTermLoss > 0m))
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="trace-meta"><a asp-page="/Investments" asp-fragment="capital-gains">Capital loss C/F (@cgLoss.CarryForwardYears yrs · CFL) →</a></span>
+                                        </td>
+                                        <td class="num trace-meta">
+                                            @if (cgLoss.CarryForwardShortTermLoss > 0m) { <span>STCL @FormatInr.Currency(cgLoss.CarryForwardShortTermLoss)</span> }
+                                            @if (cgLoss.CarryForwardShortTermLoss > 0m && cgLoss.CarryForwardLongTermLoss > 0m) { <span> · </span> }
+                                            @if (cgLoss.CarryForwardLongTermLoss > 0m) { <span>LTCL @FormatInr.Currency(cgLoss.CarryForwardLongTermLoss)</span> }
+                                        </td>
+                                    </tr>
+                                }
+                                <tr class="row-highlight">
+                                    <td>Taxable Income <span class="trace-meta">(Sec. 516)</span></td>
+                                    <td class="num">@FormatInr.Currency(regime.TaxableIncomeRounded)</td>
+                                </tr>
+                                @if (regime.SpecialRateStcgEquity > 0)
+                                {
+                                    <tr>
+                                        <td><span class="trace-meta">incl. Equity STCG (Sec. 196 · 20%)</span></td>
+                                        <td class="num trace-meta">@FormatInr.Currency(regime.SpecialRateStcgEquity)</td>
+                                    </tr>
+                                }
+                                @if (regime.SpecialRateOtherLtcg > 0)
+                                {
+                                    <tr>
+                                        <td><span class="trace-meta">incl. Other LTCG (12.5%)</span></td>
+                                        <td class="num trace-meta">@FormatInr.Currency(regime.SpecialRateOtherLtcg)</td>
+                                    </tr>
+                                }
+                                @if (regime.SpecialRateLtcgEquity > 0)
+                                {
+                                    <tr>
+                                        <td><span class="trace-meta">incl. Equity LTCG (Sec. 198 · 12.5%)</span></td>
+                                        <td class="num trace-meta">@FormatInr.Currency(regime.SpecialRateLtcgEquity)</td>
+                                    </tr>
+                                }
+                                <tr>
+                                    <td>Slab Tax</td>
+                                    <td class="num">@FormatInr.CurrencyExact(regime.SlabTax)</td>
+                                </tr>
+                                @if (regime.SpecialRateTax > 0)
+                                {
+                                    <tr>
+                                        <td>Special-Rate Gains Tax</td>
+                                        <td class="num">@FormatInr.CurrencyExact(regime.SpecialRateTax)</td>
+                                    </tr>
+                                }
+                                @if (regime.Rebate > 0 || regime.RebateMarginalRelief > 0)
+                                {
+                                    <tr>
+                                        <td>Less: Rebate / MR</td>
+                                        <td class="num neg">−@FormatInr.CurrencyExact(regime.Rebate + regime.RebateMarginalRelief)</td>
+                                    </tr>
+                                }
+                                @if (regime.Surcharge > 0)
+                                {
+                                    <tr>
+                                        <td>Surcharge (@FormatInr.Percent(regime.SurchargeRate, 0))</td>
+                                        <td class="num">@FormatInr.CurrencyExact(regime.Surcharge)</td>
+                                    </tr>
+                                }
+                                @if (regime.SurchargeMarginalRelief > 0)
+                                {
+                                    <tr>
+                                        <td>Less: Marginal Relief</td>
+                                        <td class="num neg">−@FormatInr.CurrencyExact(regime.SurchargeMarginalRelief)</td>
+                                    </tr>
+                                }
+                                <tr>
+                                    <td>Cess (4%)</td>
+                                    <td class="num">@FormatInr.CurrencyExact(regime.Cess)</td>
+                                </tr>
+                                <tr class="row-winner">
+                                    <td>Total Tax <span class="trace-meta">(Raw @FormatInr.Currency(regime.TotalTaxRaw))</span></td>
+                                    <td class="num">@FormatInr.Currency(regime.TotalTaxRounded)</td>
+                                </tr>
+                                @if (regime.TdsPaid > 0)
+                                {
+                                    <tr>
+                                        <td>Less: TDS Credited</td>
+                                        <td class="num neg">−@FormatInr.Currency(regime.TdsPaid)</td>
+                                    </tr>
+                                    @if (regime.TdsGap > 0)
+                                    {
+                                        <tr style="background:var(--terra-bg); color:var(--terra-dark); font-weight:700;">
+                                            <td>Balance Tax Due (You Owe)</td>
+                                            <td class="num">@FormatInr.Currency(regime.TdsGap)</td>
+                                        </tr>
+                                    }
+                                    else if (regime.TdsGap < 0)
+                                    {
+                                        <tr class="row-winner">
+                                            <td>Estimated Refund Due</td>
+                                            <td class="num">@FormatInr.Currency(-regime.TdsGap)</td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        <tr class="row-winner">
+                                            <td>Net Tax Payable</td>
+                                            <td class="num">₹0 (Settled)</td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="regime-card-details">
+                        <details>
+                            <summary>Slab breakdown (@regime.Regime)</summary>
+                            <div class="table-wrap" style="margin-top: 8px;">
+                                <table class="compact-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Slab</th>
+                                            <th class="num">Rate</th>
+                                            <th class="num">Slice</th>
+                                            <th class="num">Tax</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var s in regime.SlabLines)
+                                        {
+                                            <tr>
+                                                <td>@FormatInr.Currency(s.From) – @(s.To.HasValue ? FormatInr.Currency(s.To.Value) : "+")</td>
+                                                <td class="num">@FormatInr.Percent(s.Rate, 0)</td>
+                                                <td class="num">@FormatInr.Currency(s.TaxableSlice)</td>
+                                                <td class="num">@FormatInr.CurrencyExact(s.Tax)</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </details>
+
+                        @if (regime.DeductionLines.Count > 0)
+                        {
+                            <details>
+                                <summary>Deduction lines &amp; caps (@regime.Regime)</summary>
+                                <div class="table-wrap" style="margin-top: 8px;">
+                                    <table class="compact-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Category</th>
+                                                <th class="num">Claimed</th>
+                                                <th class="num">Cap</th>
+                                                <th class="num">Allowed</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var d in regime.DeductionLines)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @d.Label
+                                                        @if (!string.IsNullOrWhiteSpace(d.Note))
+                                                        {
+                                                            <div class="trace-meta">@d.Note</div>
+                                                        }
+                                                    </td>
+                                                    <td class="num">@FormatInr.Currency(d.Claimed)</td>
+                                                    <td class="num">@(d.Cap.HasValue ? FormatInr.Currency(d.Cap.Value) : "—")</td>
+                                                    <td class="num">@FormatInr.Currency(d.Allowed)</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </details>
+                        }
+
+                        <details>
+                            <summary>Calculation trace (@regime.Regime)</summary>
+                            <div class="table-wrap" style="margin-top: 8px;">
+                                <table class="compact-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Step</th>
+                                            <th>Formula</th>
+                                            <th class="num">Raw</th>
+                                            <th class="num">Rounded</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var t in regime.Trace)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <strong>@t.Step</strong>
+                                                    @if (!string.IsNullOrWhiteSpace(t.Citation))
+                                                    {
+                                                        <div class="trace-meta">@t.Citation</div>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <div>@t.Formula</div>
+                                                    <div class="trace-meta">@t.Inputs</div>
+                                                </td>
+                                                <td class="num">@FormatInr.CurrencyExact(t.RawAmount)</td>
+                                                <td class="num">@(t.RoundedAmount.HasValue ? FormatInr.Currency(t.RoundedAmount.Value) : "—")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </details>
+                    </div>
+                </section>
+            }
+        </div>
+    </div>
+
+    <!-- Right Sticky In-Hand Salary Calculator -->
+    <aside class="card inhand-card" id="inhand-calculator" data-default-regime="@defaultInHand">
+        <div class="inhand-head">
+            <h2 class="inhand-title">In-Hand Salary</h2>
+            <div class="regime-radio-toggle" role="radiogroup" aria-label="In-hand calculation regime">
+                <label class="regime-radio-option">
+                    <input type="radio" name="inhand-regime" value="New" checked="@(defaultInHand == TaxRegime.New)" />
+                    <span>New@(comparison.RecommendedRegime == TaxRegime.New ? " ★" : "")</span>
+                </label>
+                <label class="regime-radio-option">
+                    <input type="radio" name="inhand-regime" value="Old" checked="@(defaultInHand == TaxRegime.Old)" />
+                    <span>Old@(comparison.RecommendedRegime == TaxRegime.Old ? " ★" : "")</span>
+                </label>
+            </div>
+        </div>
+
+        @foreach (var regime in new[] { comparison.NewRegime, comparison.OldRegime })
+        {
+            var isDefault = regime.Regime == defaultInHand;
+            var grossCash = summary.BaseSalaryGross + regime.BonusIncome;
+            var otherPayroll = OtherPayrollFor(regime);
+            var baseTax = BaseTaxFor(regime);
+            var bonusTax = BonusTaxFor(regime);
+            var regularAnnualNet = RegularAnnualNet(regime);
+            var regularMonthlyNet = RegularMonthlyNet(regime);
+            var netBonus = regime.BonusIncome - bonusTax;
+            var bonusEffRate = regime.BonusIncome > 0 ? bonusTax / regime.BonusIncome : 0m;
+            var totalPfPt = summary.EmployeePf + summary.ProfessionalTaxAnnual + otherPayroll;
+            var barDenom = Math.Max(1m, grossCash);
+            var takeW = (Math.Max(0m, regime.AnnualTakeHome) / barDenom) * 300m;
+            var taxW = (Math.Max(0m, regime.TotalTaxRounded) / barDenom) * 300m;
+            var dedW = (Math.Max(0m, totalPfPt) / barDenom) * 300m;
+
+            <div class="inhand-panel" data-regime-panel="@regime.Regime" @(isDefault ? null : "hidden")>
+                <div class="inhand-hero">
+                    <div class="inhand-hero-label">
+                        @regime.Regime Regime · @(regime.BonusIncome > 0 || summary.OtherCash > 0 ? "Regular Month (Excl. Bonus/RSU)" : "Monthly In-Hand")
+                        @if (regime.Regime == comparison.RecommendedRegime)
+                        {
+                            <span> · Best</span>
+                        }
+                    </div>
+                    <div class="inhand-hero-monthly">@FormatInr.Currency(regularMonthlyNet)<small>/mo</small></div>
+                    <div class="inhand-hero-annual">
+                        Regular year: <strong>@FormatInr.Currency(regularAnnualNet)/yr</strong>
+                    </div>
+                </div>
+
+                <div>
+                    <svg viewBox="0 0 300 18" width="100%" height="18" role="img" aria-label="In-hand vs tax and PF breakdown" style="border-radius: 5px; overflow: hidden; display: block;">
+                        <rect x="0" y="0" width="@takeW.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" height="18" fill="#1e4231" />
+                        <rect x="@takeW.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" y="0" width="@taxW.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" height="18" fill="#c25b3d" />
+                        <rect x="@((takeW + taxW).ToString("F2", System.Globalization.CultureInfo.InvariantCulture))" y="0" width="@dedW.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" height="18" fill="#b8a98a" />
+                    </svg>
+                    <div class="legend" style="margin-top: 6px; font-size: 11px; gap: 8px;">
+                        <span><span class="legend-dot" style="background:#1e4231"></span>Keep @FormatInr.Percent(grossCash > 0 ? regime.AnnualTakeHome / grossCash : 0m, 0)</span>
+                        <span><span class="legend-dot" style="background:#c25b3d"></span>Tax @FormatInr.Percent(grossCash > 0 ? regime.TotalTaxRounded / grossCash : 0m, 0)</span>
+                        @if (totalPfPt > 0)
+                        {
+                            <span><span class="legend-dot" style="background:#b8a98a"></span>PF/PT @FormatInr.Percent(grossCash > 0 ? totalPfPt / grossCash : 0m, 0)</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="inhand-table">
+                        <thead>
+                            <tr>
+                                <th>Regular Pay Slip</th>
+                                <th class="num">Monthly</th>
+                                <th class="num">Annual</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>@(summary.OtherCash > 0 ? "Fixed Base" : "Base Gross")</td>
+                                <td class="num">@FormatInr.Currency(FixedBaseAnnual / 12m)</td>
+                                <td class="num">@FormatInr.Currency(FixedBaseAnnual)</td>
+                            </tr>
+                            @if (summary.OtherCash > 0)
+                            {
+                                <tr>
+                                    <td>Other Cash / RSU <span class="trace-meta">(annual)</span></td>
+                                    <td class="num trace-meta">—</td>
+                                    <td class="num">@FormatInr.Currency(summary.OtherCash)</td>
+                                </tr>
+                            }
+                            @if (summary.EmployeePf > 0)
+                            {
+                                <tr>
+                                    <td>Employee PF</td>
+                                    <td class="num neg">−@FormatInr.Currency(summary.EmployeePf / 12m)</td>
+                                    <td class="num neg">−@FormatInr.Currency(summary.EmployeePf)</td>
+                                </tr>
+                            }
+                            @if (summary.ProfessionalTaxAnnual > 0)
+                            {
+                                <tr>
+                                    <td>Prof. Tax</td>
+                                    <td class="num neg">−@FormatInr.Currency(summary.ProfessionalTaxAnnual / 12m)</td>
+                                    <td class="num neg">−@FormatInr.Currency(summary.ProfessionalTaxAnnual)</td>
+                                </tr>
+                            }
+                            @if (otherPayroll > 0)
+                            {
+                                <tr>
+                                    <td>Other Ded.</td>
+                                    <td class="num neg">−@FormatInr.Currency(otherPayroll / 12m)</td>
+                                    <td class="num neg">−@FormatInr.Currency(otherPayroll)</td>
+                                </tr>
+                            }
+                            <tr>
+                                <td>@(regime.BonusIncome > 0 ? "Salary Tax (TDS)" : "Income Tax")</td>
+                                <td class="num neg">−@FormatInr.Currency(baseTax / 12m)</td>
+                                <td class="num neg">−@FormatInr.Currency(baseTax)</td>
+                            </tr>
+                            <tr class="row-winner">
+                                <td><strong>@(regime.BonusIncome > 0 ? "Regular In-Hand" : "Net In-Hand")</strong></td>
+                                <td class="num"><strong>@FormatInr.Currency(regularMonthlyNet)</strong></td>
+                                <td class="num"><strong>@FormatInr.Currency(regularAnnualNet)</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (regime.BonusIncome > 0)
+                {
+                    <div class="inhand-bonus-card">
+                        <div class="inhand-bonus-head">
+                            <span>Annual Bonus Payout</span>
+                            <span class="badge badge-draft">Eff. tax @FormatInr.Percent(bonusEffRate, 1)</span>
+                        </div>
+                        <div class="inhand-bonus-row">
+                            <span>Gross Bonus</span>
+                            <span>@FormatInr.Currency(regime.BonusIncome)</span>
+                        </div>
+                        <div class="inhand-bonus-row">
+                            <span>Less: Bonus Tax</span>
+                            <span style="color: var(--terra-dark); font-weight: 600;">−@FormatInr.Currency(bonusTax)</span>
+                        </div>
+                        <div class="inhand-bonus-row total">
+                            <span>Net Bonus In-Hand</span>
+                            <span>@FormatInr.Currency(netBonus)</span>
+                        </div>
+                        <div class="trace-meta" style="font-size: 10.5px;">
+                            Exact incremental tax on bonus (includes slab, surcharge, marginal relief &amp; 4% cess).
+                        </div>
+                    </div>
+
+                    <div class="inhand-annual-total">
+                        <span>Total Annual In-Hand</span>
+                        <span>@FormatInr.Currency(regime.AnnualTakeHome)/yr</span>
+                    </div>
+                }
+
+                @if (regime.TdsPaid > 0)
+                {
+                    <div class="inhand-note-box">
+                        TDS credited: <strong>@FormatInr.Currency(regime.TdsPaid)</strong> ·
+                        @if (regime.TdsGap > 0)
+                        {
+                            <strong style="color:var(--terra-dark);">You owe: @FormatInr.Currency(regime.TdsGap)</strong>
+                        }
+                        else if (regime.TdsGap < 0)
+                        {
+                            <strong style="color:var(--forest);">Refund due: @FormatInr.Currency(-regime.TdsGap)</strong>
+                        }
+                        else
+                        {
+                            <strong style="color:var(--forest);">Fully settled (₹0)</strong>
+                        }
+                    </div>
+                }
+
+                <div class="trace-meta inhand-footnote" style="font-size: 11px;">
+                    Excluded from in-hand: Employer PF (@FormatInr.Currency(summary.EmployerPf)), Gratuity (@FormatInr.Currency(summary.Gratuity))@(summary.EmployerNps > 0 ? $", Employer NPS ({FormatInr.Currency(summary.EmployerNps)})" : "").
+                </div>
+            </div>
+        }
+    </aside>
+</div>

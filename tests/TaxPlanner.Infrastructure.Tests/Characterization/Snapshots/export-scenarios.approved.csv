@@ -1,0 +1,3 @@
+Scenario,Basis,Mode,Revised Basic,Revised Basket,Revised HRA,Revised PF,Revised Gratuity,Revised NPS,Revised Base,Base Change %,Revised CTC,CTC Change %,New Tax (Sec 516),Old Tax (Sec 516),Recommended Regime,Annual Post-Tax Increment,Monthly Post-Tax Increment,Effective Post-Tax Hike %
+"Offer 7.5M + NPS",Scenario,Custom/NPS,2419355,1000640,3402138,290323,145608,241936,6822133,17.33,7500000,20.97,1730850,1680560,Old,299780,24982,7.02
+"10% Appraisal",Scenario,Solved,2200000,1129915,3065916,264000,160169,0,6395831,10.00,6820000,10.0,1688830,1638210,Old,220859,18405,5.17

@@ -1,0 +1,78 @@
+@model PlannerModel
+
+<section class="card">
+    <h2 class="card-title">
+        <span>Private Proof Attachments <span class="trace-meta">(local only)</span></span>
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('attachment-modal').showModal()">+ Upload Proof</button>
+    </h2>
+    @if (Model.Summary.Attachments.Count > 0)
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>File</th>
+                        <th>Tag</th>
+                        <th class="num">Size</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Summary.Attachments)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-page-handler="DownloadAttachment" asp-route-id="@a.Id">@a.OriginalFileName</a>
+                                <div class="trace-meta">SHA-256: @a.Sha256[..12]…</div>
+                            </td>
+                            <td>@a.OwnerType.Label()</td>
+                            <td class="num">@((a.SizeBytes / 1024m).ToString("N1")) KB</td>
+                            <td class="num">
+                                <form method="post" asp-page-handler="DeleteAttachment" style="display:inline;">
+                                    <input type="hidden" name="id" value="@a.Id" />
+                                    <button type="submit" class="btn btn-danger" style="padding:2px 7px; font-size:11px;">×</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="trace-meta" style="margin:0;">No proof attachments uploaded for TY @Model.TaxYear.</p>
+    }
+</section>
+
+<dialog id="attachment-modal" class="modal-dialog">
+    <form method="post" asp-page-handler="UploadAttachment" enctype="multipart/form-data">
+        <div class="modal-head">
+            <h3>Upload Private Proof Attachment</h3>
+            <button type="button" class="modal-close" aria-label="Close" onclick="document.getElementById('attachment-modal').close()">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="field">
+                    <label asp-for="Attachment.OwnerType">Category Tag</label>
+                    <select asp-for="Attachment.OwnerType">
+                        <option value="HraForm124">HRA / Rent Agreement / Receipts</option>
+                        <option value="Sec123">Sec. 123 (80C) Proof</option>
+                        <option value="Sec124">Sec. 124 (NPS) Proof</option>
+                        <option value="Sec126">Sec. 126 (80D) Proof</option>
+                        <option value="TdsForm16">TDS / Payslip / Form 16</option>
+                        <option value="General">General Tax Proof</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label asp-for="Attachment.ProofFile">File (max 10 MB)</label>
+                    <input asp-for="Attachment.ProofFile" type="file" />
+                </div>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn" onclick="document.getElementById('attachment-modal').close()">Cancel</button>
+            <button type="submit" class="btn btn-primary">Upload Privately</button>
+        </div>
+    </form>
+</dialog>

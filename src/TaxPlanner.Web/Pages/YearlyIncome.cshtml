@@ -1,0 +1,297 @@
+@page
+@model YearlyIncomeModel
+@{
+    ViewData["Title"] = "Yearly Income";
+    ViewData["ActivePage"] = "YearlyIncome";
+    var r = Model.Result;
+    var winner = r.RecommendedRegime == TaxRegime.New ? r.NewRegime : r.OldRegime;
+    var cg = r.CapitalGainsSummary;
+    var otherEntries = Model.Workspace.OtherIncomeEntries ?? [];
+    var nonSalaryGross = Model.ConsultingGross + Math.Max(0m, Model.CapitalGainsRealized) + Model.OtherEntriesTotal + Model.OneOffOtherTotal;
+}
+
+<section class="kpi-grid">
+    <div class="card card-winner">
+        <div class="kpi-label">Total Yearly Gross (TY @r.TaxYear)</div>
+        <div class="kpi-value">@FormatInr.Currency(Model.TotalAllSourcesGross)</div>
+        <div class="kpi-sub">Across all active income sources</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Salary &amp; Job Switches</div>
+        <div class="kpi-value">@FormatInr.Currency(Model.TotalSalaryGross + Model.BonusAmount)</div>
+        <div class="kpi-sub">@Model.Employers.Count employer period(s)@(Model.BonusAmount > 0 ? $" · incl. {FormatInr.Currency(Model.BonusAmount)} bonus" : "")</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Non-Salary Sources</div>
+        <div class="kpi-value">@FormatInr.Currency(nonSalaryGross)</div>
+        <div class="kpi-sub">Freelance @FormatInr.Currency(Model.ConsultingGross) · CG @FormatInr.Currency(Model.CapitalGainsRealized) · Other @FormatInr.Currency(Model.OtherEntriesTotal + Model.OneOffOtherTotal)</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Best Tax (@r.RecommendedRegime Regime)</div>
+        <div class="kpi-value">@FormatInr.Currency(winner.TotalTaxRounded)</div>
+        <div class="kpi-sub">Eff. rate @FormatInr.Percent(winner.EffectiveTaxRate, 1) · <a asp-page="/Tax">Full breakdown →</a></div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">TDS Credited / Balance</div>
+        <div class="kpi-value">@FormatInr.Currency(winner.TdsPaid)</div>
+        <div class="kpi-sub">Balance due: <strong>@FormatInr.Currency(winner.TdsGap)</strong> · <a asp-page="/Planner">Planner →</a></div>
+    </div>
+</section>
+
+<section class="card">
+    <h2 class="card-title">
+        <span>Employment &amp; Job-Switch Timeline (TY @r.TaxYear)</span>
+        <a asp-page="/Salary" class="trace-meta">Edit Salary &amp; Periods →</a>
+    </h2>
+    @if (Model.Timeline.Count > 0)
+    {
+        <div class="timeline-bar" role="img" aria-label="Employment timeline across tax year">
+            @foreach (var seg in Model.Timeline)
+            {
+                <div class="timeline-seg @(seg.IsGap ? "timeline-gap" : "")"
+                     style="width:@seg.WidthPercent.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)%; background:@seg.Color;"
+                     title="@seg.Label: @seg.Start.ToString("dd MMM yyyy") – @seg.End.ToString("dd MMM yyyy") (@seg.Days day(s))">
+                    @if (seg.WidthPercent >= 12m)
+                    {
+                        <span>@seg.Label.Split('(')[0].Trim()</span>
+                    }
+                </div>
+            }
+        </div>
+        <div class="legend">
+            @foreach (var seg in Model.Timeline)
+            {
+                <span>
+                    <span class="legend-dot" style="background:@seg.Color"></span>
+                    <strong>@seg.Label</strong>: @seg.Start.ToString("dd MMM") – @seg.End.ToString("dd MMM yyyy") (@seg.Days day@(seg.Days == 1 ? "" : "s"))
+                </span>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="trace-meta" style="margin:0;">No salary periods recorded for TY @r.TaxYear.</p>
+    }
+</section>
+
+@if (Model.Employers.Count > 0)
+{
+    <section class="card">
+        <h2 class="card-title">
+            <span>Employer-by-Employer FY Breakdown (Prorated)</span>
+            <span class="trace-meta">Exact calendar-day proration in switch months</span>
+        </h2>
+        <div class="table-wrap">
+            <table class="compact-table">
+                <thead>
+                    <tr>
+                        <th>Employer</th>
+                        <th>Period</th>
+                        <th class="num">Days / Mo</th>
+                        <th class="num">Annual CTC</th>
+                        <th class="num">FY Basic</th>
+                        <th class="num">FY Basket</th>
+                        <th class="num">FY HRA</th>
+                        <th class="num">Other / Perq</th>
+                        <th class="num">FY Gross</th>
+                        <th class="num">Emp. PF</th>
+                        <th class="num">TDS Recorded</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var e in Model.Employers)
+                    {
+                        <tr>
+                            <td>
+                                <span class="legend-dot" style="background:@e.Color"></span>
+                                <strong>@e.EmployerName</strong>
+                                <span class="badge @(e.IsPreviousEmployer ? "badge-neutral" : "badge-verified")" style="margin-left:4px;">
+                                    @(e.IsPreviousEmployer ? "Previous" : "Current")
+                                </span>
+                            </td>
+                            <td>@e.StartDate.ToString("dd MMM yyyy") – @(e.EndDate?.ToString("dd MMM yyyy") ?? "Ongoing")</td>
+                            <td class="num">@e.ActiveDays d <span class="trace-meta">(@e.ActiveMonths.ToString("F2"))</span></td>
+                            <td class="num">@FormatInr.Currency(e.AnnualCtc)</td>
+                            <td class="num">@FormatInr.Currency(e.FyBasic)</td>
+                            <td class="num">@FormatInr.Currency(e.FyBasket)</td>
+                            <td class="num">@FormatInr.Currency(e.FyHra)</td>
+                            <td class="num">@FormatInr.Currency(e.FyOtherCash)</td>
+                            <td class="num"><strong>@FormatInr.Currency(e.FyGross)</strong></td>
+                            <td class="num">@FormatInr.Currency(e.FyEmployeePf)</td>
+                            <td class="num">@FormatInr.Currency(e.TdsCredited)</td>
+                        </tr>
+                    }
+                    <tr class="row-highlight">
+                        <td colspan="4"><strong>Total Prorated Salary (TY @r.TaxYear)</strong></td>
+                        <td class="num"><strong>@FormatInr.Currency(r.SalarySummary.Basic)</strong></td>
+                        <td class="num"><strong>@FormatInr.Currency(r.SalarySummary.Basket)</strong></td>
+                        <td class="num"><strong>@FormatInr.Currency(r.SalarySummary.Hra)</strong></td>
+                        <td class="num"><strong>@FormatInr.Currency(r.SalarySummary.OtherCash)</strong></td>
+                        <td class="num"><strong>@FormatInr.Currency(r.SalarySummary.BaseSalaryGross)</strong></td>
+                        <td class="num"><strong>@FormatInr.Currency(r.SalarySummary.EmployeePf)</strong></td>
+                        <td class="num"><strong>@FormatInr.Currency(Model.Employers.Sum(x => x.TdsCredited))</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+<section class="card">
+    <h2 class="card-title">
+        <span>All Income Sources Consolidated (TY @r.TaxYear)</span>
+        <a asp-page="/Tax" class="trace-meta">Simulate / Toggle Sources →</a>
+    </h2>
+    <div class="table-wrap">
+        <table class="compact-table">
+            <thead>
+                <tr>
+                    <th>Source</th>
+                    <th>Type / Status</th>
+                    <th class="num">Gross / Realized</th>
+                    <th class="num">Taxable in Return</th>
+                    <th class="num">TDS</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var e in Model.Employers)
+                {
+                    <tr>
+                        <td><strong>@e.EmployerName</strong> <span class="trace-meta">(@e.StartDate.ToString("dd MMM") – @(e.EndDate?.ToString("dd MMM") ?? "Mar 31"))</span></td>
+                        <td><span class="badge badge-neutral">Salary</span></td>
+                        <td class="num">@FormatInr.Currency(e.FyGross)</td>
+                        <td class="num">@FormatInr.Currency(e.FyGross)</td>
+                        <td class="num">@FormatInr.Currency(e.TdsCredited)</td>
+                        <td class="num"><a asp-page="/Salary">Manage →</a></td>
+                    </tr>
+                }
+                @if (Model.BonusAmount > 0m)
+                {
+                    <tr>
+                        <td><strong>Bonus / Variable Pay</strong></td>
+                        <td><span class="badge badge-neutral">Salary Bonus</span></td>
+                        <td class="num">@FormatInr.Currency(Model.BonusAmount)</td>
+                        <td class="num">@FormatInr.Currency(Model.BonusAmount)</td>
+                        <td class="num">—</td>
+                        <td class="num"><a asp-page="/Tax">Edit →</a></td>
+                    </tr>
+                }
+                @if (Model.ConsultingGross > 0m || (Model.Workspace.ConsultingExpenses?.Count ?? 0) > 0)
+                {
+                    <tr>
+                        <td><strong>Freelance / Consulting</strong> <span class="trace-meta">(@((Model.Workspace.ConsultingReceipts?.Count ?? 0)) invoice(s))</span></td>
+                        <td><span class="badge badge-neutral">@(r.ConsultingSummary?.SelectedMethod == ConsultingMethod.PresumptiveSec58 ? "Sec. 58" : "Actuals")</span></td>
+                        <td class="num">@FormatInr.Currency(Model.ConsultingGross)</td>
+                        <td class="num">@FormatInr.Currency(Model.ConsultingTaxable)</td>
+                        <td class="num">@FormatInr.Currency(r.ConsultingSummary?.TotalTdsDeducted ?? 0m)</td>
+                        <td class="num"><a asp-page="/Consulting">Manage →</a></td>
+                    </tr>
+                }
+                @if ((Model.Workspace.CapitalGainLots?.Count ?? 0) > 0)
+                {
+                    <tr>
+                        <td>
+                            <strong>Capital Gains</strong> <span class="trace-meta">(@Model.Workspace.CapitalGainLots!.Count lot(s))</span>
+                            @if (cg is not null && (cg.CarryForwardShortTermLoss > 0m || cg.CarryForwardLongTermLoss > 0m))
+                            {
+                                <div class="trace-meta">Carry-forward loss (8 yrs · CFL): @FormatInr.Currency(cg.CarryForwardShortTermLoss + cg.CarryForwardLongTermLoss)</div>
+                            }
+                            else if (cg is { LtcgExemptionApplied: > 0m })
+                            {
+                                <div class="trace-meta">Equity LTCG exempt: @FormatInr.Currency(cg.LtcgExemptionApplied) / ₹1.25L</div>
+                            }
+                        </td>
+                        <td><span class="badge badge-neutral">Capital Gains</span></td>
+                        <td class="num">@FormatInr.Currency(Model.CapitalGainsRealized)</td>
+                        <td class="num">@FormatInr.Currency(Model.CapitalGainsTaxable)</td>
+                        <td class="num">—</td>
+                        <td class="num"><a asp-page="/Investments" asp-fragment="capital-gains">Manage →</a></td>
+                    </tr>
+                }
+                @foreach (var o in otherEntries)
+                {
+                    var isProvision = o.Amount == 0m && o.Description.Contains("PROVISION", StringComparison.OrdinalIgnoreCase);
+                    <tr>
+                        <td>
+                            <strong>@(string.IsNullOrWhiteSpace(o.Description) ? o.Type.ToString() : o.Description)</strong>
+                            <span class="trace-meta">(@o.Date.ToString("dd MMM yyyy"))</span>
+                        </td>
+                        <td>
+                            <span class="badge @(isProvision ? "badge-draft" : "badge-neutral")">@(isProvision ? "Provision" : o.Type.ToString())</span>
+                        </td>
+                        <td class="num">@FormatInr.Currency(o.Amount)</td>
+                        <td class="num">@FormatInr.Currency(o.Amount)</td>
+                        <td class="num">@FormatInr.Currency(o.TdsDeducted)</td>
+                        <td class="num"><a asp-page="/Investments" asp-fragment="other-income">Manage →</a></td>
+                    </tr>
+                }
+                @if (Model.OneOffOtherTotal > 0m)
+                {
+                    <tr>
+                        <td><strong>One-off Extra Income</strong> <span class="trace-meta">(Tax Calculator)</span></td>
+                        <td><span class="badge badge-neutral">Slab</span></td>
+                        <td class="num">@FormatInr.Currency(Model.OneOffOtherTotal)</td>
+                        <td class="num">@FormatInr.Currency(Model.OneOffOtherTotal)</td>
+                        <td class="num">—</td>
+                        <td class="num"><a asp-page="/Tax">Edit →</a></td>
+                    </tr>
+                }
+                <tr class="row-winner">
+                    <td colspan="2"><strong>Total All Sources (TY @r.TaxYear)</strong></td>
+                    <td class="num"><strong>@FormatInr.Currency(Model.TotalAllSourcesGross)</strong></td>
+                    <td class="num"><strong>@FormatInr.Currency(winner.TaxableIncomeRounded) <span class="trace-meta">(post-ded.)</span></strong></td>
+                    <td class="num"><strong>@FormatInr.Currency(winner.TdsPaid)</strong></td>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card">
+    <h2 class="card-title">
+        <span>Month-by-Month Income Schedule (Apr – Mar)</span>
+        <span class="trace-meta">Switch months show exact calendar-day split</span>
+    </h2>
+    <div class="table-wrap">
+        <table class="compact-table">
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Employer(s)</th>
+                    <th class="num">Salary Gross</th>
+                    <th class="num">Freelance</th>
+                    <th class="num">Capital Gains</th>
+                    <th class="num">Other / FnF</th>
+                    <th class="num">TDS Recorded</th>
+                    <th class="num">Total Gross</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Months)
+                {
+                    <tr>
+                        <td><strong>@m.Label</strong></td>
+                        <td class="trace-meta">@m.EmployerLabel</td>
+                        <td class="num">@FormatInr.Currency(m.SalaryGross)</td>
+                        <td class="num">@(m.FreelanceGross != 0m ? FormatInr.Currency(m.FreelanceGross) : "—")</td>
+                        <td class="num" style="color:@(m.CapitalGainsRealized < 0m ? "var(--terra-dark)" : "inherit");">@(m.CapitalGainsRealized != 0m ? FormatInr.Currency(m.CapitalGainsRealized) : "—")</td>
+                        <td class="num">@(m.OtherIncome != 0m ? FormatInr.Currency(m.OtherIncome) : "—")</td>
+                        <td class="num">@(m.TdsRecorded != 0m ? FormatInr.Currency(m.TdsRecorded) : "—")</td>
+                        <td class="num"><strong>@FormatInr.Currency(m.TotalGross)</strong></td>
+                    </tr>
+                }
+                <tr class="row-highlight">
+                    <td colspan="2"><strong>Annual Total</strong></td>
+                    <td class="num"><strong>@FormatInr.Currency(Model.Months.Sum(x => x.SalaryGross))</strong></td>
+                    <td class="num"><strong>@FormatInr.Currency(Model.Months.Sum(x => x.FreelanceGross))</strong></td>
+                    <td class="num"><strong>@FormatInr.Currency(Model.Months.Sum(x => x.CapitalGainsRealized))</strong></td>
+                    <td class="num"><strong>@FormatInr.Currency(Model.Months.Sum(x => x.OtherIncome))</strong></td>
+                    <td class="num"><strong>@FormatInr.Currency(Model.Months.Sum(x => x.TdsRecorded))</strong></td>
+                    <td class="num"><strong>@FormatInr.Currency(Model.Months.Sum(x => x.TotalGross))</strong></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>

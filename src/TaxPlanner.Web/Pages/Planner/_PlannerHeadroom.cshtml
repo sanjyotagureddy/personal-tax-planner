@@ -1,0 +1,34 @@
+@model PlannerModel
+
+<section class="card">
+    <h2 class="card-title">Deduction Headroom &amp; Caps (TY @Model.TaxYear)</h2>
+    <div class="kpi-grid">
+        @foreach (var h in Model.Summary.Headrooms)
+        {
+            var pct = h.CapAmount.HasValue && h.CapAmount.Value > 0
+                ? Math.Min(100m, (h.UsedAmount / h.CapAmount.Value) * 100m)
+                : 0m;
+            <div style="border:1px solid var(--border); border-radius:var(--radius-sm); padding:12px; background:#fffdf8;">
+                <div class="kpi-label">@h.Label</div>
+                <div style="font-weight:700; font-size:16px; color:var(--forest); margin-top:3px;" class="mono">
+                    @FormatInr.Currency(h.UsedAmount)
+                    @if (h.CapAmount.HasValue)
+                    {
+                        <span class="trace-meta"> / @FormatInr.Currency(h.CapAmount.Value)</span>
+                    }
+                </div>
+                @if (h.CapAmount.HasValue)
+                {
+                    <div style="height:7px; background:var(--surface-muted); border-radius:99px; margin:7px 0; overflow:hidden;">
+                        <div style="height:100%; width:@pct.ToString("F0", System.Globalization.CultureInfo.InvariantCulture)%; background:@(pct >= 100 ? "var(--forest)" : "var(--terra)");"></div>
+                    </div>
+                    <div class="trace-meta">Remaining: <strong>@FormatInr.Currency(h.RemainingAmount)</strong> · @h.RegimeNote</div>
+                }
+                else
+                {
+                    <div class="trace-meta" style="margin-top:6px;">No fixed statutory ceiling · @h.RegimeNote</div>
+                }
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,451 @@
+@page
+@model SalaryModel
+@{
+    ViewData["Title"] = "Salary & Payroll";
+    ViewData["ActivePage"] = "Salary";
+    var s = Model.Summary;
+    var ctc = Math.Max(1m, s.AnnualCtc);
+    var wagePct = s.WagesToRemunerationRatio * 100m;
+    var wageOk = wagePct >= Model.MinWagePercent - 0.01m;
+
+    static string SectionOf(SalaryComponentCode code) => code switch
+    {
+        SalaryComponentCode.Basic or SalaryComponentCode.Hra or SalaryComponentCode.Basket or SalaryComponentCode.OtherCash => "cash",
+        SalaryComponentCode.EmployerPf or SalaryComponentCode.Gratuity or SalaryComponentCode.EmployerNps or SalaryComponentCode.Superannuation or SalaryComponentCode.OtherCtc => "benefit",
+        _ => "deduction",
+    };
+
+    static string CategoryHint(SalaryComponentCode code) => code switch
+    {
+        SalaryComponentCode.Basic => "Basic (PF & HRA basis)",
+        SalaryComponentCode.Hra => "HRA (Rule 279)",
+        SalaryComponentCode.Basket => "Wage allowance",
+        SalaryComponentCode.OtherCash => "Taxable cash / bonus",
+        SalaryComponentCode.EmployerPf => "Employer PF (CTC)",
+        SalaryComponentCode.Gratuity => "Gratuity (CTC)",
+        SalaryComponentCode.EmployerNps => "Employer NPS (Sec. 124(1))",
+        SalaryComponentCode.Superannuation => "Superannuation (CTC)",
+        SalaryComponentCode.EmployeePf => "Employee PF (Sec. 123)",
+        _ => "Other CTC",
+    };
+
+    var indexed = Model.Components.Select((c, i) => (Item: c, Index: i)).ToList();
+    var cashRows = indexed.Where(x => SectionOf(x.Item.Code) == "cash").ToList();
+    var benefitRows = indexed.Where(x => SectionOf(x.Item.Code) == "benefit").ToList();
+    var deductionRows = indexed.Where(x => SectionOf(x.Item.Code) == "deduction").ToList();
+}
+
+@foreach (var w in s.Warnings)
+{
+    <div class="banner @(w.Severity == WarningSeverity.Warning ? "banner-warn" : "banner-info")">@w.Message</div>
+}
+
+<section class="card" style="margin-bottom:14px;">
+    <h2 class="card-title">
+        <span>Employer Periods (TY @Model.TaxYear)</span>
+        <div style="display:flex; gap:8px; align-items:center;">
+            <a asp-page="/YearlyIncome" class="btn">Yearly Income Timeline →</a>
+            <a asp-page="/Salary" asp-route-newPeriod="true" class="btn btn-primary">+ Add Employer Period</a>
+        </div>
+    </h2>
+    @if (Model.AllPeriods.Count > 0)
+    {
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            @foreach (var p in Model.AllPeriods)
+            {
+                var isSelected = !Model.NewPeriod && p.Id == Model.PeriodId;
+                var periodCtc = p.Basic + p.Basket + p.Hra + p.OtherCash + p.EmployerPf + p.Gratuity + p.EmployerNps + p.Superannuation;
+                <div style="display:flex; align-items:center; gap:8px; padding:10px 14px; border-radius:var(--radius-sm); border:1.5px solid @(isSelected ? "var(--forest)" : "var(--border-strong)"); background:@(isSelected ? "var(--forest-bg)" : "#fffdf8");">
+                    <a asp-page="/Salary" asp-route-periodId="@p.Id" style="text-decoration:none; color:inherit;">
+                        <div style="font-weight:700; color:var(--forest); font-size:13px;">
+                            @p.EmployerName
+                            <span class="badge @(p.IsPreviousEmployer ? "badge-neutral" : "badge-verified")" style="margin-left:4px;">@(p.IsPreviousEmployer ? "Previous" : "Current")</span>
+                        </div>
+                        <div class="trace-meta" style="margin-top:2px;">
+                            @p.StartDate.ToString("dd MMM yyyy") – @(p.EndDate?.ToString("dd MMM yyyy") ?? "Ongoing")
+                            · Annualized CTC: <strong>@FormatInr.Currency(periodCtc)</strong>
+                        </div>
+                    </a>
+                    @if (Model.AllPeriods.Count > 1)
+                    {
+                        <form method="post" asp-page-handler="DeletePeriod" style="display:inline;" onsubmit="return confirm('Delete employer period @p.EmployerName?');">
+                            <input type="hidden" name="id" value="@p.Id" />
+                            <button type="submit" class="btn btn-danger" style="padding:2px 7px; font-size:11px;" title="Remove period">×</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p class="trace-meta" style="margin:0;">No employer periods yet — enter your salary below and save.</p>
+    }
+</section>
+
+<section class="kpi-grid">
+    <div class="card card-winner">
+        <div class="kpi-label">@(Model.AllPeriods.Count > 1 ? "Combined FY CTC (All Periods)" : $"Annual CTC ({Model.EmployerName})")</div>
+        <div class="kpi-value" id="kpi-ctc">@FormatInr.Currency(s.AnnualCtc)</div>
+        <div class="kpi-sub"><span id="kpi-ctc-mo">@FormatInr.Currency(s.AnnualCtc / 12m)</span> / month (prorated across FY)</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Gross Cash Pay (Section A)</div>
+        <div class="kpi-value" id="kpi-gross">@FormatInr.Currency(s.BaseSalaryGross)</div>
+        <div class="kpi-sub"><span id="kpi-gross-mo">@FormatInr.Currency(s.BaseSalaryGross / 12m)</span> / mo before PF, PT &amp; TDS</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">50% Wage Rule &amp; Retiral Cap</div>
+        <div class="kpi-value" id="kpi-wage" style="color:@(wageOk ? "var(--forest)" : "var(--warn)");">@FormatInr.Percent(s.WagesToRemunerationRatio, 1)</div>
+        <div class="kpi-sub">
+            @(wageOk ? "Meets Labour Code floor" : "Below floor (warn-only)") ·
+            Retirals: <strong id="kpi-retirals">@FormatInr.Currency(s.CombinedEmployerRetirementContributions)</strong> / ₹7.5L
+        </div>
+    </div>
+</section>
+
+<form method="post" id="salary-ledger-form">
+    <input type="hidden" asp-for="PeriodId" />
+
+    <section class="card ledger-card">
+        <div class="ledger-header">
+            <div>
+                <h2 class="card-title" style="margin:0;">Compensation Structure (TY @Model.TaxYear)</h2>
+                <p class="trace-meta" style="margin:3px 0 0;">
+                    Rename any line to match your offer letter, enter exact annual ₹ amounts, or add custom lines for a new company.
+                </p>
+            </div>
+            <div class="btn-row" style="margin:0;">
+                <button type="submit" name="action" value="derive" class="btn">Auto-Derive PF &amp; Gratuity</button>
+                <button type="submit" class="btn btn-primary">Save Structure</button>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="ledger-table" id="ledger-table">
+                <thead>
+                    <tr>
+                        <th style="width:36%;">Component (Editable Label)</th>
+                        <th style="width:20%;">Tax / Rule Mapping</th>
+                        <th class="num" style="width:18%;">Annual (₹)</th>
+                        <th class="num" style="width:13%;">Monthly (₹)</th>
+                        <th class="num" style="width:8%;">% CTC</th>
+                        <th class="no-print" style="width:5%;"></th>
+                    </tr>
+                </thead>
+
+                <tbody id="group-cash">
+                    <tr class="ledger-group-row">
+                        <td colspan="6">A. Fixed &amp; Variable Cash Earnings <span class="trace-meta">(Paid in payroll)</span></td>
+                    </tr>
+                    @foreach (var (item, idx) in cashRows)
+                    {
+                        <tr class="ledger-row" data-code="@item.Code" data-section="cash">
+                            <td>
+                                <input type="hidden" name="Components[@idx].Code" value="@item.Code" />
+                                <input type="text" class="ledger-label-input" name="Components[@idx].Label" value="@item.Label" required maxlength="80" />
+                            </td>
+                            <td class="trace-meta">@CategoryHint(item.Code)</td>
+                            <td class="num">
+                                <input type="number" step="any" min="0" class="ledger-amount-input" name="Components[@idx].AnnualAmount" value="@item.AnnualAmount" />
+                            </td>
+                            <td class="num cell-monthly mono">@FormatInr.Currency(item.AnnualAmount / 12m)</td>
+                            <td class="num cell-pct mono">@FormatInr.Percent(item.AnnualAmount / ctc, 1)</td>
+                            <td class="num no-print">
+                                <button type="button" class="ledger-remove-btn" title="Remove row" onclick="removeLedgerRow(this)">×</button>
+                            </td>
+                        </tr>
+                    }
+                    <tr class="ledger-subtotal-row">
+                        <td colspan="2">Subtotal — Gross Cash Pay</td>
+                        <td class="num mono" id="sub-cash-yr">@FormatInr.Currency(s.BaseSalaryGross)</td>
+                        <td class="num mono" id="sub-cash-mo">@FormatInr.Currency(s.BaseSalaryGross / 12m)</td>
+                        <td class="num mono" id="sub-cash-pct">@FormatInr.Percent(s.BaseSalaryGross / ctc, 1)</td>
+                        <td class="no-print"></td>
+                    </tr>
+                </tbody>
+
+                <tbody id="group-benefit">
+                    <tr class="ledger-group-row">
+                        <td colspan="6">B. Employer Benefits &amp; Retirals <span class="trace-meta">(Part of CTC, not monthly cash)</span></td>
+                    </tr>
+                    @foreach (var (item, idx) in benefitRows)
+                    {
+                        <tr class="ledger-row" data-code="@item.Code" data-section="benefit">
+                            <td>
+                                <input type="hidden" name="Components[@idx].Code" value="@item.Code" />
+                                <input type="text" class="ledger-label-input" name="Components[@idx].Label" value="@item.Label" required maxlength="80" />
+                            </td>
+                            <td class="trace-meta">@CategoryHint(item.Code)</td>
+                            <td class="num">
+                                <input type="number" step="any" min="0" class="ledger-amount-input" name="Components[@idx].AnnualAmount" value="@item.AnnualAmount" />
+                            </td>
+                            <td class="num cell-monthly mono">@FormatInr.Currency(item.AnnualAmount / 12m)</td>
+                            <td class="num cell-pct mono">@FormatInr.Percent(item.AnnualAmount / ctc, 1)</td>
+                            <td class="num no-print">
+                                <button type="button" class="ledger-remove-btn" title="Remove row" onclick="removeLedgerRow(this)">×</button>
+                            </td>
+                        </tr>
+                    }
+                    <tr class="ledger-subtotal-row">
+                        <td colspan="2">Subtotal — Employer Benefits</td>
+                        <td class="num mono" id="sub-benefit-yr">@FormatInr.Currency(s.EmployerPf + s.Gratuity + s.EmployerNps + s.Superannuation + s.OtherCtc)</td>
+                        <td class="num mono" id="sub-benefit-mo">@FormatInr.Currency((s.EmployerPf + s.Gratuity + s.EmployerNps + s.Superannuation + s.OtherCtc) / 12m)</td>
+                        <td class="num mono" id="sub-benefit-pct">@FormatInr.Percent((s.EmployerPf + s.Gratuity + s.EmployerNps + s.Superannuation + s.OtherCtc) / ctc, 1)</td>
+                        <td class="no-print"></td>
+                    </tr>
+                    <tr class="ledger-total-row">
+                        <td colspan="2">Total Annual CTC (A + B)</td>
+                        <td class="num mono" id="total-ctc-yr">@FormatInr.Currency(s.AnnualCtc)</td>
+                        <td class="num mono" id="total-ctc-mo">@FormatInr.Currency(s.AnnualCtc / 12m)</td>
+                        <td class="num mono">100.0%</td>
+                        <td class="no-print"></td>
+                    </tr>
+                </tbody>
+
+                <tbody id="group-deduction">
+                    <tr class="ledger-group-row">
+                        <td colspan="6">C. Employee Payroll Deductions <span class="trace-meta">(Subtracted from cash pay; outside CTC)</span></td>
+                    </tr>
+                    @foreach (var (item, idx) in deductionRows)
+                    {
+                        <tr class="ledger-row" data-code="@item.Code" data-section="deduction">
+                            <td>
+                                <input type="hidden" name="Components[@idx].Code" value="@item.Code" />
+                                <input type="text" class="ledger-label-input" name="Components[@idx].Label" value="@item.Label" required maxlength="80" />
+                            </td>
+                            <td class="trace-meta">@CategoryHint(item.Code)</td>
+                            <td class="num">
+                                <input type="number" step="any" min="0" class="ledger-amount-input" name="Components[@idx].AnnualAmount" value="@item.AnnualAmount" />
+                            </td>
+                            <td class="num cell-monthly mono">@FormatInr.Currency(item.AnnualAmount / 12m)</td>
+                            <td class="num trace-meta">—</td>
+                            <td class="num no-print">
+                                <button type="button" class="ledger-remove-btn" title="Remove row" onclick="removeLedgerRow(this)">×</button>
+                            </td>
+                        </tr>
+                    }
+                    <tr class="ledger-row">
+                        <td>
+                            <strong>Professional Tax</strong>
+                        </td>
+                        <td class="trace-meta">Old Regime deduction only</td>
+                        <td class="num">
+                            <input asp-for="ProfessionalTaxAnnual" type="number" step="any" min="0" class="ledger-amount-input" />
+                        </td>
+                        <td class="num mono" id="pt-mo">@FormatInr.Currency(Model.ProfessionalTaxAnnual / 12m)</td>
+                        <td class="num trace-meta">—</td>
+                        <td class="no-print"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="ledger-add-bar no-print">
+            <select id="new-comp-code" aria-label="Component type">
+                <option value="OtherCash">Cash — Bonus / Variable / LTA / Allowance</option>
+                <option value="Basket">Cash — Wage Allowance (DA / Special / Basket)</option>
+                <option value="Hra">Cash — House Rent Allowance (HRA)</option>
+                <option value="Basic">Cash — Basic Salary</option>
+                <option value="EmployerNps">Benefit — Employer NPS (Sec. 124(1))</option>
+                <option value="EmployerPf">Benefit — Employer PF</option>
+                <option value="Gratuity">Benefit — Gratuity</option>
+                <option value="Superannuation">Benefit — Superannuation</option>
+                <option value="EmployeePf">Deduction — Employee PF</option>
+            </select>
+            <input id="new-comp-label" type="text" placeholder="Label (e.g. Variable Pay, Special Allowance, Meal Card)" maxlength="80" />
+            <input id="new-comp-amount" type="number" step="any" min="0" placeholder="Annual ₹" />
+            <button type="button" class="btn" onclick="addLedgerRow()">+ Add Line</button>
+        </div>
+    </section>
+
+    <section class="card" style="margin-top: 16px;">
+        <h2 class="card-title">Employer &amp; Statutory Calculation Rules</h2>
+        <div class="rules-stack">
+            <div class="rules-row">
+                <div class="rules-meta">
+                    <label asp-for="EmployerName">Employer Name</label>
+                    <span class="field-hint">Shown on overview, payroll ledger, and reports.</span>
+                </div>
+                <input asp-for="EmployerName" />
+            </div>
+            <div class="rules-row">
+                <div class="rules-meta">
+                    <label asp-for="StartDate">From Date (Period Start)</label>
+                    <span class="field-hint">Exact calendar-day proration applies for mid-month switches.</span>
+                </div>
+                <input asp-for="StartDate" type="date" />
+            </div>
+            <div class="rules-row">
+                <div class="rules-meta">
+                    <label asp-for="EndDate">To Date (Period End)</label>
+                    <span class="field-hint">Leave blank or set 31 Mar for ongoing employment.</span>
+                </div>
+                <input asp-for="EndDate" type="date" />
+            </div>
+            <div class="rules-row">
+                <div class="rules-meta">
+                    <label asp-for="IsPreviousEmployer">Employer Status</label>
+                    <span class="field-hint">Check for a previous employer you left during TY @Model.TaxYear.</span>
+                </div>
+                <label class="field-inline">
+                    <input asp-for="IsPreviousEmployer" type="checkbox" />
+                    <span>Previous Employer</span>
+                </label>
+            </div>
+            <div class="rules-row">
+                <div class="rules-meta">
+                    <label asp-for="PfMode">EPF Calculation Mode</label>
+                    <span class="field-hint">Statutory ceiling: @FormatInr.Currency(Model.Rule.Epf.StatutoryMonthlyWageCeiling)/mo (eff. @Model.Rule.Epf.CeilingEffectiveFrom).</span>
+                </div>
+                <select asp-for="PfMode" asp-items="Html.GetEnumSelectList<PfCalculationMode>()"></select>
+            </div>
+            <div class="rules-row">
+                <div class="rules-meta">
+                    <label asp-for="PfRatePercent">PF Rate (%)</label>
+                    <span class="field-hint">Used when clicking Auto-Derive PF &amp; Gratuity.</span>
+                </div>
+                <input asp-for="PfRatePercent" type="number" step="any" min="0" max="100" />
+            </div>
+            <div class="rules-row">
+                <div class="rules-meta">
+                    <label asp-for="GratuityRatePercent">Gratuity Rate (% of Wages)</label>
+                    <span class="field-hint">Typically 4.81% of Basic + wage allowances.</span>
+                </div>
+                <input asp-for="GratuityRatePercent" type="number" step="any" min="0" max="100" />
+            </div>
+            <div class="rules-row">
+                <div class="rules-meta">
+                    <label asp-for="MinWagePercent">Wage Rule Floor (%)</label>
+                    <span class="field-hint">Warn-only mode: flags if Wages &lt; threshold; never auto-rebalances.</span>
+                </div>
+                <input asp-for="MinWagePercent" type="number" step="any" min="0" max="100" />
+            </div>
+        </div>
+        <div class="btn-row">
+            <button type="submit" class="btn btn-primary">Save Structure &amp; Rules</button>
+            <a asp-page="/Tax" class="btn">View Tax Breakdown →</a>
+            <a asp-page="/Scenarios" class="btn">Simulate Hike / New Offer →</a>
+        </div>
+    </section>
+</form>
+
+@section Scripts {
+<script>
+const SECTION_MAP = {
+    Basic: 'cash', Hra: 'cash', Basket: 'cash', OtherCash: 'cash',
+    EmployerPf: 'benefit', Gratuity: 'benefit', EmployerNps: 'benefit', Superannuation: 'benefit', OtherCtc: 'benefit',
+    EmployeePf: 'deduction'
+};
+const HINT_MAP = {
+    Basic: 'Basic (PF & HRA basis)', Hra: 'HRA (Rule 279)', Basket: 'Wage allowance',
+    OtherCash: 'Taxable cash / bonus', EmployerPf: 'Employer PF (CTC)', Gratuity: 'Gratuity (CTC)',
+    EmployerNps: 'Employer NPS (Sec. 124(1))', Superannuation: 'Superannuation (CTC)', EmployeePf: 'Employee PF (Sec. 123)'
+};
+
+function fmtInr(v) {
+    return '₹' + Math.round(v).toLocaleString('en-IN');
+}
+
+function reindexRows() {
+    let i = 0;
+    document.querySelectorAll('#ledger-table tr.ledger-row[data-code]').forEach(tr => {
+        tr.querySelector('input[name$=".Code"]').name = `Components[${i}].Code`;
+        tr.querySelector('input[name$=".Label"]').name = `Components[${i}].Label`;
+        tr.querySelector('input[name$=".AnnualAmount"]').name = `Components[${i}].AnnualAmount`;
+        i++;
+    });
+}
+
+function recalcLedger() {
+    let cash = 0, benefit = 0, wages = 0, empPf = 0, retirals = 0;
+    const rows = document.querySelectorAll('#ledger-table tr.ledger-row[data-code]');
+    rows.forEach(tr => {
+        const code = tr.dataset.code;
+        const val = parseFloat(tr.querySelector('.ledger-amount-input').value) || 0;
+        if (tr.dataset.section === 'cash') cash += val;
+        if (tr.dataset.section === 'benefit') benefit += val;
+        if (code === 'Basic' || code === 'Basket') wages += val;
+        if (code === 'EmployerPf') { empPf += val; retirals += val; }
+        if (code === 'EmployerNps' || code === 'Superannuation') retirals += val;
+    });
+
+    const ctc = cash + benefit;
+    const denom = ctc > 0 ? ctc : 1;
+    rows.forEach(tr => {
+        const val = parseFloat(tr.querySelector('.ledger-amount-input').value) || 0;
+        const moCell = tr.querySelector('.cell-monthly');
+        if (moCell) moCell.textContent = fmtInr(val / 12);
+        const pctCell = tr.querySelector('.cell-pct');
+        if (pctCell) pctCell.textContent = ((val / denom) * 100).toFixed(1) + '%';
+    });
+
+    document.getElementById('sub-cash-yr').textContent = fmtInr(cash);
+    document.getElementById('sub-cash-mo').textContent = fmtInr(cash / 12);
+    document.getElementById('sub-cash-pct').textContent = ((cash / denom) * 100).toFixed(1) + '%';
+    document.getElementById('sub-benefit-yr').textContent = fmtInr(benefit);
+    document.getElementById('sub-benefit-mo').textContent = fmtInr(benefit / 12);
+    document.getElementById('sub-benefit-pct').textContent = ((benefit / denom) * 100).toFixed(1) + '%';
+    document.getElementById('total-ctc-yr').textContent = fmtInr(ctc);
+    document.getElementById('total-ctc-mo').textContent = fmtInr(ctc / 12);
+    document.getElementById('kpi-ctc').textContent = fmtInr(ctc);
+    document.getElementById('kpi-ctc-mo').textContent = fmtInr(ctc / 12);
+    document.getElementById('kpi-gross').textContent = fmtInr(cash);
+    document.getElementById('kpi-gross-mo').textContent = fmtInr(cash / 12);
+    document.getElementById('kpi-retirals').textContent = fmtInr(retirals);
+    const wageRatio = ctc > 0 ? (wages / ctc) * 100 : 0;
+    document.getElementById('kpi-wage').textContent = wageRatio.toFixed(1) + '%';
+    const pt = parseFloat(document.getElementById('ProfessionalTaxAnnual').value) || 0;
+    document.getElementById('pt-mo').textContent = fmtInr(pt / 12);
+}
+
+function addLedgerRow() {
+    const code = document.getElementById('new-comp-code').value;
+    const labelEl = document.getElementById('new-comp-label');
+    const amountEl = document.getElementById('new-comp-amount');
+    const label = labelEl.value.trim();
+    const amount = parseFloat(amountEl.value) || 0;
+    if (!label) { labelEl.focus(); return; }
+
+    const section = SECTION_MAP[code] || 'cash';
+    const tbody = document.getElementById('group-' + section);
+    const insertBefore = tbody.querySelector('.ledger-subtotal-row') || tbody.lastElementChild;
+
+    const tr = document.createElement('tr');
+    tr.className = 'ledger-row';
+    tr.dataset.code = code;
+    tr.dataset.section = section;
+    const pctHtml = section === 'deduction'
+        ? '<td class="num trace-meta">—</td>'
+        : '<td class="num cell-pct mono">0.0%</td>';
+    tr.innerHTML = `
+        <td>
+            <input type="hidden" name="Components[0].Code" value="${code}" />
+            <input type="text" class="ledger-label-input" name="Components[0].Label" required maxlength="80" />
+        </td>
+        <td class="trace-meta">${HINT_MAP[code] || code}</td>
+        <td class="num"><input type="number" step="any" min="0" class="ledger-amount-input" name="Components[0].AnnualAmount" value="${amount}" /></td>
+        <td class="num cell-monthly mono">₹0</td>
+        ${pctHtml}
+        <td class="num no-print"><button type="button" class="ledger-remove-btn" title="Remove row" onclick="removeLedgerRow(this)">×</button></td>`;
+    tr.querySelector('.ledger-label-input').value = label;
+    tbody.insertBefore(tr, insertBefore);
+    labelEl.value = '';
+    amountEl.value = '';
+    reindexRows();
+    recalcLedger();
+}
+
+function removeLedgerRow(btn) {
+    btn.closest('tr').remove();
+    reindexRows();
+    recalcLedger();
+}
+
+document.getElementById('salary-ledger-form').addEventListener('input', e => {
+    if (e.target.classList.contains('ledger-amount-input') || e.target.id === 'ProfessionalTaxAnnual') {
+        recalcLedger();
+    }
+});
+</script>
+}

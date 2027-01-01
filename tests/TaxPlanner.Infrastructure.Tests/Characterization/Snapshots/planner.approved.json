@@ -1,0 +1,306 @@
+{
+  "Headrooms": [
+    {
+      "Label": "Sec. 123 (formerly 80C)",
+      "Category": "Sec123",
+      "UsedAmount": 150000,
+      "CapAmount": 150000,
+      "RemainingAmount": 0,
+      "RegimeNote": "Old Regime only"
+    },
+    {
+      "Label": "Sec. 124(3) Own NPS (80CCD(1B))",
+      "Category": "Sec124OwnNps",
+      "UsedAmount": 50000,
+      "CapAmount": 50000,
+      "RemainingAmount": 0,
+      "RegimeNote": "Old Regime only"
+    },
+    {
+      "Label": "Sec. 126 Self/Family (80D)",
+      "Category": "Sec126SelfFamily",
+      "UsedAmount": 25000,
+      "CapAmount": 25000,
+      "RemainingAmount": 0,
+      "RegimeNote": "Old Regime only"
+    },
+    {
+      "Label": "Sec. 126 Parents (80D)",
+      "Category": "Sec126Parents",
+      "UsedAmount": 50000,
+      "CapAmount": 50000,
+      "RemainingAmount": 0,
+      "RegimeNote": "Old Regime only"
+    },
+    {
+      "Label": "Home-Loan Interest (Self-occupied)",
+      "Category": "HomeLoanInterest",
+      "UsedAmount": 200000,
+      "CapAmount": 200000,
+      "RemainingAmount": 0,
+      "RegimeNote": "Old Regime only"
+    },
+    {
+      "Label": "Sec. 133 Donations (80G)",
+      "Category": "Sec133",
+      "UsedAmount": 0,
+      "CapAmount": null,
+      "RemainingAmount": 0,
+      "RegimeNote": "Old Regime only"
+    }
+  ],
+  "Suggestions": [
+    {
+      "Suggestion": {
+        "RuleKey": "regime-selection",
+        "Title": "Opt for Old Regime over New",
+        "RegimeApplicability": "Old",
+        "EstimatedTaxSaving": 187650,
+        "CashOutlay": 0,
+        "LockIn": "None",
+        "Conditions": "Based on your current salary, rent, and entered deductions.",
+        "ActionNeeded": "Confirm Old Regime preference with payroll before the next TDS window.",
+        "ProofChecklist": "Form 124 declaration & supporting proofs for HRA/deductions.",
+        "Caveat": "Zero cash outlay. Re-evaluate if rent or deductions change mid-year."
+      },
+      "Status": "Active"
+    },
+    {
+      "Suggestion": {
+        "RuleKey": "sec124-employer-nps",
+        "Title": "Restructure up to ₹2,80,000 into Employer NPS (Sec. 124(1))",
+        "RegimeApplicability": "Old",
+        "EstimatedTaxSaving": 62400,
+        "CashOutlay": 280000,
+        "LockIn": "Long-term (NPS Tier-I until retirement, subject to partial-withdrawal rules)",
+        "Conditions": "Employer must offer corporate NPS (up to 14% of Basic in New Regime; 10% private Old Regime), within the ₹7.5L combined cap.",
+        "ActionNeeded": "Check with HR/payroll if CTC restructuring into corporate NPS is available this tax year.",
+        "ProofChecklist": "PRAN enrollment & payroll salary structure update.",
+        "Caveat": "Warning: carving this amount from Basket drops Wages below the 50% Labour Code floor. Verify structure with HR before opting in."
+      },
+      "Status": "Active"
+    },
+    {
+      "Suggestion": {
+        "RuleKey": "hra-pan-compliance",
+        "Title": "Complete Form 124 & landlord PAN readiness for HRA claim",
+        "RegimeApplicability": "Old",
+        "EstimatedTaxSaving": 0,
+        "CashOutlay": 0,
+        "LockIn": "None",
+        "Conditions": "Annual rent exceeds ₹1,00,000.",
+        "ActionNeeded": "Confirm landlord PAN availability, rent agreement, payment receipts, and landlord relationship (do not store PAN in this app).",
+        "ProofChecklist": "Rent agreement, bank payment proofs, landlord PAN readiness, Form 124.",
+        "Caveat": "Missing documentation can disallow HRA exemption during payroll TDS review."
+      },
+      "Status": "Active"
+    },
+    {
+      "Suggestion": {
+        "RuleKey": "tds-advance-tax-gap",
+        "Title": "Projected tax shortfall of ₹12,01,630 (Old Regime)",
+        "RegimeApplicability": "Old",
+        "EstimatedTaxSaving": 0,
+        "CashOutlay": 1201630,
+        "LockIn": "None",
+        "Conditions": "Projected total tax exceeds recorded TDS/advance-tax payments by more than ₹10,000.",
+        "ActionNeeded": "Verify remaining monthly payroll TDS or check advance-tax installment deadlines on Planner.",
+        "ProofChecklist": "Payslips / Form 16 / AIS / Challan 280 receipts.",
+        "Caveat": "Interest for advance-tax shortfall may apply if non-salary income is not covered by TDS."
+      },
+      "Status": "Active"
+    }
+  ],
+  "MonthlyCashflow": [
+    {
+      "Year": 2026,
+      "Month": 4,
+      "GrossPay": 484533,
+      "EmployeePf": 20000,
+      "ProfessionalTax": 208,
+      "EstimatedTds": 108469,
+      "EstimatedNetPay": 355856,
+      "RentPaid": 50000,
+      "HraExemption": 33333.33,
+      "RecordedPayments": 0,
+      "IsPastMonth": true
+    },
+    {
+      "Year": 2026,
+      "Month": 5,
+      "GrossPay": 484533,
+      "EmployeePf": 20000,
+      "ProfessionalTax": 208,
+      "EstimatedTds": 108469,
+      "EstimatedNetPay": 355856,
+      "RentPaid": 50000,
+      "HraExemption": 33333.33,
+      "RecordedPayments": 0,
+      "IsPastMonth": true
+    },
+    {
+      "Year": 2026,
+      "Month": 6,
+      "GrossPay": 484533,
+      "EmployeePf": 20000,
+      "ProfessionalTax": 208,
+      "EstimatedTds": 108469,
+      "EstimatedNetPay": 355856,
+      "RentPaid": 50000,
+      "HraExemption": 33333.33,
+      "RecordedPayments": 0,
+      "IsPastMonth": true
+    },
+    {
+      "Year": 2026,
+      "Month": 7,
+      "GrossPay": 484533,
+      "EmployeePf": 20000,
+      "ProfessionalTax": 208,
+      "EstimatedTds": 108469,
+      "EstimatedNetPay": 355856,
+      "RentPaid": 50000,
+      "HraExemption": 33333.33,
+      "RecordedPayments": 100000,
+      "IsPastMonth": true
+    },
+    {
+      "Year": 2026,
+      "Month": 8,
+      "GrossPay": 484533,
+      "EmployeePf": 20000,
+      "ProfessionalTax": 208,
+      "EstimatedTds": 108469,
+      "EstimatedNetPay": 355856,
+      "RentPaid": 50000,
+      "HraExemption": 33333.33,
+      "RecordedPayments": 0,
+      "IsPastMonth": true
+    },
+    {
+      "Year": 2026,
+      "Month": 9,
+      "GrossPay": 484533,
+      "EmployeePf": 20000,
+      "ProfessionalTax": 208,
+      "EstimatedTds": 108469,
+      "EstimatedNetPay": 355856,
+      "RentPaid": 50000,
+      "HraExemption": 33333.33,
+      "RecordedPayments": 50000,
+      "IsPastMonth": true
+    },
+    {
+      "Year": 2026,
+      "Month": 10,
+      "GrossPay": 484533,
+      "EmployeePf": 20000,
+      "ProfessionalTax": 208,
+      "EstimatedTds": 108469,
+      "EstimatedNetPay": 355856,
+      "RentPaid": 65000,
+      "HraExemption": 48333.33,
+      "RecordedPayments": 0,
+      "IsPastMonth": true
+    },
+    {
+      "Year": 2026,
+      "Month": 11,
+      "GrossPay": 484533,
+      "EmployeePf": 20000,
+      "ProfessionalTax": 208,
+      "EstimatedTds": 108469,
+      "EstimatedNetPay": 355856,
+      "RentPaid": 65000,
+      "HraExemption": 48333.33,
+      "RecordedPayments": 0,
+      "IsPastMonth": true
+    },
+    {
+      "Year": 2026,
+      "Month": 12,
+      "GrossPay": 484533,
+      "EmployeePf": 20000,
+      "ProfessionalTax": 208,
+      "EstimatedTds": 108469,
+      "EstimatedNetPay": 355856,
+      "RentPaid": 65000,
+      "HraExemption": 48333.33,
+      "RecordedPayments": 0,
+      "IsPastMonth": false
+    },
+    {
+      "Year": 2027,
+      "Month": 1,
+      "GrossPay": 484533,
+      "EmployeePf": 20000,
+      "ProfessionalTax": 208,
+      "EstimatedTds": 108469,
+      "EstimatedNetPay": 355856,
+      "RentPaid": 65000,
+      "HraExemption": 48333.33,
+      "RecordedPayments": 0,
+      "IsPastMonth": false
+    },
+    {
+      "Year": 2027,
+      "Month": 2,
+      "GrossPay": 484533,
+      "EmployeePf": 20000,
+      "ProfessionalTax": 208,
+      "EstimatedTds": 108469,
+      "EstimatedNetPay": 355856,
+      "RentPaid": 65000,
+      "HraExemption": 48333.33,
+      "RecordedPayments": 0,
+      "IsPastMonth": false
+    },
+    {
+      "Year": 2027,
+      "Month": 3,
+      "GrossPay": 484533,
+      "EmployeePf": 20000,
+      "ProfessionalTax": 208,
+      "EstimatedTds": 108469,
+      "EstimatedNetPay": 355856,
+      "RentPaid": 65000,
+      "HraExemption": 48333.33,
+      "RecordedPayments": 0,
+      "IsPastMonth": false
+    }
+  ],
+  "AdvanceTaxMilestones": [
+    {
+      "Label": "Q1 (15%)",
+      "DueDate": "2026-06-15",
+      "CumulativePercent": 0.15,
+      "CumulativeTarget": 180245,
+      "PaidByDueDate": 0,
+      "Shortfall": 180245
+    },
+    {
+      "Label": "Q2 (45%)",
+      "DueDate": "2026-09-15",
+      "CumulativePercent": 0.45,
+      "CumulativeTarget": 540734,
+      "PaidByDueDate": 50000,
+      "Shortfall": 490734
+    },
+    {
+      "Label": "Q3 (75%)",
+      "DueDate": "2026-12-15",
+      "CumulativePercent": 0.75,
+      "CumulativeTarget": 901223,
+      "PaidByDueDate": 50000,
+      "Shortfall": 851223
+    },
+    {
+      "Label": "Q4 (100%)",
+      "DueDate": "2027-03-15",
+      "CumulativePercent": 1,
+      "CumulativeTarget": 1201630,
+      "PaidByDueDate": 50000,
+      "Shortfall": 1151630
+    }
+  ]
+}

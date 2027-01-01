@@ -1,0 +1,161 @@
+@using TaxPlanner.Application.Abstractions
+@using TaxPlanner.Application.Features.Shell
+@inject ITaxYearContext TaxYearContext
+@inject IQueryHandler<GetWorkspaceStatusQuery, WorkspaceStatus> GetWorkspaceStatus
+@{
+    var activePage = ViewData["ActivePage"] as string ?? "Overview";
+    var pageTitle = ViewData["Title"] as string ?? "Tax Planner";
+    var evalResult = await GetWorkspaceStatus.HandleAsync(new GetWorkspaceStatusQuery((await TaxYearContext.GetCurrentAsync(Context.RequestAborted)).ToString()), Context.RequestAborted);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@pageTitle — Personal Tax Planner</title>
+    <link rel="icon" href="~/favicon.ico" sizes="any" asp-append-version="true" />
+    <link rel="icon" type="image/svg+xml" href="~/favicon.svg" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script src="~/lib/htmx/htmx.min.js" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <a class="brand-row" asp-page="/Index">
+                    <img src="~/images/logo.svg" alt="Tax Planner" class="brand-logo" width="34" height="34" asp-append-version="true" />
+                    <div>
+                        <div class="brand-title">Tax Planner</div>
+                        <div class="brand-sub">Local MPA · Zero telemetry</div>
+                    </div>
+                </a>
+            </div>
+            <ul class="nav-list">
+                <li class="nav-group-label">Profile</li>
+                <li><a class="nav-link @(activePage == "Overview" ? "active" : "")" asp-page="/Index">Overview</a></li>
+                <li><a class="nav-link @(activePage == "Profile" ? "active" : "")" asp-page="/Profile">Personal Profile</a></li>
+
+                <li class="nav-group-label">Income Sources</li>
+                <li><a class="nav-link @(activePage == "YearlyIncome" ? "active" : "")" asp-page="/YearlyIncome">Yearly Income</a></li>
+                <li><a class="nav-link @(activePage == "Salary" ? "active" : "")" asp-page="/Salary">Salary &amp; Payroll</a></li>
+                <li><a class="nav-link @(activePage == "Consulting" ? "active" : "")" asp-page="/Consulting">Freelance &amp; GST</a></li>
+                <li><a class="nav-link @(activePage == "Investments" ? "active" : "")" asp-page="/Investments">Investments &amp; Other</a></li>
+
+                <li class="nav-group-label">Tax &amp; Projections</li>
+                <li><a class="nav-link @(activePage == "Tax" ? "active" : "")" asp-page="/Tax">Tax Calculator</a></li>
+                <li><a class="nav-link @(activePage == "Scenarios" ? "active" : "")" asp-page="/Scenarios">Hike &amp; Offers</a></li>
+                <li><a class="nav-link @(activePage == "YoY" ? "active" : "")" asp-page="/YoY">YoY Projection</a></li>
+
+                <li class="nav-group-label">Compliance</li>
+                <li><a class="nav-link @(activePage == "Hra" ? "active" : "")" asp-page="/Hra">HRA &amp; Rent</a></li>
+                <li><a class="nav-link @(activePage == "Planner" ? "active" : "")" asp-page="/Planner">Planner &amp; Advance Tax</a></li>
+                <li><a class="nav-link @(activePage == "Reconcile" ? "active" : "")" asp-page="/Reconcile">Reconcile &amp; CA Pack</a></li>
+
+                <li class="nav-group-label">System</li>
+                <li><a class="nav-link @(activePage == "Settings" ? "active" : "")" asp-page="/Settings">Settings &amp; Rules</a></li>
+            </ul>
+            <div class="sidebar-footer">
+                Bound to <code>127.0.0.1</code><br />
+                Data dir: gitignored local SQLite<br />
+                Sec. 516 rounding enabled
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                <h1 class="topbar-title">@pageTitle</h1>
+                <div class="topbar-meta">
+                    <form method="post" asp-page="/Settings" asp-page-handler="SetActiveTaxYear" class="tax-year-form no-print">
+                        <input type="hidden" name="returnUrl" value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
+                        <details class="ty-dropdown" id="active-tax-year">
+                            <summary class="ty-dropdown-trigger" aria-label="Active Tax Year">
+                                <span>TY @evalResult.TaxYear</span>
+                                <svg class="ty-dropdown-chevron" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
+                                    <path d="M2.5 4.25L6 7.75L9.5 4.25" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </summary>
+                            <div class="ty-dropdown-menu" role="menu">
+                                @foreach (var ty in evalResult.AvailableTaxYears)
+                                {
+                                    var isSelected = string.Equals(ty, evalResult.TaxYear, StringComparison.OrdinalIgnoreCase);
+                                    <button type="submit" name="taxYear" value="@ty" class="ty-dropdown-item @(isSelected ? "is-active" : "")" role="menuitem">
+                                        <span>TY @ty</span>
+                                        @if (isSelected)
+                                        {
+                                            <span class="ty-dropdown-check" aria-hidden="true">✓</span>
+                                        }
+                                    </button>
+                                }
+                                <div class="ty-dropdown-divider"></div>
+                                <a asp-page="/Settings" asp-fragment="create-tax-year" class="ty-dropdown-item ty-dropdown-create" role="menuitem">
+                                    <span>+ New Tax Year</span>
+                                </a>
+                            </div>
+                        </details>
+                        <a asp-page="/Settings" asp-fragment="create-tax-year" class="tax-year-add no-print" title="Create a new tax year" aria-label="Create a new tax year">+</a>
+                    </form>
+                    <span class="badge badge-neutral">@evalResult.ActiveSources.BadgeLabel</span>
+                    @if (evalResult.RuleStatus == RuleStatus.Draft)
+                    {
+                        <span class="badge badge-draft" title="@evalResult.RuleVersion">Draft Rules</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-verified" title="@evalResult.RuleVersion">Verified</span>
+                    }
+                    <span class="badge badge-neutral">Estimate — not filing advice</span>
+                </div>
+            </header>
+
+            <main class="content">
+                @if (evalResult.RuleStatus == RuleStatus.Draft)
+                {
+                    <div class="draft-strip">
+                        <span><strong>Draft rules:</strong> <code>@evalResult.RuleVersion</code> (TY @evalResult.TaxYear)</span>
+                        <span class="draft-strip-sep">·</span>
+                        <span>Verify slabs, caps &amp; citations against official notifications before filing.</span>
+                    </div>
+                }
+
+                <partial name="_FlashMessages" />
+
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    @await RenderSectionAsync("Scripts", required: false)
+    <script>
+        function dismissBanner(btn) {
+            const banner = btn.closest('.banner');
+            if (!banner) return;
+            const key = banner.dataset.dismissKey;
+            if (key) {
+                try { sessionStorage.setItem(key, '1'); } catch {}
+            }
+            banner.remove();
+        }
+        function applyDismissedBanners() {
+            document.querySelectorAll('.banner[data-dismiss-key]').forEach(b => {
+                try {
+                    if (sessionStorage.getItem(b.dataset.dismissKey) === '1') b.remove();
+                } catch {}
+            });
+        }
+        applyDismissedBanners();
+        document.body.addEventListener('htmx:afterSwap', applyDismissedBanners);
+        document.addEventListener('click', (e) => {
+            if (e.target && e.target.tagName === 'DIALOG' && e.target.classList.contains('modal-dialog')) {
+                e.target.close();
+            }
+            document.querySelectorAll('details.ty-dropdown[open]').forEach(d => {
+                if (!d.contains(e.target)) d.removeAttribute('open');
+            });
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('details.ty-dropdown[open]').forEach(d => d.removeAttribute('open'));
+            }
+        });
+    </script>
+</body>
+</html>

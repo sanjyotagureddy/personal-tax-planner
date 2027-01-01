@@ -1,0 +1,16 @@
+Line Item,New Regime,Old Regime
+Gross Salary,5814392,5814392
+HRA Exemption,0,490000
+Standard Deduction,75000,50000
+Professional Tax,0,2500
+Deductions,0,475000
+Taxable Income (Sec 516),5739390,4796890
+Slab Tax,1301817.00,1251567.00
+Rebate + Rebate MR,0,0
+Surcharge,130181.70000,0
+Surcharge Marginal Relief,0,0
+Cess (4%),57279.9480000,50062.68000
+Total Tax Raw,1489278.6480000,1301629.68000
+Total Tax (Sec 516),1489280,1301630
+Annual Take-Home,4082612,4270262
+Monthly Take-Home,340218,355855

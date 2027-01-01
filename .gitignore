@@ -424,3 +424,13 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Local-only personal financial data (never commit)
+data/
+*.local.json
+*.local.*
+*.db
+*.db-wal
+*.db-shm
+backups/
+attachments/

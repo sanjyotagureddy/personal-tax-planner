@@ -1,0 +1,92 @@
+@using TaxPlanner.Web.ViewModels
+@model ScenarioPreviewViewModel
+
+<h2 class="inhand-title" style="margin:0;">Why Tax Changed</h2>
+
+@if (Model.CashRaise > 0)
+{
+    var barSum = Math.Max(0.01m, Model.BarKeepWidth + Model.BarTaxWidth + Model.BarPfWidth);
+    var keepPct = (Model.BarKeepWidth / barSum) * 100m;
+    var taxPct = (Model.BarTaxWidth / barSum) * 100m;
+    var pfPct = (Model.BarPfWidth / barSum) * 100m;
+    <div class="raise-summary">
+        <div class="raise-summary-head">
+            <span>Raise split</span>
+            <strong class="num-nowrap">@ScenarioPreviewViewModel.FormatSigned(Model.CashRaise)/yr</strong>
+        </div>
+        <div class="raise-bar" role="img" aria-label="Where the raise went">
+            @if (keepPct > 0)
+            {
+                <div class="raise-bar-seg" style="width:@ScenarioPreviewViewModel.SvgNum(keepPct)%; background:#1e4231;"></div>
+            }
+            @if (taxPct > 0)
+            {
+                <div class="raise-bar-seg" style="width:@ScenarioPreviewViewModel.SvgNum(taxPct)%; background:#c25b3d;"></div>
+            }
+            @if (pfPct > 0)
+            {
+                <div class="raise-bar-seg" style="width:@ScenarioPreviewViewModel.SvgNum(pfPct)%; background:#b8a98a;"></div>
+            }
+        </div>
+        <div class="raise-rows">
+            <div class="raise-row">
+                <span><span class="legend-dot" style="background:#1e4231"></span>Keep</span>
+                <strong class="num-nowrap">@ScenarioPreviewViewModel.FormatSigned(Model.KeepAmount)</strong>
+                <span class="raise-pct">@Model.KeepShare.ToString("P0")</span>
+            </div>
+            <div class="raise-row">
+                <span><span class="legend-dot" style="background:#c25b3d"></span>Extra tax</span>
+                <strong class="num-nowrap">@ScenarioPreviewViewModel.FormatSigned(Model.TaxIncrease)</strong>
+                <span class="raise-pct">@Model.TaxShare.ToString("P0")</span>
+            </div>
+            @if (Model.EmployeePfIncrease > 0)
+            {
+                <div class="raise-row">
+                    <span><span class="legend-dot" style="background:#b8a98a"></span>Emp. PF</span>
+                    <strong class="num-nowrap">@ScenarioPreviewViewModel.FormatSigned(Model.EmployeePfIncrease)</strong>
+                    <span class="raise-pct">@Model.PfShare.ToString("P0")</span>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<div class="highlights-list">
+    @if (Model.Highlights.Count == 0)
+    {
+        <div class="trace-meta">No major tax tier, HRA, or regime shifts triggered.</div>
+    }
+    @foreach (var h in Model.Highlights)
+    {
+        <div class="highlight-card" tabindex="0">
+            <div class="highlight-card-top">
+                <span class="highlight-title">@h.Title <span class="highlight-info" aria-hidden="true">ⓘ</span></span>
+                <strong class="num-nowrap" style="color:@h.ColorVar;">@h.Value</strong>
+            </div>
+            <div class="trace-meta">@h.Detail</div>
+            <div class="highlight-popover" role="tooltip">
+                <div class="highlight-popover-head" style="color:@h.ColorVar;">@h.Title</div>
+                @if (h.Facts.Count > 0)
+                {
+                    <div class="highlight-popover-facts">
+                        @foreach (var f in h.Facts)
+                        {
+                            <div class="highlight-popover-fact">
+                                <span>@f.Label</span>
+                                <strong class="num-nowrap">@f.Value</strong>
+                            </div>
+                        }
+                    </div>
+                }
+                <div class="highlight-popover-note">@h.Explanation</div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (Model.BonusDelta == 0m && Model.BonusIncome > 0m)
+{
+    <div class="trace-meta inhand-footnote" style="font-size: 11px;">
+        Incl. @FormatInr.Currency(Model.BonusIncome)/yr bonus in both baseline &amp; scenario.
+    </div>
+}

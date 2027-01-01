@@ -1,0 +1,305 @@
+@page
+@model InvestmentsModel
+@{
+    ViewData["Title"] = "Investments & Other Income";
+    ViewData["ActivePage"] = "Investments";
+    var v = Model.View;
+    var g = Model.GainsSummary;
+    var otherTotal = v.OtherIncomeEntries.Sum(o => o.Amount);
+    var otherTds = v.OtherIncomeEntries.Sum(o => o.TdsDeducted);
+    var defaultDate = TaxPlanner.Domain.Common.TaxYear.Parse(v.TaxYear).StartDate.ToString("yyyy-MM-dd");
+}
+
+<section class="kpi-grid">
+    <div class="card">
+        <div class="kpi-label">Slab-Rate Gains (STCG Debt/Gold/FoF)</div>
+        <div class="kpi-value">@FormatInr.Currency(g?.SlabRateGains ?? 0m)</div>
+        <div class="kpi-sub">Taxed at slab rate · <a asp-page="/Tax">View in Tax Calculator →</a></div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Equity STCG (Sec. 196 · 20%)</div>
+        <div class="kpi-value">@FormatInr.Currency(g?.NetStcgEquity ?? 0m)</div>
+        @if ((g?.GrossStcgEquity ?? 0m) < 0m)
+        {
+            <div class="kpi-sub">Gross loss: @FormatInr.Currency(g!.GrossStcgEquity) (offset against gains)</div>
+        }
+    </div>
+    <div class="card">
+        <div class="kpi-label">Equity LTCG (Sec. 198 · 12.5%)</div>
+        <div class="kpi-value">@FormatInr.Currency(g?.TaxableLtcgEquity ?? 0m)</div>
+        <div class="kpi-sub">Gross: @FormatInr.Currency(g?.GrossLtcgEquity ?? 0m) · Exempt: @FormatInr.Currency(g?.LtcgExemptionApplied ?? 0m) / ₹1.25L</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Other LTCG (Gold/Debt/Unlisted · 12.5%)</div>
+        <div class="kpi-value">@FormatInr.Currency(g?.OtherLtcgGains ?? 0m)</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Other Income (Interest / Dividends)</div>
+        <div class="kpi-value">@FormatInr.Currency(otherTotal)</div>
+        <div class="kpi-sub">TDS: @FormatInr.Currency(otherTds)</div>
+    </div>
+    <div class="card card-winner">
+        <div class="kpi-label">Special-Rate Tax (New)</div>
+        <div class="kpi-value">@FormatInr.Currency(v.Comparison.NewRegime.SpecialRateTax)</div>
+        <div class="kpi-sub">
+            @if ((g?.CarryForwardShortTermLoss ?? 0m) + (g?.CarryForwardLongTermLoss ?? 0m) > 0m)
+            {
+                <span>Loss C/F: @FormatInr.Currency((g?.CarryForwardShortTermLoss ?? 0m) + (g?.CarryForwardLongTermLoss ?? 0m)) · </span>
+            }
+            <a asp-page="/Tax">View full tax impact →</a>
+        </div>
+    </div>
+</section>
+
+@if (g is not null && (g.CarryForwardShortTermLoss > 0m || g.CarryForwardLongTermLoss > 0m))
+{
+    var lastCarryTyStart = TaxPlanner.Domain.Common.TaxYear.Parse(v.TaxYear).StartYear + g.CarryForwardYears;
+    var lastCarryTy = $"{lastCarryTyStart}-{(lastCarryTyStart + 1) % 100:D2}";
+    <div class="banner banner-info">
+        <strong>Carry-Forward Capital Loss (up to @g.CarryForwardYears years · through TY @lastCarryTy):</strong>
+        @if (g.CarryForwardShortTermLoss > 0m)
+        {
+            <span> STCL <strong>@FormatInr.Currency(g.CarryForwardShortTermLoss)</strong> (offsets future STCG or LTCG)</span>
+        }
+        @if (g.CarryForwardShortTermLoss > 0m && g.CarryForwardLongTermLoss > 0m)
+        {
+            <span> · </span>
+        }
+        @if (g.CarryForwardLongTermLoss > 0m)
+        {
+            <span> LTCL <strong>@FormatInr.Currency(g.CarryForwardLongTermLoss)</strong> (offsets future LTCG only)</span>
+        }
+        <span> — File your ITR on or before the due date with <strong>Schedule CG &amp; Schedule CFL</strong> to retain this loss.</span>
+    </div>
+}
+
+<section class="card" id="capital-gains">
+    <h2 class="card-title">
+        <span>Capital Gain Lots</span>
+        <button type="button" class="btn btn-primary" onclick="openCgModal()">+ Add Lot</button>
+    </h2>
+    <form method="post" asp-page-handler="ImportCapitalGainsCsv" enctype="multipart/form-data" style="margin-bottom:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <input type="file" name="csvFile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+        <button type="submit" class="btn">Import Statement (Upstox / FundsIndia XLSX, AIS SFT or CSV)</button>
+        <span class="trace-meta">Auto-detects Upstox Equities P&amp;L (.xlsx), FundsIndia MF Capital Gains (.xlsx), Income Tax Portal AIS SFT (.csv), or generic CSV · Deduped · PII ignored.</span>
+    </form>
+    @if (v.CapitalGainLots.Count > 0)
+    {
+        <div class="table-wrap">
+            <table class="compact-table">
+                <thead><tr><th>Security</th><th>Category</th><th>Tax Treatment</th><th>Buy</th><th>Sell</th><th class="num">Cost</th><th class="num">Sale</th><th class="num">Gain / Loss</th><th></th></tr></thead>
+                <tbody>
+                    @for (var i = 0; i < v.CapitalGainLots.Count; i++)
+                    {
+                        var l = v.CapitalGainLots[i];
+                        var c = g is not null && i < g.ClassifiedLots.Count ? g.ClassifiedLots[i] : null;
+                        var gain = c is not null ? c.GainOrLoss : (l.SellDate.HasValue ? l.SaleValue - l.BuyCost - l.TransferExpenses : 0m);
+                        var taxLabel = c?.Classification switch
+                        {
+                            GainClassification.EquityLtcgSec198 => "Equity LTCG (12.5% > ₹1.25L)",
+                            GainClassification.EquityStcgSec196 => "Equity STCG (20%)",
+                            GainClassification.OtherLtcg => "Other LTCG (12.5%)",
+                            GainClassification.SlabRate => "Slab Rate (≤24 mo)",
+                            GainClassification.Unrealized => "Unrealized",
+                            _ => "Confirm"
+                        };
+                        <tr>
+                            <td><strong>@l.SecurityName</strong></td>
+                            <td>@l.AssetCategory</td>
+                            <td><span class="badge badge-neutral" title="@c?.Note">@taxLabel</span></td>
+                            <td>@l.BuyDate.ToString("dd MMM yyyy")</td>
+                            <td>@(l.SellDate?.ToString("dd MMM yyyy") ?? "Held")</td>
+                            <td class="num">@FormatInr.Currency(l.BuyCost)</td>
+                            <td class="num">@FormatInr.Currency(l.SaleValue)</td>
+                            <td class="num" style="color:@(gain < 0 ? "var(--terra-dark)" : "var(--forest)");">@(l.SellDate.HasValue ? FormatInr.Currency(gain) : "—")</td>
+                            <td class="num" style="white-space:nowrap;">
+                                <button type="button" class="btn" style="padding:2px 8px; font-size:11px; margin-right:4px;"
+                                        data-id="@l.Id"
+                                        data-category="@l.AssetCategory"
+                                        data-security="@l.SecurityName"
+                                        data-buy-date="@l.BuyDate.ToString("yyyy-MM-dd")"
+                                        data-sell-date="@(l.SellDate?.ToString("yyyy-MM-dd") ?? "")"
+                                        data-buy-cost="@l.BuyCost.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                        data-sale-value="@l.SaleValue.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                        data-expenses="@l.TransferExpenses.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                        data-fmv="@(l.FairMarketValue2018?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "")"
+                                        data-units="@l.Units.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                        data-note="@l.Note"
+                                        onclick="openCgModal(this)">Edit</button>
+                                <form method="post" asp-page-handler="DeleteCapitalGain" style="display:inline;">
+                                    <input type="hidden" name="id" value="@l.Id" />
+                                    <button type="submit" class="btn btn-danger" style="padding:2px 7px; font-size:11px;">×</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="trace-meta" style="margin:0;">No capital gain lots recorded for TY @v.TaxYear.</p>
+    }
+</section>
+
+<section class="card" id="other-income">
+    <h2 class="card-title">
+        <span>Other Income (Interest &amp; Dividends)</span>
+        <button type="button" class="btn btn-primary" onclick="openOtherModal()">+ Add Other Income</button>
+    </h2>
+    <p class="trace-meta" style="margin-top:0;">
+        Savings interest qualifies automatically for up to ₹10,000 deduction in Old Regime. Dividends are included in slab income with the 15% surcharge cap applied.
+    </p>
+    @if (v.OtherIncomeEntries.Count > 0)
+    {
+        <div class="table-wrap">
+            <table class="compact-table">
+                <thead><tr><th>Type</th><th>Date</th><th>Description</th><th class="num">Amount</th><th class="num">TDS</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var o in v.OtherIncomeEntries)
+                    {
+                        <tr>
+                            <td><strong>@o.Type</strong></td>
+                            <td>@o.Date.ToString("dd MMM yyyy")</td>
+                            <td>@o.Description</td>
+                            <td class="num">@FormatInr.Currency(o.Amount)</td>
+                            <td class="num">@FormatInr.Currency(o.TdsDeducted)</td>
+                            <td class="num" style="white-space:nowrap;">
+                                <button type="button" class="btn" style="padding:2px 8px; font-size:11px; margin-right:4px;"
+                                        data-id="@o.Id"
+                                        data-type="@o.Type"
+                                        data-date="@o.Date.ToString("yyyy-MM-dd")"
+                                        data-amount="@o.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                        data-tds="@o.TdsDeducted.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                        data-description="@o.Description"
+                                        onclick="openOtherModal(this)">Edit</button>
+                                <form method="post" asp-page-handler="DeleteOtherIncome" style="display:inline;">
+                                    <input type="hidden" name="id" value="@o.Id" />
+                                    <button type="submit" class="btn btn-danger" style="padding:2px 7px; font-size:11px;">×</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="trace-meta" style="margin:0;">No other income entries recorded for TY @v.TaxYear.</p>
+    }
+</section>
+
+<dialog id="cg-modal" class="modal-dialog">
+    <form method="post" asp-page-handler="AddCapitalGain">
+        <div class="modal-head">
+            <h3 id="cg-modal-title">Add Capital Gain Lot</h3>
+            <button type="button" class="modal-close" aria-label="Close" onclick="document.getElementById('cg-modal').close()">×</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" name="id" id="cg-id" value="0" />
+            <div class="form-grid">
+                <div class="field">
+                    <label for="cg-category">Category</label>
+                    <select name="assetCategory" id="cg-category">
+                        <option value="ListedEquity">Listed Equity</option>
+                        <option value="EquityMutualFund">Equity Mutual Fund</option>
+                        <option value="DebtMutualFund">Debt Mutual Fund</option>
+                        <option value="GoldOrOtherFund">Gold / Other Fund</option>
+                        <option value="UnlistedEquity">Unlisted Equity</option>
+                    </select>
+                </div>
+                <div class="field"><label for="cg-security">Security / Fund</label><input name="securityName" id="cg-security" required placeholder="Nifty 50 Index Fund" /></div>
+                <div class="field"><label for="cg-buy-date">Buy Date</label><input name="buyDate" id="cg-buy-date" type="date" required value="@defaultDate" /></div>
+                <div class="field"><label for="cg-sell-date">Sell Date</label><input name="sellDate" id="cg-sell-date" type="date" /></div>
+                <div class="field"><label for="cg-buy-cost">Buy Cost (₹)</label><input name="buyCost" id="cg-buy-cost" type="number" step="any" min="0" value="0" /></div>
+                <div class="field"><label for="cg-sale-value">Sale Value (₹)</label><input name="saleValue" id="cg-sale-value" type="number" step="any" min="0" value="0" /></div>
+                <div class="field"><label for="cg-expenses">Transfer Expenses (₹)</label><input name="transferExpenses" id="cg-expenses" type="number" step="any" min="0" value="0" /></div>
+                <div class="field"><label for="cg-fmv">FMV 31 Jan 2018 (₹)</label><input name="fairMarketValue2018" id="cg-fmv" type="number" step="any" min="0" /></div>
+                <div class="field"><label for="cg-units">Units</label><input name="units" id="cg-units" type="number" step="any" min="0" value="0" /></div>
+                <div class="field"><label for="cg-note">Note</label><input name="note" id="cg-note" placeholder="Optional note" /></div>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn" onclick="document.getElementById('cg-modal').close()">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="cg-submit-btn">Save Lot</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="other-modal" class="modal-dialog">
+    <form method="post" asp-page-handler="AddOtherIncome">
+        <div class="modal-head">
+            <h3 id="other-modal-title">Add Other Income</h3>
+            <button type="button" class="modal-close" aria-label="Close" onclick="document.getElementById('other-modal').close()">×</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" name="id" id="other-id" value="0" />
+            <div class="form-grid">
+                <div class="field">
+                    <label for="other-type">Type</label>
+                    <select name="type" id="other-type">
+                        <option value="SavingsInterest">Savings Interest</option>
+                        <option value="FdInterest">FD Interest</option>
+                        <option value="Dividend">Dividend</option>
+                        <option value="OtherSlab">Other (Slab Rate)</option>
+                    </select>
+                </div>
+                <div class="field"><label for="other-date">Date</label><input name="date" id="other-date" type="date" required value="@defaultDate" /></div>
+                <div class="field"><label for="other-amount">Amount (₹)</label><input name="amount" id="other-amount" type="number" step="any" min="0" required value="0" /></div>
+                <div class="field"><label for="other-tds">TDS (₹)</label><input name="tdsDeducted" id="other-tds" type="number" step="any" min="0" value="0" /></div>
+                <div class="field" style="grid-column: 1 / -1;"><label for="other-description">Description</label><input name="description" id="other-description" placeholder="Bank / Company / FnF provision" /></div>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn" onclick="document.getElementById('other-modal').close()">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="other-submit-btn">Save Entry</button>
+        </div>
+    </form>
+</dialog>
+
+@section Scripts {
+<script>
+const defaultInvDate = '@defaultDate';
+
+function openCgModal(btn) {
+    const dlg = document.getElementById('cg-modal');
+    const editing = !!btn;
+    document.getElementById('cg-modal-title').textContent = editing ? 'Edit Capital Gain Lot' : 'Add Capital Gain Lot';
+    document.getElementById('cg-submit-btn').textContent = editing ? 'Update Lot' : 'Save Lot';
+    document.getElementById('cg-id').value = editing ? btn.dataset.id : '0';
+    document.getElementById('cg-category').value = editing ? btn.dataset.category : 'ListedEquity';
+    document.getElementById('cg-security').value = editing ? btn.dataset.security : '';
+    document.getElementById('cg-buy-date').value = editing ? btn.dataset.buyDate : defaultInvDate;
+    document.getElementById('cg-sell-date').value = editing ? btn.dataset.sellDate : '';
+    document.getElementById('cg-buy-cost').value = editing ? btn.dataset.buyCost : '0';
+    document.getElementById('cg-sale-value').value = editing ? btn.dataset.saleValue : '0';
+    document.getElementById('cg-expenses').value = editing ? btn.dataset.expenses : '0';
+    document.getElementById('cg-fmv').value = editing ? btn.dataset.fmv : '';
+    document.getElementById('cg-units').value = editing ? btn.dataset.units : '0';
+    document.getElementById('cg-note').value = editing ? btn.dataset.note : '';
+    dlg.showModal();
+}
+
+function openOtherModal(btn) {
+    const dlg = document.getElementById('other-modal');
+    const editing = !!btn;
+    document.getElementById('other-modal-title').textContent = editing ? 'Edit Other Income' : 'Add Other Income';
+    document.getElementById('other-submit-btn').textContent = editing ? 'Update Entry' : 'Save Entry';
+    document.getElementById('other-id').value = editing ? btn.dataset.id : '0';
+    document.getElementById('other-type').value = editing ? btn.dataset.type : 'SavingsInterest';
+    document.getElementById('other-date').value = editing ? btn.dataset.date : defaultInvDate;
+    document.getElementById('other-amount').value = editing ? btn.dataset.amount : '0';
+    document.getElementById('other-tds').value = editing ? btn.dataset.tds : '0';
+    document.getElementById('other-description').value = editing ? btn.dataset.description : '';
+    dlg.showModal();
+}
+
+document.querySelectorAll('dialog.modal-dialog').forEach(dlg => {
+    dlg.addEventListener('click', (e) => {
+        if (e.target === dlg) dlg.close();
+    });
+});
+</script>
+}

@@ -1,0 +1,305 @@
+@page
+@model ScenariosModel
+@{
+    ViewData["Title"] = "Hike & Offer Simulation";
+    ViewData["ActivePage"] = "Scenarios";
+}
+
+<div class="tax-split tax-split-equal">
+    <!-- Left Sticky Simulation Rail -->
+    <aside class="card tax-rail no-print">
+        <form method="post"
+              id="scenario-inputs-form"
+              hx-post="@Url.Page("/Scenarios", "Preview")"
+              hx-trigger="change, keyup delay:250ms from:input"
+              hx-target="#scenario-preview-result"
+              hx-swap="innerHTML"
+              hx-indicator="#scen-spinner">
+
+            <div class="rail-basis">
+                <div class="rail-section-head">
+                    <label asp-for="Name">Scenario</label>
+                    <span id="scen-spinner" class="htmx-indicator">Updating…</span>
+                </div>
+                <input asp-for="Name" class="rail-text-input" placeholder="e.g. 12.5% Appraisal, Offer B" style="font-weight:600; margin-bottom:8px;" />
+                <div class="rail-row">
+                    <div class="rail-label"><label asp-for="Basis">Hike Basis</label></div>
+                    <select asp-for="Basis" class="rail-select-compact rail-select-wide">
+                        <option value="BaseSalary">Base Salary</option>
+                        <option value="Ctc">Annual CTC</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="rail-group">
+                <div class="rail-group-title">
+                    <span>Hike / Offer Target</span>
+                    <span class="rail-pill">Required</span>
+                </div>
+                <div class="rail-row">
+                    <div class="rail-label">
+                        <label asp-for="HikePercent">Hike Percentage</label>
+                        <span class="rail-cap">any value, e.g. 7.5, 13.25</span>
+                    </div>
+                    <div class="input-inr input-pct input-wide">
+                        <input asp-for="HikePercent" type="number" step="any" placeholder="10" />
+                        <span>%</span>
+                    </div>
+                </div>
+                <div class="rail-row">
+                    <div class="rail-label">
+                        <label asp-for="TargetAmount">Or Target Amount</label>
+                        <span class="rail-cap">overrides % if set</span>
+                    </div>
+                    <div class="input-inr input-wide">
+                        <span>₹</span>
+                        <input asp-for="TargetAmount" type="number" step="any" min="0" placeholder="Optional" />
+                    </div>
+                </div>
+                <div class="rail-row">
+                    <div class="rail-label"><label asp-for="EffectiveDate">Effective Date</label></div>
+                    <input asp-for="EffectiveDate" type="date" class="rail-select-compact rail-select-wide" />
+                </div>
+            </div>
+
+            <div class="rail-group">
+                <div class="rail-group-title">
+                    <span>Restructure &amp; Bonus</span>
+                    <span class="rail-pill">Optional</span>
+                </div>
+                <div class="rail-row">
+                    <div class="rail-label">
+                        <label asp-for="EmployerNpsRatePercent">Employer NPS</label>
+                        <span class="rail-cap">0–14% of Basic</span>
+                    </div>
+                    <div class="input-inr input-pct input-wide">
+                        <input asp-for="EmployerNpsRatePercent" type="number" step="any" min="0" max="14" />
+                        <span>%</span>
+                    </div>
+                </div>
+                <div class="rail-row">
+                    <div class="rail-label"><label asp-for="BalancingComponent">CTC Balancer</label></div>
+                    <select asp-for="BalancingComponent" class="rail-select-compact rail-select-wide">
+                        <option value="Basket">Basket / Special</option>
+                        <option value="Hra">HRA</option>
+                        <option value="Basic">Basic Salary</option>
+                    </select>
+                </div>
+                <div class="rail-row">
+                    <div class="rail-label"><label asp-for="BonusAmount">One-Time Bonus</label></div>
+                    <div class="input-inr input-wide">
+                        <span>₹</span>
+                        <input asp-for="BonusAmount" type="number" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="rail-row">
+                    <div class="rail-label"><label asp-for="BonusLabel">Bonus Label</label></div>
+                    <input asp-for="BonusLabel" class="rail-select-compact rail-select-wide" placeholder="Joining / Variable" />
+                </div>
+            </div>
+
+            <div class="rail-group">
+                <label class="field-inline" style="font-size:12.5px; cursor:pointer;">
+                    <input asp-for="LockGratuity" type="checkbox" />
+                    Keep Gratuity fixed (Base % ≠ CTC %)
+                </label>
+
+                <details class="rail-details">
+                    <summary>Advanced component locks</summary>
+                    <div style="margin-top: 8px; display:flex; flex-direction:column; gap:6px;">
+                        <div class="rail-row">
+                            <div class="rail-label"><label asp-for="LockedBasic">Basic Override</label></div>
+                            <div class="input-inr input-wide">
+                                <span>₹</span>
+                                <input asp-for="LockedBasic" type="number" step="any" min="0" placeholder="Auto" />
+                            </div>
+                        </div>
+                        <div class="rail-row">
+                            <div class="rail-label"><label asp-for="LockedHra">HRA Override</label></div>
+                            <div class="input-inr input-wide">
+                                <span>₹</span>
+                                <input asp-for="LockedHra" type="number" step="any" min="0" placeholder="Auto" />
+                            </div>
+                        </div>
+                        <div class="rail-row">
+                            <div class="rail-label"><label asp-for="LockedEmployerPf">Employer PF Override</label></div>
+                            <div class="input-inr input-wide">
+                                <span>₹</span>
+                                <input asp-for="LockedEmployerPf" type="number" step="any" min="0" placeholder="Auto" />
+                            </div>
+                        </div>
+                    </div>
+                </details>
+            </div>
+
+            <div class="rail-actions">
+                <button type="submit" formaction="@Url.Page("/Scenarios", "Save")" hx-disable class="btn btn-primary" style="width:100%;">
+                    Save to Comparison Table
+                </button>
+                <div class="rail-sub-actions">
+                    <a asp-page-handler="ExportCsv" class="btn btn-ghost">Export CSV</a>
+                    <button type="button" class="btn btn-ghost" onclick="window.print()">Print / PDF</button>
+                </div>
+            </div>
+        </form>
+    </aside>
+
+    <!-- Right Live Results Stage -->
+    <div id="scenario-preview-result" class="tax-stage">
+        @if (Model.PreviewResult is not null)
+        {
+            <partial name="_ScenarioPreviewPartial" model="Model.PreviewResult" />
+        }
+        else
+        {
+            <div class="banner banner-info">Add a salary profile on <a asp-page="/Salary">Salary &amp; Payroll</a> first.</div>
+        }
+    </div>
+</div>
+
+<!-- Saved Scenarios Full-Width Comparison Ledger -->
+<section class="card">
+    <h2 class="card-title">
+        <span>Saved Scenarios Side-by-Side Comparison</span>
+        @if (Model.SavedScenarios.Count > 0)
+        {
+            <button type="button" class="btn btn-ghost" style="flex:0; padding:5px 12px;" onclick="copyScenarioTable(this)">Copy Table (TSV)</button>
+        }
+    </h2>
+
+    @if (Model.SavedScenarios.Count == 0)
+    {
+        <p class="trace-meta" style="margin:0;">
+            No saved scenarios yet. Adjust the simulator on the left and click <strong>Save to Comparison Table</strong> to compare multiple hikes or job offers side by side.
+        </p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table id="scenarios-table" class="compact-table">
+                <thead>
+                    <tr>
+                        <th>Scenario</th>
+                        <th>Basis</th>
+                        <th class="num">Revised Base</th>
+                        <th class="num">Revised CTC</th>
+                        <th class="num">CTC Δ%</th>
+                        <th class="num">New Tax</th>
+                        <th class="num">Old Tax</th>
+                        <th>Winner</th>
+                        <th class="num">Monthly Run-Rate Δ</th>
+                        <th class="num">This Year's Gain</th>
+                        <th class="num">Net Hike %</th>
+                        <th class="no-print">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.BaselineSummary is not null && Model.BaselineTax is not null)
+                    {
+                        <tr class="row-highlight">
+                            <td>
+                                Baseline (Current)
+                                @if (Model.BaselineTax.NewRegime.BonusIncome > 0)
+                                {
+                                    <div class="trace-meta">Bonus @FormatInr.Currency(Model.BaselineTax.NewRegime.BonusIncome)</div>
+                                }
+                            </td>
+                            <td>—</td>
+                            <td class="num">@FormatInr.Currency(Model.BaselineSummary.BaseSalaryGross)</td>
+                            <td class="num">@FormatInr.Currency(Model.BaselineSummary.AnnualCtc)</td>
+                            <td class="num">0.00%</td>
+                            <td class="num">@FormatInr.Currency(Model.BaselineTax.NewRegime.TotalTaxRounded)</td>
+                            <td class="num">@FormatInr.Currency(Model.BaselineTax.OldRegime.TotalTaxRounded)</td>
+                            <td><span class="badge badge-neutral">@Model.BaselineTax.RecommendedRegime</span></td>
+                            <td class="num">₹0</td>
+                            <td class="num">₹0</td>
+                            <td class="num">0.00%</td>
+                            <td class="no-print"></td>
+                        </tr>
+                    }
+                    @foreach (var (saved, res) in Model.SavedScenarios)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@saved.Name</strong>
+                                @if (res.TaxResult.NewRegime.BonusIncome > 0)
+                                {
+                                    <div class="trace-meta">Bonus @FormatInr.Currency(res.TaxResult.NewRegime.BonusIncome)</div>
+                                }
+                                @if (saved.EmployerNpsRatePercent > 0)
+                                {
+                                    <div class="trace-meta">NPS @saved.EmployerNpsRatePercent%</div>
+                                }
+                                @if (res.Warnings.Any(w => w.Code == "WageRuleBreach"))
+                                {
+                                    <div class="trace-meta" style="color:var(--warn);">⚠ Wages &lt; 50%</div>
+                                }
+                            </td>
+                            <td>@saved.Basis</td>
+                            <td class="num">@FormatInr.Currency(res.RevisedSummary.BaseSalaryGross)</td>
+                            <td class="num">@FormatInr.Currency(res.RevisedSummary.AnnualCtc)</td>
+                            <td class="num">@res.CtcChangePercent.ToString("+#0.00;-#0.00;0.00")%</td>
+                            <td class="num">@FormatInr.Currency(res.TaxResult.NewRegime.TotalTaxRounded)</td>
+                            <td class="num">@FormatInr.Currency(res.TaxResult.OldRegime.TotalTaxRounded)</td>
+                            <td><span class="badge badge-verified">@res.TaxResult.RecommendedRegime</span></td>
+                            @{
+                                var runRateDelta = res.EffectiveMonthCount < 12 ? res.PostEffectiveMonthlyIncrement : res.MonthlyPostTaxIncrement;
+                            }
+                            <td class="num">
+                                <strong>@(runRateDelta >= 0 ? "+" : "")@FormatInr.Currency(runRateDelta)</strong>
+                                @if (res.EffectiveMonthCount < 12)
+                                {
+                                    <div class="trace-meta">post-effective / mo</div>
+                                }
+                            </td>
+                            <td class="num">
+                                <strong>@(res.AnnualPostTaxIncrement >= 0 ? "+" : "")@FormatInr.Currency(res.AnnualPostTaxIncrement)</strong>
+                                @if (res.EffectiveMonthCount < 12)
+                                {
+                                    <div class="trace-meta">@res.EffectiveMonthCount mo in FY</div>
+                                }
+                            </td>
+                            <td class="num">@res.EffectivePostTaxHikePercent.ToString("+#0.00;-#0.00;0.00")%</td>
+                            <td class="num no-print" style="white-space:nowrap;">
+                                <a asp-page="/Tax" asp-route-scenarioId="@saved.Id" class="btn btn-accent" style="padding:3px 9px; font-size:11px; margin-right:4px;">Plan in Tax →</a>
+                                <form method="post" asp-page-handler="Rename" style="display:inline-flex; gap:4px; align-items:center;">
+                                    <input type="hidden" name="id" value="@saved.Id" />
+                                    <input type="text" name="newName" value="@saved.Name" style="width:105px; padding:3px 6px; font-size:11px; border:1px solid var(--border-strong); border-radius:4px; background:#fffdf8;" />
+                                    <button type="submit" class="btn" style="padding:3px 7px; font-size:11px;">Rename</button>
+                                </form>
+                                <form method="post" asp-page-handler="Duplicate" style="display:inline;">
+                                    <input type="hidden" name="id" value="@saved.Id" />
+                                    <button type="submit" class="btn" style="padding:3px 7px; font-size:11px;">Copy</button>
+                                </form>
+                                <form method="post" asp-page-handler="Delete" style="display:inline;">
+                                    <input type="hidden" name="id" value="@saved.Id" />
+                                    <button type="submit" class="btn btn-danger" style="padding:3px 7px; font-size:11px;">×</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@section Scripts {
+<script>
+function copyScenarioTable(btn) {
+    const tbl = document.getElementById('scenarios-table');
+    if (!tbl) return;
+    const rows = Array.from(tbl.querySelectorAll('tr')).map(tr =>
+        Array.from(tr.querySelectorAll('th,td'))
+            .filter(td => !td.classList.contains('no-print'))
+            .map(td => td.innerText.replace(/\s+/g, ' ').trim())
+            .join('\t')
+    ).join('\n');
+    navigator.clipboard.writeText(rows).then(() => {
+        const orig = btn.innerText;
+        btn.innerText = 'Copied!';
+        setTimeout(() => btn.innerText = orig, 1500);
+    });
+}
+</script>
+}

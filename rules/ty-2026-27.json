@@ -1,0 +1,182 @@
+{
+  "versionId": "TY-2026-27-v1-draft",
+  "taxYear": "2026-27",
+  "effectiveFrom": "2026-04-01",
+  "effectiveTo": "2027-03-31",
+  "status": "Draft",
+  "verifiedOn": null,
+  "sourceLinks": [
+    "https://www.incometaxindia.gov.in/",
+    "https://labour.gov.in/"
+  ],
+  "notes": "Baseline TY 2026-27 rule profile under Income-tax Act, 2025 & Income-tax Rules, 2026. Review against official notifications before marking Verified.",
+  "roundingPolicy": {
+    "enabled": true,
+    "citation": "Sec. 516, Income-tax Act, 2025",
+    "multipleOf": 10,
+    "roundTaxableIncome": true,
+    "roundFinalTax": true
+  },
+  "cessRate": 0.04,
+  "hra": {
+    "metroRate": 0.50,
+    "nonMetroRate": 0.40,
+    "salaryPercentThreshold": 0.10,
+    "landlordPanAnnualThreshold": 100000,
+    "citation": "Rule 279, Income-tax Rules, 2026",
+    "formCitation": "Form 124 (Rule 205)",
+    "metroCities": [
+      "Mumbai",
+      "Delhi",
+      "New Delhi",
+      "Kolkata",
+      "Chennai",
+      "Bengaluru",
+      "Bangalore",
+      "Hyderabad",
+      "Pune",
+      "Ahmedabad"
+    ]
+  },
+  "employerContributionCap": {
+    "annualLimit": 750000,
+    "citation": "Combined Employer PF + NPS + Superannuation perquisite cap"
+  },
+  "epf": {
+    "defaultRate": 0.12,
+    "statutoryMonthlyWageCeiling": 25000,
+    "ceilingEffectiveFrom": "2026-09-17"
+  },
+  "wageRule": {
+    "minWageShareOfRemuneration": 0.50,
+    "enforcement": "WarnOnly",
+    "citation": "Code on Wages, 2019 (effective 21 Nov 2025)"
+  },
+  "deductionLimits": {
+    "sec123Max": 150000,
+    "sec124EmployerNpsNewRate": 0.14,
+    "sec124EmployerNpsOldPrivateRate": 0.10,
+    "sec124EmployerNpsOldGovtRate": 0.14,
+    "sec124OwnNpsOldMax": 50000,
+    "sec126SelfFamilyNormalMax": 25000,
+    "sec126SelfFamilySeniorMax": 50000,
+    "sec126ParentsNormalMax": 25000,
+    "sec126ParentsSeniorMax": 50000,
+    "homeLoanSelfOccupiedOldMax": 200000
+  },
+  "newRegime": {
+    "standardDeduction": 75000,
+    "allowsHra": false,
+    "allowsProfessionalTax": false,
+    "allowsSec123": false,
+    "allowsSec124EmployerNps": true,
+    "allowsSec124OwnNps": false,
+    "allowsSec126": false,
+    "allowsSec133": false,
+    "allowsHomeLoanSelfOccupied": false,
+    "slabs": [
+      { "from": 0, "to": 400000, "rate": 0.00 },
+      { "from": 400000, "to": 800000, "rate": 0.05 },
+      { "from": 800000, "to": 1200000, "rate": 0.10 },
+      { "from": 1200000, "to": 1600000, "rate": 0.15 },
+      { "from": 1600000, "to": 2000000, "rate": 0.20 },
+      { "from": 2000000, "to": 2400000, "rate": 0.25 },
+      { "from": 2400000, "to": null, "rate": 0.30 }
+    ],
+    "rebate": {
+      "maxTaxableIncome": 1200000,
+      "maxRebate": 60000,
+      "hasMarginalRelief": true
+    },
+    "surchargeTiers": [
+      { "threshold": 5000000, "rate": 0.10, "previousRate": 0.00 },
+      { "threshold": 10000000, "rate": 0.15, "previousRate": 0.10 },
+      { "threshold": 20000000, "rate": 0.25, "previousRate": 0.15 }
+    ]
+  },
+  "oldRegime": {
+    "standardDeduction": 50000,
+    "allowsHra": true,
+    "allowsProfessionalTax": true,
+    "allowsSec123": true,
+    "allowsSec124EmployerNps": true,
+    "allowsSec124OwnNps": true,
+    "allowsSec126": true,
+    "allowsSec133": true,
+    "allowsHomeLoanSelfOccupied": true,
+    "slabs": [
+      { "from": 0, "to": 250000, "rate": 0.00 },
+      { "from": 250000, "to": 500000, "rate": 0.05 },
+      { "from": 500000, "to": 1000000, "rate": 0.20 },
+      { "from": 1000000, "to": null, "rate": 0.30 }
+    ],
+    "rebate": {
+      "maxTaxableIncome": 500000,
+      "maxRebate": 12500,
+      "hasMarginalRelief": false
+    },
+    "surchargeTiers": [
+      { "threshold": 5000000, "rate": 0.10, "previousRate": 0.00 },
+      { "threshold": 10000000, "rate": 0.15, "previousRate": 0.10 },
+      { "threshold": 20000000, "rate": 0.25, "previousRate": 0.15 },
+      { "threshold": 50000000, "rate": 0.37, "previousRate": 0.25 }
+    ]
+  },
+  "presumptive": {
+    "citation": "Sec. 58, Income-tax Act, 2025 (formerly Sec. 44ADA)",
+    "deemedProfitRate": 0.50,
+    "baseGrossReceiptLimit": 5000000,
+    "enhancedGrossReceiptLimit": 7500000,
+    "maxCashReceiptShareForEnhanced": 0.05,
+    "warningThresholdShare": 0.80,
+    "gstExcludedFromGrossReceipts": true,
+    "gstNote": "Gross receipts exclude GST collected; confirm treatment with your CA.",
+    "gstRegistrationThresholdServices": 2000000,
+    "gstSpecialStateThresholdServices": 1000000,
+    "gstr1MonthlyDueDay": 11,
+    "gstr1QuarterlyDueDay": 13,
+    "gstr3bMonthlyDueDay": 20,
+    "gstr3bQuarterlyDueDay": 22,
+    "regimeSwitchCitation": "One-time switch-back restriction (Form 10-IEA / formerly Sec. 115BAC(6))",
+    "sources": [
+      "https://www.incometaxindia.gov.in/ (Sec. 58, Income-tax Act, 2025 — formerly Sec. 44ADA)",
+      "https://www.gst.gov.in/ (Services registration threshold ₹20L / ₹10L special states; IGST Act Sec. 16 export of services; GSTR-1/3B due dates)"
+    ]
+  },
+  "capitalGains": {
+    "stcgEquityRate": 0.20,
+    "stcgEquityCitation": "Sec. 196, Income-tax Act, 2025 (formerly Sec. 111A)",
+    "ltcgEquityRate": 0.125,
+    "ltcgEquityAnnualExemption": 125000,
+    "ltcgEquityCitation": "Sec. 198, Income-tax Act, 2025 (formerly Sec. 112A)",
+    "equityLongTermHoldingMonths": 12,
+    "debtFundSlabRateCutoffDate": "2023-04-01",
+    "grandfatheredFmvDate": "2018-01-31",
+    "specialRateSurchargeCap": 0.15,
+    "surchargeCapCitation": "15% surcharge cap on equity STCG/LTCG (Sec. 196/198) and dividends",
+    "rebateCitation": "Sec. 156, Income-tax Act, 2025 (formerly Sec. 87A) — slab tax only in New Regime",
+    "lossCarryForwardYears": 8,
+    "sources": [
+      "https://www.incometaxindia.gov.in/ (Sec. 196, Sec. 198, Sec. 156, Income-tax Act, 2025)"
+    ]
+  },
+  "advanceTax": {
+    "liabilityThreshold": 10000,
+    "defaultInterestRatePerMonth": 0.01,
+    "minAdvanceTaxShareForNoSec424": 0.90,
+    "lateFilingCitation": "Sec. 423, Income-tax Act, 2025 (formerly Sec. 234A)",
+    "defaultInterestCitation": "Sec. 424, Income-tax Act, 2025 (formerly Sec. 234B)",
+    "defermentInterestCitation": "Sec. 425, Income-tax Act, 2025 (formerly Sec. 234C)",
+    "presumptiveSingleDueMonth": 3,
+    "presumptiveSingleDueDay": 15,
+    "installments": [
+      { "label": "Q1", "month": 6, "day": 15, "cumulativePercent": 0.15 },
+      { "label": "Q2", "month": 9, "day": 15, "cumulativePercent": 0.45 },
+      { "label": "Q3", "month": 12, "day": 15, "cumulativePercent": 0.75 },
+      { "label": "Q4", "month": 3, "day": 15, "cumulativePercent": 1.00 }
+    ],
+    "sources": [
+      "https://www.incometaxindia.gov.in/ (Sec. 423–425, Income-tax Act, 2025 — formerly Sec. 234A/234B/234C)"
+    ]
+  }
+}

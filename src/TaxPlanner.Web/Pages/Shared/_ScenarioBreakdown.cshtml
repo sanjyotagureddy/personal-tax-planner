@@ -1,0 +1,145 @@
+@using TaxPlanner.Web.ViewModels
+@model ScenarioPreviewViewModel
+@{
+    var r = Model.Result;
+    var b = Model.Baseline;
+    var s = Model.Revised;
+    var bt = r.BaselineTax;
+    var t = r.TaxResult;
+}
+
+<section class="card">
+    <h2 class="card-title">At-a-Glance Comparison — @r.Name</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th class="num">Current</th>
+                    <th class="num">New</th>
+                    <th class="num">Change</th>
+                    <th class="num">Change %</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Annual CTC</td>
+                    <td class="num">@FormatInr.Currency(b.AnnualCtc)</td>
+                    <td class="num">@FormatInr.Currency(s.AnnualCtc)</td>
+                    <td class="num">@ScenarioPreviewViewModel.FormatSigned(r.CtcChangeAmount)</td>
+                    <td class="num">@ScenarioPreviewViewModel.SignedPct(b.AnnualCtc, s.AnnualCtc)</td>
+                </tr>
+                @if (bt.NewRegime.BonusIncome > 0 || t.NewRegime.BonusIncome > 0)
+                {
+                    <tr>
+                        <td>Bonus / Variable Pay</td>
+                        <td class="num">@FormatInr.Currency(bt.NewRegime.BonusIncome)</td>
+                        <td class="num">@FormatInr.Currency(t.NewRegime.BonusIncome)</td>
+                        <td class="num">@ScenarioPreviewViewModel.FormatSigned(t.NewRegime.BonusIncome - bt.NewRegime.BonusIncome)</td>
+                        <td class="num">@ScenarioPreviewViewModel.SignedPct(bt.NewRegime.BonusIncome, t.NewRegime.BonusIncome)</td>
+                    </tr>
+                }
+                <tr>
+                    <td>Old Regime Tax (Sec. 516)</td>
+                    <td class="num">@FormatInr.Currency(bt.OldRegime.TotalTaxRounded)</td>
+                    <td class="num">@FormatInr.Currency(t.OldRegime.TotalTaxRounded)</td>
+                    <td class="num" style="color:@(Model.OldTaxJump > 0 ? "var(--terra-dark)" : "var(--forest)");">@ScenarioPreviewViewModel.FormatSigned(Model.OldTaxJump)</td>
+                    <td class="num">@ScenarioPreviewViewModel.SignedPct(bt.OldRegime.TotalTaxRounded, t.OldRegime.TotalTaxRounded)</td>
+                </tr>
+                <tr>
+                    <td>New Regime Tax (Sec. 516)</td>
+                    <td class="num">@FormatInr.Currency(bt.NewRegime.TotalTaxRounded)</td>
+                    <td class="num">@FormatInr.Currency(t.NewRegime.TotalTaxRounded)</td>
+                    <td class="num" style="color:@(Model.NewTaxJump > 0 ? "var(--terra-dark)" : "var(--forest)");">@ScenarioPreviewViewModel.FormatSigned(Model.NewTaxJump)</td>
+                    <td class="num">@ScenarioPreviewViewModel.SignedPct(bt.NewRegime.TotalTaxRounded, t.NewRegime.TotalTaxRounded)</td>
+                </tr>
+                @if (r.EffectiveMonthCount < 12)
+                {
+                    <tr class="row-winner">
+                        <td>Monthly Run-Rate Δ (@t.RecommendedRegime)</td>
+                        <td class="num">—</td>
+                        <td class="num">—</td>
+                        <td class="num">@ScenarioPreviewViewModel.FormatSigned(r.PostEffectiveMonthlyIncrement)/mo</td>
+                        <td class="num trace-meta">post-effective</td>
+                    </tr>
+                    <tr class="row-highlight">
+                        <td>This Year's Gain (@r.EffectiveMonthCount mo in FY)</td>
+                        <td class="num">@FormatInr.Currency(Model.BaseBest.AnnualTakeHome)</td>
+                        <td class="num">@FormatInr.Currency(Model.NewBest.AnnualTakeHome)</td>
+                        <td class="num">@ScenarioPreviewViewModel.FormatSigned(r.AnnualPostTaxIncrement)</td>
+                        <td class="num">@ScenarioPreviewViewModel.SignedPct(Model.BaseBest.AnnualTakeHome, Model.NewBest.AnnualTakeHome)</td>
+                    </tr>
+                }
+                else
+                {
+                    <tr class="row-winner">
+                        <td>Monthly Run-Rate Δ (@t.RecommendedRegime)</td>
+                        <td class="num">@FormatInr.Currency(Model.BaseBest.MonthlyTakeHome)/mo</td>
+                        <td class="num">@FormatInr.Currency(Model.NewBest.MonthlyTakeHome)/mo</td>
+                        <td class="num">@ScenarioPreviewViewModel.FormatSigned(r.MonthlyPostTaxIncrement)/mo</td>
+                        <td class="num">@ScenarioPreviewViewModel.SignedPct(Model.BaseBest.MonthlyTakeHome, Model.NewBest.MonthlyTakeHome)</td>
+                    </tr>
+                    <tr class="row-highlight">
+                        <td>This Year's Gain (@t.RecommendedRegime)</td>
+                        <td class="num">@FormatInr.Currency(Model.BaseBest.AnnualTakeHome)</td>
+                        <td class="num">@FormatInr.Currency(Model.NewBest.AnnualTakeHome)</td>
+                        <td class="num">@ScenarioPreviewViewModel.FormatSigned(r.AnnualPostTaxIncrement)</td>
+                        <td class="num">@ScenarioPreviewViewModel.SignedPct(Model.BaseBest.AnnualTakeHome, Model.NewBest.AnnualTakeHome)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <details style="margin-top: 14px;">
+        <summary>Show full component-by-component &amp; monthly breakdown</summary>
+        <div class="table-wrap" style="margin-top: 10px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th class="num">Current / yr</th>
+                        <th class="num">New / yr</th>
+                        <th class="num">Δ / yr</th>
+                        <th class="num">Current / mo</th>
+                        <th class="num">New / mo</th>
+                        <th class="num">Δ / mo</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.ComponentRows.Where(x => x.Current > 0 || x.Revised > 0 || x.Label == "Annual CTC"))
+                    {
+                        var diff = row.Revised - row.Current;
+                        <tr class="@row.RowClass">
+                            <td>@row.Label</td>
+                            <td class="num">@FormatInr.Currency(row.Current)</td>
+                            <td class="num">@FormatInr.Currency(row.Revised)</td>
+                            <td class="num">@ScenarioPreviewViewModel.FormatSigned(diff)</td>
+                            <td class="num">@FormatInr.Currency(row.Current / 12m)</td>
+                            <td class="num">@FormatInr.Currency(row.Revised / 12m)</td>
+                            <td class="num">@ScenarioPreviewViewModel.FormatSigned(diff / 12m)</td>
+                            <td class="trace-meta">@row.Note</td>
+                        </tr>
+                    }
+                    <tr>
+                        <td>Employee PF (deducted from pay)</td>
+                        <td class="num">@FormatInr.Currency(b.EmployeePf)</td>
+                        <td class="num">@FormatInr.Currency(s.EmployeePf)</td>
+                        <td class="num">@ScenarioPreviewViewModel.FormatSigned(Model.EmployeePfIncrease)</td>
+                        <td class="num">@FormatInr.Currency(b.EmployeePf / 12m)</td>
+                        <td class="num">@FormatInr.Currency(s.EmployeePf / 12m)</td>
+                        <td class="num">@ScenarioPreviewViewModel.FormatSigned(Model.EmployeePfIncrease / 12m)</td>
+                        <td class="trace-meta">Separate from Employer PF</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        @if (r.Warnings.Any(w => w.Code == "ProportionalBasisNote"))
+        {
+            <div class="trace-meta" style="margin-top: 8px;">
+                Note: With proportional scaling and no locked components, applying the same % on Base Salary or CTC gives the same result (modulo ₹1 rounding).
+            </div>
+        }
+    </details>
+</section>

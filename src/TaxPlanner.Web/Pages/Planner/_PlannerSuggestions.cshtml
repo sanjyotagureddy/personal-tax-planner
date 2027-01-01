@@ -1,0 +1,90 @@
+@model PlannerSummary
+
+<section class="card">
+    <h2 class="card-title">Tax Optimization Suggestions (Deterministic Engine)</h2>
+    @if (Model.Suggestions.Count == 0)
+    {
+        <p class="trace-meta" style="margin:0;">No suggestions generated for the current state.</p>
+    }
+    else
+    {
+        <div style="display:flex; flex-direction:column; gap:10px;">
+            @foreach (var (sug, status) in Model.Suggestions)
+            {
+                var muted = status != RecommendationStatus.Active;
+                <div style="border:1px solid @(muted ? "var(--border)" : "var(--forest-border)"); border-radius:var(--radius-sm); padding:14px; background:@(muted ? "var(--surface-muted)" : "#fffdf8"); opacity:@(muted ? "0.78" : "1");">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+                        <div>
+                            <div style="font-weight:700; color:var(--forest);">
+                                @sug.Title
+                                @if (sug.RegimeApplicability.HasValue)
+                                {
+                                    <span class="badge badge-neutral" style="margin-left:6px;">@sug.RegimeApplicability Regime</span>
+                                }
+                                @if (status != RecommendationStatus.Active)
+                                {
+                                    <span class="badge badge-draft" style="margin-left:4px;">@status.Label()</span>
+                                }
+                            </div>
+                            <div class="trace-meta" style="margin-top:4px;">
+                                Est. Tax Saving: <strong>@FormatInr.Currency(sug.EstimatedTaxSaving)</strong> ·
+                                Cash Outlay: <strong>@FormatInr.Currency(sug.CashOutlay)</strong> ·
+                                Lock-in: @sug.LockIn
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            @if (status != RecommendationStatus.Reviewed)
+                            {
+                                <form method="post" asp-page-handler="SuggestionStatus" style="display:inline;">
+                                    <input type="hidden" name="ruleKey" value="@sug.RuleKey" />
+                                    <input type="hidden" name="status" value="Reviewed" />
+                                    <button type="submit" class="btn" style="padding:4px 9px; font-size:11px;">Mark reviewed</button>
+                                </form>
+                            }
+                            @if (status != RecommendationStatus.NotApplicable)
+                            {
+                                <form method="post" asp-page-handler="SuggestionStatus" style="display:inline;">
+                                    <input type="hidden" name="ruleKey" value="@sug.RuleKey" />
+                                    <input type="hidden" name="status" value="NotApplicable" />
+                                    <button type="submit" class="btn" style="padding:4px 9px; font-size:11px;">Not applicable</button>
+                                </form>
+                            }
+                            @if (status != RecommendationStatus.Active)
+                            {
+                                <form method="post" asp-page-handler="SuggestionStatus" style="display:inline;">
+                                    <input type="hidden" name="ruleKey" value="@sug.RuleKey" />
+                                    <input type="hidden" name="status" value="Active" />
+                                    <button type="submit" class="btn" style="padding:4px 9px; font-size:11px;">Re-open</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                    <div style="font-size:12.5px; margin-top:8px; color:var(--ink-muted);">
+                        <div><strong>Action:</strong> @sug.ActionNeeded</div>
+                        <div><strong>Proof:</strong> @sug.ProofChecklist</div>
+                        <div class="trace-meta" style="margin-top:3px;"><strong>Caveat:</strong> @sug.Caveat</div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    @if (Model.OptimisationIdeas is { Count: > 0 } ideas)
+    {
+        <h3 style="font-size:13px; color:var(--forest); margin:16px 0 8px;">Cross-Income Optimisation Ideas</h3>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+            @foreach (var idea in ideas)
+            {
+                <div style="border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px; background:#fffdf8;">
+                    <div style="display:flex; justify-content:space-between; gap:10px; align-items:baseline;">
+                        <strong style="color:var(--forest);">@idea.Title</strong>
+                        <strong class="num-nowrap" style="color:var(--terra-dark);">Save @FormatInr.Currency(idea.TaxSaved)</strong>
+                    </div>
+                    <div class="trace-meta" style="margin-top:3px;">
+                        Cash needed: @FormatInr.Currency(idea.CashNeeded) · Lock-in: @idea.LockIn · @idea.Conditions
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>

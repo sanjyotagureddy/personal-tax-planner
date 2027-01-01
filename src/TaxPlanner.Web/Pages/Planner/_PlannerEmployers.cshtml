@@ -1,0 +1,89 @@
+@model PlannerModel
+
+<section class="card">
+    <h2 class="card-title">
+        <span>Employer Periods (incl. Previous Employer)</span>
+        <button type="button" class="btn btn-primary" onclick="openEmployerModal()">+ Add Employer</button>
+    </h2>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Employer</th><th>Dates</th><th>Role</th><th class="num">Gross</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var ep in Model.Summary.SalaryPeriods)
+                {
+                    <tr>
+                        <td><strong>@ep.EmployerName</strong></td>
+                        <td>@ep.StartDate.ToString("MMM yy") – @(ep.EndDate?.ToString("MMM yy") ?? "Present")</td>
+                        <td>@(ep.IsPreviousEmployer ? "Previous" : "Current")</td>
+                        <td class="num">@FormatInr.Currency(ep.Basic + ep.Basket + ep.Hra + ep.OtherCash)</td>
+                        <td class="num" style="white-space:nowrap;">
+                            <button type="button" class="btn" style="padding:2px 8px; font-size:11px; margin-right:4px;"
+                                    data-id="@ep.Id"
+                                    data-name="@ep.EmployerName"
+                                    data-start="@ep.StartDate.ToString("yyyy-MM-dd")"
+                                    data-end="@(ep.EndDate?.ToString("yyyy-MM-dd") ?? "")"
+                                    data-basic="@ep.Basic.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                    data-basket="@ep.Basket.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                    data-hra="@ep.Hra.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                    data-pt="@ep.ProfessionalTaxAnnual.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                    onclick="openEmployerModal(this)">Edit</button>
+                            @if (ep.IsPreviousEmployer)
+                            {
+                                <form method="post" asp-page-handler="DeleteEmployerPeriod" style="display:inline;">
+                                    <input type="hidden" name="id" value="@ep.Id" />
+                                    <button type="submit" class="btn btn-danger" style="padding:2px 7px; font-size:11px;">×</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<dialog id="employer-modal" class="modal-dialog">
+    <form method="post" asp-page-handler="AddPreviousEmployer">
+        <div class="modal-head">
+            <h3 id="employer-modal-title">Add Previous Employer</h3>
+            <button type="button" class="modal-close" aria-label="Close" onclick="document.getElementById('employer-modal').close()">×</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" asp-for="PreviousEmployer.Id" id="emp-id" value="0" />
+            <div class="form-grid">
+                <div class="field">
+                    <label asp-for="PreviousEmployer.EmployerName">Employer Name</label>
+                    <input asp-for="PreviousEmployer.EmployerName" id="emp-name" required placeholder="e.g. Former Corp" />
+                </div>
+                <div class="field">
+                    <label asp-for="PreviousEmployer.StartDate">Start Date</label>
+                    <input asp-for="PreviousEmployer.StartDate" id="emp-start" type="date" />
+                </div>
+                <div class="field">
+                    <label asp-for="PreviousEmployer.EndDate">End Date</label>
+                    <input asp-for="PreviousEmployer.EndDate" id="emp-end" type="date" />
+                </div>
+                <div class="field">
+                    <label asp-for="PreviousEmployer.Basic">Annualized Basic (₹)</label>
+                    <input asp-for="PreviousEmployer.Basic" id="emp-basic" type="number" step="any" min="0" />
+                </div>
+                <div class="field">
+                    <label asp-for="PreviousEmployer.Basket">Annualized Basket (₹)</label>
+                    <input asp-for="PreviousEmployer.Basket" id="emp-basket" type="number" step="any" min="0" />
+                </div>
+                <div class="field">
+                    <label asp-for="PreviousEmployer.Hra">Annualized HRA (₹)</label>
+                    <input asp-for="PreviousEmployer.Hra" id="emp-hra" type="number" step="any" min="0" />
+                </div>
+                <div class="field">
+                    <label asp-for="PreviousEmployer.PtAnnual">Prof. Tax Annual (₹)</label>
+                    <input asp-for="PreviousEmployer.PtAnnual" id="emp-pt" type="number" step="any" min="0" />
+                </div>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn" onclick="document.getElementById('employer-modal').close()">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="employer-submit-btn">Save Employer</button>
+        </div>
+    </form>
+</dialog>

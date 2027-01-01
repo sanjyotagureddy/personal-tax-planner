@@ -1,0 +1,234 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Overview";
+    ViewData["ActivePage"] = "Overview";
+    var r = Model.Result;
+    var s = r.SalarySummary;
+    var winner = r.RecommendedRegime == TaxRegime.New ? r.NewRegime : r.OldRegime;
+    var maxTax = Math.Max(1m, Math.Max(r.NewRegime.TotalTaxRounded, r.OldRegime.TotalTaxRounded));
+    var profile = Model.Workspace.Profile ?? new TaxpayerProfile();
+    var consultingGross = r.ConsultingSummary?.GrossReceipts ?? 0m;
+    var consultingProfit = r.ConsultingSummary?.TaxableProfitUsed ?? 0m;
+    var cgTotal = winner.SpecialRateStcgEquity + winner.SpecialRateOtherLtcg + winner.SpecialRateLtcgEquity + winner.SlabRateCapitalGains;
+    var otherEntriesTotal = Model.Workspace.OtherIncomeEntries?.Sum(e => e.Amount) ?? 0m;
+    var totalIncomeMix = s.BaseSalaryGross + winner.BonusIncome + consultingProfit + cgTotal + otherEntriesTotal;
+    var mixDenom = Math.Max(1m, totalIncomeMix);
+    var ctcTotal = Math.Max(1m, s.AnnualCtc);
+}
+
+<section class="draft-strip" style="background:var(--surface); border-color:var(--border); color:var(--ink); justify-content:space-between;">
+    <span>
+        <strong>@profile.DisplayName</strong>
+        <span class="draft-strip-sep">·</span> @(profile.IsResident ? "Resident" : "Non-Resident")
+        <span class="draft-strip-sep">·</span> @profile.AgeBracket
+        @if (profile.IsGstRegistered) { <span class="draft-strip-sep">·</span> <span>GST Registered</span> }
+        <span class="draft-strip-sep">·</span> Active sources: <strong>@r.ActiveSources.BadgeLabel</strong>
+    </span>
+    <a asp-page="/Profile" style="font-weight:600; font-size:12px;">Edit Profile →</a>
+</section>
+
+<section class="kpi-grid">
+    <div class="card">
+        <div class="kpi-label">@(totalIncomeMix > s.BaseSalaryGross + winner.BonusIncome ? "Total Taxable Mix" : "Annual CTC")</div>
+        <div class="kpi-value">@FormatInr.Currency(totalIncomeMix > s.BaseSalaryGross + winner.BonusIncome ? totalIncomeMix : s.AnnualCtc)</div>
+        <div class="kpi-sub">
+            Gross: @FormatInr.Currency(s.BaseSalaryGross)
+            @if (winner.BonusIncome > 0) { <span> · Bonus: @FormatInr.Currency(winner.BonusIncome)</span> }
+            @if (consultingProfit > 0) { <span> · Freelance: @FormatInr.Currency(consultingProfit)</span> }
+            @if (cgTotal > 0) { <span> · Gains: @FormatInr.Currency(cgTotal)</span> }
+        </div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">New Regime Tax</div>
+        <div class="kpi-value">@FormatInr.Currency(r.NewRegime.TotalTaxRounded)</div>
+        <div class="kpi-sub">Eff. rate: @FormatInr.Percent(r.NewRegime.EffectiveTaxRate, 1)</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Old Regime Tax</div>
+        <div class="kpi-value">@FormatInr.Currency(r.OldRegime.TotalTaxRounded)</div>
+        <div class="kpi-sub">Eff. rate: @FormatInr.Percent(r.OldRegime.EffectiveTaxRate, 1)</div>
+    </div>
+    <div class="card card-winner">
+        <div class="kpi-label">Recommended Regime</div>
+        <div class="kpi-value">@r.RecommendedRegime Regime</div>
+        <div class="kpi-sub">Saves @FormatInr.Currency(r.AnnualSavings) / yr</div>
+    </div>
+    <div class="card">
+        @{
+            var dashGross = s.BaseSalaryGross + winner.BonusIncome;
+            var dashOtherDed = Math.Max(0m, dashGross - s.EmployeePf - s.ProfessionalTaxAnnual - winner.TotalTaxRounded - winner.AnnualTakeHome);
+            var dashMonthlyExBonus = (s.BaseSalaryGross - s.EmployeePf - s.ProfessionalTaxAnnual - dashOtherDed - winner.TotalTaxRounded) / 12m;
+        }
+        <div class="kpi-label">Est. Monthly Take-Home@(winner.BonusIncome > 0 ? " (Excl. Bonus)" : "")</div>
+        <div class="kpi-value">@FormatInr.Currency(dashMonthlyExBonus)</div>
+        <div class="kpi-sub">TDS credited: @FormatInr.Currency(winner.TdsPaid)</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Declared Deductions</div>
+        <div class="kpi-value">@FormatInr.Currency(Model.DeclaredDeductionsTotal)</div>
+        <div class="kpi-sub">
+            @if (Model.HasBreakEven)
+            {
+                <span>HRA break-even (@Model.PrimaryCity): @FormatInr.Currency(Model.BreakEvenRentMonthly)/mo</span>
+            }
+            else
+            {
+                <span>Check <a asp-page="/Hra">HRA &amp; Rent</a></span>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <h2 class="card-title">
+        <span>Connected Income Sources (TY @r.TaxYear)</span>
+        <a asp-page="/Tax" class="trace-meta">Simulate in Tax Calculator →</a>
+    </h2>
+    @if (totalIncomeMix > 0)
+    {
+        var mixParts = new[] {
+            ("Salary + Bonus", s.BaseSalaryGross + winner.BonusIncome, "#1e4231"),
+            ("Freelance (Taxable)", consultingProfit, "#c25b3d"),
+            ("Capital Gains", cgTotal, "#2d554a"),
+            ("Other Income", otherEntriesTotal, "#b8a98a"),
+        }.Where(p => p.Item2 > 0).ToList();
+        <div class="raise-bar" style="height:22px; margin-bottom:10px;">
+            @foreach (var (_, amt, color) in mixParts)
+            {
+                <div class="raise-bar-seg" style="width:@(((amt / mixDenom) * 100m).ToString("F2", System.Globalization.CultureInfo.InvariantCulture))%; background:@color;"></div>
+            }
+        </div>
+    }
+    <div class="kpi-grid">
+        <div style="padding:12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:#fffdf8;">
+            <div class="kpi-label">Salary &amp; Payroll</div>
+            <div class="kpi-value" style="font-size:18px;">@FormatInr.Currency(s.BaseSalaryGross + winner.BonusIncome)</div>
+            <div class="kpi-sub">@Model.Workspace.SalaryPeriods.Count period(s) · <a asp-page="/Salary">Manage →</a></div>
+        </div>
+        <div style="padding:12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:#fffdf8;">
+            <div class="kpi-label">Freelance &amp; GST</div>
+            <div class="kpi-value" style="font-size:18px;">@FormatInr.Currency(consultingProfit)</div>
+            <div class="kpi-sub">Receipts: @FormatInr.Currency(consultingGross) · <a asp-page="/Consulting">Manage →</a></div>
+        </div>
+        <div style="padding:12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:#fffdf8;">
+            <div class="kpi-label">Capital Gains</div>
+            <div class="kpi-value" style="font-size:18px;">@FormatInr.Currency(cgTotal)</div>
+            <div class="kpi-sub">
+                @((Model.Workspace.CapitalGainLots?.Count ?? 0)) lot(s)
+                @if (r.CapitalGainsSummary is { } cgOverview && (cgOverview.CarryForwardShortTermLoss > 0m || cgOverview.CarryForwardLongTermLoss > 0m))
+                {
+                    <span> · C/F loss: @FormatInr.Currency(cgOverview.CarryForwardShortTermLoss + cgOverview.CarryForwardLongTermLoss)</span>
+                }
+                · <a asp-page="/Investments" asp-fragment="capital-gains">Manage →</a>
+            </div>
+        </div>
+        <div style="padding:12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:#fffdf8;">
+            <div class="kpi-label">Other Income</div>
+            <div class="kpi-value" style="font-size:18px;">@FormatInr.Currency(otherEntriesTotal)</div>
+            <div class="kpi-sub">@((Model.Workspace.OtherIncomeEntries?.Count ?? 0)) entry/ies · <a asp-page="/Investments" asp-fragment="other-income">Manage →</a></div>
+        </div>
+    </div>
+</section>
+
+<div class="grid-2">
+    <section class="card">
+        <h2 class="card-title">
+            <span>Salary Component Breakdown</span>
+            <a asp-page="/Salary" class="trace-meta">Edit →</a>
+        </h2>
+        @{
+            var parts = new[] {
+                ("Basic", s.Basic, "#1e4231"),
+                ("Basket", s.Basket, "#3d7a5c"),
+                ("HRA", s.Hra, "#c25b3d"),
+                ("Employer PF", s.EmployerPf, "#7c9485"),
+                ("Gratuity", s.Gratuity, "#c9b99e"),
+                ("Employer NPS", s.EmployerNps, "#9e4329")
+            }.Where(p => p.Item2 > 0).ToList();
+            decimal cursor = 0m;
+        }
+        <svg viewBox="0 0 600 44" width="100%" height="44" role="img" aria-label="Salary breakdown stacked bar">
+            @foreach (var (_, amt, color) in parts)
+            {
+                var w = (amt / ctcTotal) * 600m;
+                <rect x="@cursor.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                      y="4" width="@w.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)"
+                      height="36" fill="@color" />
+                cursor += w;
+            }
+        </svg>
+        <div class="legend">
+            @foreach (var (label, amt, color) in parts)
+            {
+                <span>
+                    <span class="legend-dot" style="background:@color"></span>
+                    @label: <strong>@FormatInr.Currency(amt)</strong> (@FormatInr.Percent(amt / ctcTotal, 1))
+                </span>
+            }
+        </div>
+        <div class="table-wrap" style="margin-top: 12px;">
+            <table>
+                <tbody>
+                    <tr><td>Wages (Basic + Basket)</td><td class="num">@FormatInr.Currency(s.Wages) (@FormatInr.Percent(s.WagesToRemunerationRatio, 1))</td></tr>
+                    <tr><td>Base Salary (Gross)</td><td class="num">@FormatInr.Currency(s.BaseSalaryGross)</td></tr>
+                    <tr><td>Remuneration (Base + Employer PF)</td><td class="num">@FormatInr.Currency(s.Remuneration)</td></tr>
+                    <tr class="row-highlight"><td>Annual CTC</td><td class="num">@FormatInr.Currency(s.AnnualCtc)</td></tr>
+                    @if (winner.BonusIncome > 0)
+                    {
+                        <tr>
+                            <td>Annual Bonus / Variable Pay <span class="trace-meta">(incl. in Tax &amp; Take-Home)</span></td>
+                            <td class="num">@FormatInr.Currency(winner.BonusIncome)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="card-title">
+            <span>Old vs New Regime Tax</span>
+            <a asp-page="/Tax" class="trace-meta">Full trace →</a>
+        </h2>
+        @{
+            var newW = (r.NewRegime.TotalTaxRounded / maxTax) * 420m;
+            var oldW = (r.OldRegime.TotalTaxRounded / maxTax) * 420m;
+        }
+        <svg viewBox="0 0 600 106" width="100%" height="106" role="img" aria-label="Old vs New regime tax bar chart">
+            <text x="0" y="28" font-size="13" fill="#1b2620" font-weight="600">New</text>
+            <rect x="52" y="10" width="@newW.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" height="28" rx="5"
+                  fill="@(r.RecommendedRegime == TaxRegime.New ? "#1e4231" : "#c25b3d")" />
+            <text x="@((newW + 60m).ToString("F2", System.Globalization.CultureInfo.InvariantCulture))" y="29" font-size="13" fill="#1b2620" font-weight="700">@FormatInr.Currency(r.NewRegime.TotalTaxRounded)</text>
+
+            <text x="0" y="78" font-size="13" fill="#1b2620" font-weight="600">Old</text>
+            <rect x="52" y="60" width="@oldW.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" height="28" rx="5"
+                  fill="@(r.RecommendedRegime == TaxRegime.Old ? "#1e4231" : "#c25b3d")" />
+            <text x="@((oldW + 60m).ToString("F2", System.Globalization.CultureInfo.InvariantCulture))" y="79" font-size="13" fill="#1b2620" font-weight="700">@FormatInr.Currency(r.OldRegime.TotalTaxRounded)</text>
+        </svg>
+        <div class="kpi-sub" style="margin-top: 8px;">
+            Active TDS Gap (@r.RecommendedRegime): <strong>@FormatInr.Currency(winner.TdsGap)</strong>
+            (TDS paid: @FormatInr.Currency(winner.TdsPaid))
+        </div>
+    </section>
+</div>
+
+<section class="card">
+    <h2 class="card-title">Checks &amp; Alerts</h2>
+    @if (r.SharedWarnings.Count == 0)
+    {
+        <div class="banner banner-success">No active warnings.</div>
+    }
+    else
+    {
+        <div style="display:flex; flex-direction:column; gap:8px;">
+            @foreach (var w in r.SharedWarnings)
+            {
+                var cls = w.Severity == WarningSeverity.Error ? "banner-error"
+                    : w.Severity == WarningSeverity.Warning ? "banner-warn"
+                    : "banner-info";
+                <div class="banner @cls"><strong>@w.Code:</strong> @w.Message</div>
+            }
+        </div>
+    }
+</section>

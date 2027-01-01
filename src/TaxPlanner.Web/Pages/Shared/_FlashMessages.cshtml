@@ -1,0 +1,19 @@
+@{
+    var status = TempData["StatusMessage"] as string ?? ViewData["StatusMessage"] as string;
+    var error = TempData["ErrorMessage"] as string ?? ViewData["ErrorMessage"] as string;
+}
+
+@if (!string.IsNullOrWhiteSpace(status))
+{
+    <div class="banner banner-success banner-dismissible" role="status">
+        <span>@status</span>
+        <button type="button" class="banner-close" aria-label="Dismiss message" onclick="this.closest('.banner').remove()">×</button>
+    </div>
+}
+@if (!string.IsNullOrWhiteSpace(error))
+{
+    <div class="banner banner-error banner-dismissible" role="alert">
+        <span>@error</span>
+        <button type="button" class="banner-close" aria-label="Dismiss message" onclick="this.closest('.banner').remove()">×</button>
+    </div>
+}

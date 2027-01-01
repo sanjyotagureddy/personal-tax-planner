@@ -1,0 +1,62 @@
+@page
+@model YoYModel
+@{
+    ViewData["Title"] = "YoY Hike Projection";
+    ViewData["ActivePage"] = "YoY";
+}
+
+<section class="card no-print">
+    <h2 class="card-title">
+        <span>Multi-Year Compounded Hike Simulation</span>
+        <span id="yoy-spinner" class="htmx-indicator">Simulating…</span>
+    </h2>
+    <form method="post"
+          hx-post="@Url.Page("/YoY", "Preview")"
+          hx-trigger="change, keyup delay:250ms from:input"
+          hx-target="#yoy-result"
+          hx-swap="innerHTML"
+          hx-indicator="#yoy-spinner">
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="Years">Projection Horizon (Years)</label>
+                <input asp-for="Years" type="number" step="1" min="1" max="15" />
+            </div>
+            <div class="field">
+                <label asp-for="AnnualHikePercent">Annual Hike % (compounded)</label>
+                <input asp-for="AnnualHikePercent" type="number" step="any" />
+            </div>
+            <div class="field">
+                <label asp-for="Basis">Hike Basis</label>
+                <select asp-for="Basis">
+                    <option value="BaseSalary">Base Salary</option>
+                    <option value="Ctc">Annual CTC</option>
+                </select>
+            </div>
+            <div class="field">
+                <label asp-for="AnnualRentIncreasePercent">Annual Rent Escalation %</label>
+                <input asp-for="AnnualRentIncreasePercent" type="number" step="any" min="0" />
+                <span class="field-hint">0% = fixed rent (shows HRA erosion).</span>
+            </div>
+            <div class="field">
+                <label asp-for="EmployerNpsRatePercent">Employer NPS % of Basic (optional)</label>
+                <input asp-for="EmployerNpsRatePercent" type="number" step="any" min="0" max="14" />
+                <span class="field-hint">Carved from Basket if set above 0%.</span>
+            </div>
+        </div>
+        <div class="btn-row">
+            <button type="submit" class="btn btn-primary">Simulate</button>
+            <a asp-page-handler="ExportCsv"
+               asp-route-years="@Model.Years"
+               asp-route-annualHikePercent="@Model.AnnualHikePercent"
+               asp-route-basis="@Model.Basis"
+               asp-route-annualRentIncreasePercent="@Model.AnnualRentIncreasePercent"
+               asp-route-employerNpsRatePercent="@Model.EmployerNpsRatePercent"
+               class="btn">Export CSV</a>
+            <button type="button" class="btn" onclick="window.print()">Print / Save PDF</button>
+        </div>
+    </form>
+</section>
+
+<div id="yoy-result">
+    <partial name="_YoYResultPartial" model="Model.Rows" />
+</div>

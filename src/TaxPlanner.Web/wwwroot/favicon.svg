@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tax Planner logo">
+  <rect width="64" height="64" rx="14" fill="#1e4231"/>
+  <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#adc7b7" stroke-opacity="0.28" stroke-width="1.5"/>
+  <!-- Stylized ledger rupee mark -->
+  <path d="M18 19 H44 M18 27 H44 M21 19 C33 19 37 22 37 28 C37 35 31 38 20 38 L38 50" fill="none" stroke="#fdfaf3" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Terracotta accent bar/dot -->
+  <circle cx="46" cy="46" r="5" fill="#c25b3d"/>
+</svg>

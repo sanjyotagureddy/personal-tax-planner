@@ -1,0 +1,318 @@
+@page
+@model TaxModel
+@{
+    ViewData["Title"] = "Tax Calculator";
+    ViewData["ActivePage"] = "Tax";
+}
+
+@if (Model.SelectedScenario is not null)
+{
+    <div class="banner banner-warn">
+        <strong>Planning Scenario: @Model.SelectedScenario.Name</strong> — Revised CTC <strong>@FormatInr.Currency(Model.Result.SalarySummary.AnnualCtc)</strong>.
+        Baseline salary &amp; deductions are untouched.
+        <a asp-page="/Tax" style="margin-left:8px; font-weight:700;">Back to Baseline →</a>
+    </div>
+}
+
+<div class="tax-split tax-split-equal">
+    <!-- Left Sticky Input Rail -->
+    <aside class="card tax-rail no-print">
+        <form method="get" asp-page="/Tax" class="rail-basis">
+            <div class="rail-section-head">
+                <label for="scenario-switcher">Salary Basis</label>
+                <a asp-page="/Scenarios" class="rail-link">+ New hike</a>
+            </div>
+            <select id="scenario-switcher" name="scenarioId" class="rail-select" onchange="this.form.submit()">
+                <option value="">Current Salary (Baseline)</option>
+                @foreach (var (saved, res) in Model.AvailableScenarios)
+                {
+                    <option value="@saved.Id" selected="@(Model.SelectedScenario?.Id == saved.Id)">
+                        @saved.Name · @FormatInr.Currency(res.RevisedSummary.AnnualCtc) (@res.CtcChangePercent.ToString("+#0.0;-#0.0;0.0")%)
+                    </option>
+                }
+            </select>
+            <div class="rail-hint">
+                @(Model.SelectedScenario is null ? "Changes auto-save to local SQLite." : "Preview only — does not overwrite baseline.")
+            </div>
+        </form>
+
+        <form method="post"
+              id="tax-inputs-form"
+              hx-post="@Url.Page("/Tax", "Preview")"
+              hx-trigger="change, keyup delay:300ms from:input"
+              hx-target="#tax-comparison-result"
+              hx-swap="innerHTML"
+              hx-indicator="#calc-spinner">
+            <input type="hidden" asp-for="ScenarioId" />
+
+            <div class="rail-group">
+                <div class="rail-group-title">
+                    <span>Profile Sources</span>
+                    <span class="rail-pill">Toggle</span>
+                </div>
+                <div class="source-toggle-list">
+                    <div class="source-toggle-row">
+                        <label class="field-inline" style="font-size:12px; cursor:pointer;">
+                            <input asp-for="IncludeSalary" type="checkbox" />
+                            <span>Salary</span>
+                        </label>
+                        <span class="source-toggle-val">@FormatInr.Currency(Model.SyncedSalaryTotal) <a asp-page="/Salary" title="Edit Salary">→</a></span>
+                    </div>
+                    <div class="source-toggle-row">
+                        <label class="field-inline" style="font-size:12px; cursor:pointer;">
+                            <input asp-for="IncludeConsulting" type="checkbox" />
+                            <span>Freelance</span>
+                        </label>
+                        <span class="source-toggle-val">@FormatInr.Currency(Model.SyncedConsultingProfit) <a asp-page="/Consulting" title="Edit Freelance &amp; GST">→</a></span>
+                    </div>
+                    <div class="source-toggle-row">
+                        <label class="field-inline" style="font-size:12px; cursor:pointer;">
+                            <input asp-for="IncludeCapitalGains" type="checkbox" />
+                            <span>Capital Gains</span>
+                        </label>
+                        <span class="source-toggle-val">@FormatInr.Currency(Model.SyncedCapitalGainsTotal) <a asp-page="/Investments" asp-fragment="capital-gains" title="Edit Capital Gains">→</a></span>
+                    </div>
+                    <div class="source-toggle-row">
+                        <label class="field-inline" style="font-size:12px; cursor:pointer;">
+                            <input asp-for="IncludeOtherIncome" type="checkbox" />
+                            <span>Other Income</span>
+                        </label>
+                        <span class="source-toggle-val">@FormatInr.Currency(Model.SyncedOtherEntriesTotal) <a asp-page="/Investments" asp-fragment="other-income" title="Edit Other Income">→</a></span>
+                    </div>
+                </div>
+                <div class="rail-hint">Unchecking only excludes a source from this preview — saved data stays intact.</div>
+            </div>
+
+            <div class="rail-group">
+                <div class="rail-group-title">
+                    <span>HRA &amp; Rent</span>
+                    <span class="rail-pill">Old Regime</span>
+                </div>
+                @if (Model.HasMultipleRentPeriods && Model.SelectedScenario is null)
+                {
+                    <div class="rail-note">Split-year rent active — edit on <a asp-page="/Hra">HRA &amp; Rent</a>.</div>
+                }
+                <div class="rail-row">
+                    <div class="rail-label"><label asp-for="PreviewMonthlyRent">Monthly Rent</label></div>
+                    <div class="input-inr">
+                        <span>₹</span>
+                        <input asp-for="PreviewMonthlyRent" type="number" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="rail-row">
+                    <div class="rail-label"><label asp-for="PreviewCity">City (Rule 279)</label></div>
+                    <select asp-for="PreviewCity" class="rail-select-compact">
+                        <option value="Pune">Pune (50%)</option>
+                        <option value="Bengaluru">Bengaluru (50%)</option>
+                        <option value="Hyderabad">Hyderabad (50%)</option>
+                        <option value="Ahmedabad">Ahmedabad (50%)</option>
+                        <option value="Mumbai">Mumbai (50%)</option>
+                        <option value="Delhi">Delhi (50%)</option>
+                        <option value="Kolkata">Kolkata (50%)</option>
+                        <option value="Chennai">Chennai (50%)</option>
+                        <option value="Other">Other (40%)</option>
+                    </select>
+                </div>
+                <details style="margin-top:8px; padding:8px 10px;" open="@(Model.PreviewSwitchMonthlyRent is > 0m ? "open" : null)">
+                    <summary style="font-size:11.5px;">Rent change / after switch</summary>
+                    <div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+                        <div class="rail-row">
+                            <div class="rail-label"><label asp-for="PreviewSwitchRentFromDate">From Date</label></div>
+                            <input asp-for="PreviewSwitchRentFromDate" type="date" class="rail-select-compact" />
+                        </div>
+                        <div class="rail-row">
+                            <div class="rail-label"><label asp-for="PreviewSwitchMonthlyRent">New Rent</label></div>
+                            <div class="input-inr">
+                                <span>₹</span>
+                                <input asp-for="PreviewSwitchMonthlyRent" type="number" step="any" min="0" placeholder="optional" />
+                            </div>
+                        </div>
+                        <div class="rail-row">
+                            <div class="rail-label"><label asp-for="PreviewSwitchCity">New City</label></div>
+                            <select asp-for="PreviewSwitchCity" class="rail-select-compact">
+                                <option value="Pune">Pune (50%)</option>
+                                <option value="Bengaluru">Bengaluru (50%)</option>
+                                <option value="Hyderabad">Hyderabad (50%)</option>
+                                <option value="Ahmedabad">Ahmedabad (50%)</option>
+                                <option value="Mumbai">Mumbai (50%)</option>
+                                <option value="Delhi">Delhi (50%)</option>
+                                <option value="Kolkata">Kolkata (50%)</option>
+                                <option value="Chennai">Chennai (50%)</option>
+                                <option value="Other">Other (40%)</option>
+                            </select>
+                        </div>
+                        <div class="rail-hint">Split-year rent: simulates higher rent after joining your new employer. Leave blank for full-year rent.</div>
+                    </div>
+                </details>
+            </div>
+
+            <div class="rail-group">
+                <div class="rail-group-title">
+                    <span>Deductions</span>
+                    <span class="rail-pill">Old Regime</span>
+                </div>
+                <div class="rail-row">
+                    <div class="rail-label">
+                        <label asp-for="PreviewSec123">Sec. 123 (80C)</label>
+                        <span class="rail-cap">max ₹1.5L</span>
+                    </div>
+                    <div class="input-inr">
+                        <span>₹</span>
+                        <input asp-for="PreviewSec123" type="number" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="rail-row">
+                    <div class="rail-label">
+                        <label asp-for="PreviewSec124OwnNps">Sec. 124(3) Own NPS</label>
+                        <span class="rail-cap">max ₹50k</span>
+                    </div>
+                    <div class="input-inr">
+                        <span>₹</span>
+                        <input asp-for="PreviewSec124OwnNps" type="number" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="rail-row">
+                    <div class="rail-label">
+                        <label asp-for="PreviewSec126Self">Sec. 126 Self (80D)</label>
+                        <span class="rail-cap">max ₹25k</span>
+                    </div>
+                    <div class="input-inr">
+                        <span>₹</span>
+                        <input asp-for="PreviewSec126Self" type="number" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="rail-row">
+                    <div class="rail-label">
+                        <label asp-for="PreviewSec126Parents">Sec. 126 Parents</label>
+                        <label class="rail-check">
+                            <input asp-for="PreviewParentsSenior" type="checkbox" />
+                            <span>60+ (₹50k)</span>
+                        </label>
+                    </div>
+                    <div class="input-inr">
+                        <span>₹</span>
+                        <input asp-for="PreviewSec126Parents" type="number" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="rail-row">
+                    <div class="rail-label">
+                        <label asp-for="PreviewHomeLoan">Home-Loan Interest</label>
+                        <span class="rail-cap">max ₹2L</span>
+                    </div>
+                    <div class="input-inr">
+                        <span>₹</span>
+                        <input asp-for="PreviewHomeLoan" type="number" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="rail-row">
+                    <div class="rail-label">
+                        <label asp-for="PreviewSec133">Sec. 133 Donations</label>
+                        <span class="rail-cap">80G</span>
+                    </div>
+                    <div class="input-inr">
+                        <span>₹</span>
+                        <input asp-for="PreviewSec133" type="number" step="any" min="0" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="rail-group">
+                <div class="rail-group-title">
+                    <span>Income &amp; TDS</span>
+                    <span class="rail-pill">Both</span>
+                </div>
+                <div class="rail-row">
+                    <div class="rail-label">
+                        <label asp-for="PreviewBonusAmount">Bonus / Variable</label>
+                        @if (Model.SelectedScenario is { BonusAmount: > 0 } sc && !string.IsNullOrWhiteSpace(sc.BonusLabel))
+                        {
+                            <span class="rail-cap">@sc.BonusLabel</span>
+                        }
+                        else
+                        {
+                            <span class="rail-cap">annual payout</span>
+                        }
+                    </div>
+                    <div class="input-inr">
+                        <span>₹</span>
+                        <input asp-for="PreviewBonusAmount" type="number" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="rail-row">
+                    <div class="rail-label">
+                        <label asp-for="PreviewOtherIncome">One-off Extra Income</label>
+                        <span class="rail-cap">in addition to <a asp-page="/Investments" asp-fragment="other-income">Investments</a></span>
+                    </div>
+                    <div class="input-inr">
+                        <span>₹</span>
+                        <input asp-for="PreviewOtherIncome" type="number" step="any" min="0" />
+                    </div>
+                </div>
+                <div class="rail-row">
+                    <div class="rail-label">
+                        <label asp-for="PreviewTdsPaid">Salary / Manual TDS</label>
+                        @if (Model.SyncedConsultingTds > 0 || Model.SyncedOtherEntriesTds > 0)
+                        {
+                            <span class="rail-cap">+ @FormatInr.Currency(Model.SyncedConsultingTds + Model.SyncedOtherEntriesTds) synced</span>
+                        }
+                    </div>
+                    <div class="input-inr">
+                        <span>₹</span>
+                        <input asp-for="PreviewTdsPaid" type="number" step="any" min="0" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="rail-actions">
+                <button type="submit" class="btn btn-primary" style="width:100%;">
+                    @(Model.SelectedScenario is null ? "Save & Recalculate" : "Preview Scenario Tax")
+                </button>
+                <div class="rail-sub-actions">
+                    <button type="submit" formaction="@Url.Page("/Tax", "SaveSnapshot")" hx-disable class="btn btn-ghost">Save Snapshot</button>
+                    <a asp-page-handler="ExportCsv" class="btn btn-ghost">CSV</a>
+                    <button type="button" class="btn btn-ghost" onclick="window.print()">Print / PDF</button>
+                </div>
+                <div class="rail-status">
+                    <span id="calc-spinner" class="htmx-indicator">Updating…</span>
+                </div>
+            </div>
+        </form>
+    </aside>
+
+    <!-- Right Results Stage (Immediately visible above the fold) -->
+    <div id="tax-comparison-result" class="tax-stage">
+        <partial name="_TaxComparisonPartial" model="Model.ComparisonView" />
+    </div>
+</div>
+
+@section Scripts {
+<script>
+(() => {
+    let selectedRegime = null;
+
+    function applyInHandRegime(regime) {
+        const root = document.getElementById('inhand-calculator');
+        if (!root) return;
+        const target = regime || root.dataset.defaultRegime || 'New';
+        const radio = root.querySelector(`input[name="inhand-regime"][value="${target}"]`);
+        if (radio) radio.checked = true;
+        root.querySelectorAll('[data-regime-panel]').forEach(panel => {
+            panel.hidden = panel.dataset.regimePanel !== target;
+        });
+    }
+
+    document.addEventListener('change', (e) => {
+        if (e.target && e.target.name === 'inhand-regime') {
+            selectedRegime = e.target.value;
+            applyInHandRegime(selectedRegime);
+        }
+    });
+
+    document.body.addEventListener('htmx:afterSwap', (e) => {
+        if (e.detail && e.detail.target && e.detail.target.id === 'tax-comparison-result') {
+            applyInHandRegime(selectedRegime);
+        }
+    });
+})();
+</script>
+}

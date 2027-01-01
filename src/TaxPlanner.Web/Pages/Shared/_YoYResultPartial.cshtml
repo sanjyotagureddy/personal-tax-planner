@@ -1,0 +1,117 @@
+@model List<YoYProjectionRow>
+@if (Model.Count == 0)
+{
+    <div class="banner banner-info">Add a salaried profile on <a asp-page="/Salary">Salary &amp; Payroll</a> to simulate year-over-year hikes.</div>
+    return;
+}
+
+@{
+    var first = Model[0];
+    var last = Model[^1];
+    var maxBar = Math.Max(1m, Model.Max(r => r.AnnualTakeHome + r.BestTax));
+    var chartW = 680m;
+    var leftPad = 18m;
+    var rightPad = 18m;
+    var plotW = chartW - leftPad - rightPad;
+    var count = Model.Count;
+    var slotW = plotW / count;
+    var barW = Math.Min(48m, slotW * 0.62m);
+    string F(decimal v) => v.ToString("F1", System.Globalization.CultureInfo.InvariantCulture);
+    var totalYears = count - 1;
+    var totalTaxPaid = Model.Sum(r => r.BestTax);
+}
+
+<section class="kpi-grid">
+    <div class="card">
+        <div class="kpi-label">Year @totalYears CTC (@last.TaxYearLabel)</div>
+        <div class="kpi-value">@FormatInr.Currency(last.AnnualCtc)</div>
+        <div class="kpi-sub">From @FormatInr.Currency(first.AnnualCtc) (@((((last.AnnualCtc - first.AnnualCtc) / Math.Max(1m, first.AnnualCtc)) * 100m).ToString("+#0.0;-#0.0;0.0"))% total)</div>
+    </div>
+    <div class="card card-winner">
+        <div class="kpi-label">Year @totalYears Monthly Take-Home</div>
+        <div class="kpi-value">@FormatInr.Currency(last.MonthlyTakeHome)/mo</div>
+        <div class="kpi-sub">From @FormatInr.Currency(first.MonthlyTakeHome)/mo · @last.RecommendedRegime Regime</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Cumulative Post-Tax (@count yrs)</div>
+        <div class="kpi-value">@FormatInr.Currency(last.CumulativeTakeHome)</div>
+        <div class="kpi-sub">Cumulative tax: <strong style="color:var(--terra-dark);">@FormatInr.Currency(totalTaxPaid)</strong></div>
+    </div>
+</section>
+
+<section class="card" style="margin-top: 14px;">
+    <h2 class="card-title">Annual Take-Home vs Total Tax</h2>
+    <svg viewBox="0 0 680 220" width="100%" height="220" role="img" aria-label="Year-over-year take-home vs tax chart">
+        <line x1="18" y1="184" x2="662" y2="184" stroke="#c5b89f" stroke-width="1" />
+        @for (var i = 0; i < count; i++)
+        {
+            var r = Model[i];
+            var xCenter = leftPad + (i * slotW) + (slotW / 2m);
+            var x = xCenter - (barW / 2m);
+            var hTake = (r.AnnualTakeHome / maxBar) * 150m;
+            var hTax = (r.BestTax / maxBar) * 150m;
+            var yTake = 184m - hTake;
+            var yTax = yTake - hTax;
+            <rect x="@F(x)" y="@F(yTake)" width="@F(barW)" height="@F(hTake)" fill="#1e4231" rx="2" />
+            <rect x="@F(x)" y="@F(yTax)" width="@F(barW)" height="@F(hTax)" fill="#c25b3d" rx="2" />
+            @Html.Raw($"<text x=\"{F(xCenter)}\" y=\"202\" font-size=\"10\" text-anchor=\"middle\" fill=\"#4b5a51\">{r.TaxYearLabel}</text>")
+            @Html.Raw($"<text x=\"{F(xCenter)}\" y=\"{F(Math.Max(14m, yTax - 5m))}\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1b2620\">{(r.AnnualCtc / 100000m):F1}L</text>")
+        }
+    </svg>
+    <div class="legend">
+        <span><span class="legend-dot" style="background:#1e4231"></span>Post-Tax Take-Home</span>
+        <span><span class="legend-dot" style="background:#c25b3d"></span>Total Tax (Best Regime, Sec. 516)</span>
+        <span class="trace-meta">Note: Uses constant TY @first.TaxYearLabel tax rules as baseline (future Budget slabs/caps may change).</span>
+        @if (ViewData["BaselineBonus"] is decimal baselineBonus && baselineBonus > 0)
+        {
+            <span class="trace-meta">Includes constant <strong>@FormatInr.Currency(baselineBonus)/yr</strong> baseline bonus in tax &amp; take-home.</span>
+        }
+    </div>
+</section>
+
+<section class="card" style="margin-top: 14px;">
+    <h2 class="card-title">Year-by-Year Projection Table</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Tax Year</th>
+                    <th class="num">CTC</th>
+                    <th class="num">Old Tax</th>
+                    <th class="num">New Tax</th>
+                    <th>Winner</th>
+                    <th class="num">Eff. Rate</th>
+                    <th class="num">Monthly Net</th>
+                    <th class="num">YoY Net Δ%</th>
+                    <th>Key Milestones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr class="@(r.YearOffset == 0 ? "row-highlight" : "")">
+                        <td><strong>@r.TaxYearLabel</strong></td>
+                        <td class="num">@FormatInr.Currency(r.AnnualCtc)</td>
+                        <td class="num">@FormatInr.Currency(r.OldTax)</td>
+                        <td class="num">@FormatInr.Currency(r.NewTax)</td>
+                        <td><span class="badge @(r.RecommendedRegime == TaxRegime.Old ? "badge-verified" : "badge-neutral")">@r.RecommendedRegime</span></td>
+                        <td class="num">@FormatInr.Percent(r.EffectiveTaxRate, 1)</td>
+                        <td class="num"><strong>@FormatInr.Currency(r.MonthlyTakeHome)</strong></td>
+                        <td class="num">@(r.YearOffset == 0 ? "—" : r.YearlyTakeHomeGrowthPercent.ToString("+#0.0;-#0.0;0.0") + "%")</td>
+                        <td>
+                            @foreach (var m in r.Milestones)
+                            {
+                                var cls = m.Contains("surcharge", StringComparison.OrdinalIgnoreCase) || m.Contains("cap", StringComparison.OrdinalIgnoreCase) || m.Contains("< 50%")
+                                    ? "badge-draft"
+                                    : m.Contains("Flipped", StringComparison.OrdinalIgnoreCase)
+                                        ? "badge-verified"
+                                        : "badge-neutral";
+                                <span class="badge @cls" style="margin-right:3px; margin-bottom:2px;">@m</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

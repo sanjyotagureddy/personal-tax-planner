@@ -1,0 +1,46 @@
+@model PlannerModel
+
+<section class="card">
+    <h2 class="card-title">Monthly Cashflow &amp; Projection (TY @Model.TaxYear · @Model.Summary.Comparison.RecommendedRegime Regime)</h2>
+    @if (Model.Summary.Comparison.NewRegime.BonusIncome > 0)
+    {
+        <p class="trace-meta" style="margin: -4px 0 10px;">
+            Annual bonus of <strong>@FormatInr.Currency(Model.Summary.Comparison.NewRegime.BonusIncome)</strong> is included in total tax &amp; spread into Est. TDS below (excluded from monthly recurring Gross).
+        </p>
+    }
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Status</th>
+                    <th class="num">Gross</th>
+                    <th class="num">Emp. PF</th>
+                    <th class="num">PT</th>
+                    <th class="num">Est. TDS</th>
+                    <th class="num">Est. Net Pay</th>
+                    <th class="num">Rent Paid</th>
+                    <th class="num">HRA Exemp.</th>
+                    <th class="num">Recorded Tax</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Summary.MonthlyCashflow)
+                {
+                    <tr class="@(m.IsPastMonth ? "row-highlight" : "")">
+                        <td>@FormatInr.MonthLabel(m.Year, m.Month)</td>
+                        <td><span class="badge @(m.IsPastMonth ? "badge-verified" : "badge-neutral")">@(m.IsPastMonth ? "To-date" : "Planned")</span></td>
+                        <td class="num">@FormatInr.Currency(m.GrossPay)</td>
+                        <td class="num">@FormatInr.Currency(m.EmployeePf)</td>
+                        <td class="num">@FormatInr.Currency(m.ProfessionalTax)</td>
+                        <td class="num">@FormatInr.Currency(m.EstimatedTds)</td>
+                        <td class="num"><strong>@FormatInr.Currency(m.EstimatedNetPay)</strong></td>
+                        <td class="num">@FormatInr.Currency(m.RentPaid)</td>
+                        <td class="num">@FormatInr.Currency(m.HraExemption)</td>
+                        <td class="num">@FormatInr.Currency(m.RecordedPayments)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

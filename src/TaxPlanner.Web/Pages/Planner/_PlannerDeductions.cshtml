@@ -1,0 +1,118 @@
+@model PlannerModel
+
+<section class="card">
+    <h2 class="card-title">
+        <span>Deduction &amp; Proof Tracker</span>
+        <button type="button" class="btn btn-primary" onclick="openDeductionModal()">+ Add Entry</button>
+    </h2>
+    @if (Model.Summary.Deductions.Count > 0)
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th class="num">Eligible</th>
+                        <th>Status / Proof</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model.Summary.Deductions)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@d.Category</strong>
+                                @if (d.IsSenior) { <span class="badge badge-neutral">60+</span> }
+                                @if (!string.IsNullOrWhiteSpace(d.Note))
+                                {
+                                    <div class="trace-meta">@d.Note</div>
+                                }
+                            </td>
+                            <td class="num">@FormatInr.Currency(d.EligibleAmount)</td>
+                            <td>
+                                <span class="badge badge-neutral">@d.PlanningStatus</span>
+                                <span class="badge @(d.ProofStatus == ProofStatus.Verified ? "badge-verified" : "badge-draft")">@d.ProofStatus</span>
+                            </td>
+                            <td class="num" style="white-space:nowrap;">
+                                <button type="button" class="btn" style="padding:2px 8px; font-size:11px; margin-right:4px;"
+                                        data-id="@d.Id"
+                                        data-category="@((int)d.Category)"
+                                        data-paid="@d.AmountPaid.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                        data-eligible="@d.EligibleAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                        data-senior="@(d.IsSenior ? "true" : "false")"
+                                        data-planning="@d.PlanningStatus"
+                                        data-proof="@d.ProofStatus"
+                                        data-note="@d.Note"
+                                        onclick="openDeductionModal(this)">Edit</button>
+                                <form method="post" asp-page-handler="DeleteDeduction" style="display:inline;">
+                                    <input type="hidden" name="id" value="@d.Id" />
+                                    <button type="submit" class="btn btn-danger" style="padding:2px 7px; font-size:11px;">×</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="trace-meta" style="margin:0;">No deduction entries recorded for TY @Model.TaxYear.</p>
+    }
+</section>
+
+<dialog id="deduction-modal" class="modal-dialog">
+    <form method="post" asp-page-handler="AddDeduction">
+        <div class="modal-head">
+            <h3 id="deduction-modal-title">Add Deduction Entry</h3>
+            <button type="button" class="modal-close" aria-label="Close" onclick="document.getElementById('deduction-modal').close()">×</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" asp-for="Deduction.Id" id="ded-id" value="0" />
+            <div class="form-grid">
+                <div class="field">
+                    <label asp-for="Deduction.Category">Category</label>
+                    <select asp-for="Deduction.Category" id="ded-category" asp-items="Html.GetEnumSelectList<DeductionCategory>()"></select>
+                </div>
+                <div class="field">
+                    <label asp-for="Deduction.AmountPaid">Amount Paid (₹)</label>
+                    <input asp-for="Deduction.AmountPaid" id="ded-paid" type="number" step="any" min="0" />
+                </div>
+                <div class="field">
+                    <label asp-for="Deduction.EligibleAmount">Eligible Amount (₹)</label>
+                    <input asp-for="Deduction.EligibleAmount" id="ded-eligible" type="number" step="any" min="0" />
+                </div>
+                <div class="field">
+                    <label asp-for="Deduction.PlanningStatus">Planning Status</label>
+                    <select asp-for="Deduction.PlanningStatus" id="ded-planning">
+                        <option value="Planned">Planned</option>
+                        <option value="Paid">Paid</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label asp-for="Deduction.ProofStatus">Proof Status</label>
+                    <select asp-for="Deduction.ProofStatus" id="ded-proof">
+                        <option value="NotStarted">Not Started</option>
+                        <option value="Declared">Declared</option>
+                        <option value="ProofUploaded">Proof Uploaded</option>
+                        <option value="Verified">Verified</option>
+                    </select>
+                </div>
+                <div class="field" style="justify-content:end;">
+                    <label class="field-inline">
+                        <input asp-for="Deduction.IsSenior" id="ded-senior" type="checkbox" /> Senior citizen (60+)
+                    </label>
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                    <label asp-for="Deduction.Note">Note</label>
+                    <input asp-for="Deduction.Note" id="ded-note" placeholder="e.g. PPF, ELSS, insurer" />
+                </div>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn" onclick="document.getElementById('deduction-modal').close()">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="deduction-submit-btn">Save Entry</button>
+        </div>
+    </form>
+</dialog>

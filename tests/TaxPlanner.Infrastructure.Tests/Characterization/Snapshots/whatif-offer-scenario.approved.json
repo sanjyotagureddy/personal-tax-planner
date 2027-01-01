@@ -1,0 +1,690 @@
+{
+  "TaxYear": "2026-27",
+  "RuleVersion": "TY-2026-27-v1-draft",
+  "RuleStatus": "Draft",
+  "ActiveSources": {
+    "HasSalary": true,
+    "HasConsulting": false,
+    "HasCapitalGains": false,
+    "HasOtherIncome": true,
+    "HasAnyIncome": true,
+    "BadgeLabel": "Salary + Other Income"
+  },
+  "SalarySummary": {
+    "Basic": 2209678,
+    "Basket": 1013918,
+    "Wages": 3223596,
+    "Hra": 3094667,
+    "OtherCash": 0,
+    "BaseSalaryGross": 6318263,
+    "EmployerPf": 265161,
+    "Remuneration": 6583424,
+    "Gratuity": 145608,
+    "EmployerNps": 120968,
+    "Superannuation": 0,
+    "OtherCtc": 0,
+    "EmployeePf": 265161,
+    "AnnualCtc": 6850000,
+    "WagesToRemunerationRatio": 0.4808185440230821825454120224,
+    "CombinedEmployerRetirementContributions": 386129,
+    "EmployerContributionExcess": 0,
+    "ProfessionalTaxAnnual": 2500,
+    "MonthlyGross": 526521.92,
+    "Warnings": [
+      {
+        "Code": "WageRuleBreach",
+        "Severity": "Warning",
+        "Message": "Wages are 48.08% of remuneration incl. NPS (48.97% excl. NPS), below the 50% floor. Warn-only mode: components were NOT auto-adjusted (Code on Wages, 2019 (effective 21 Nov 2025))."
+      }
+    ]
+  },
+  "HraMonthlyBreakdowns": [
+    {
+      "MonthIndex": 1,
+      "Year": 2026,
+      "Month": 4,
+      "City": "Mumbai",
+      "IsMetro": true,
+      "EligibleSalary": 166666.67,
+      "HraReceived": 232266.33,
+      "RentPaid": 70000,
+      "LimbActualHra": 232266.33,
+      "LimbCityPercent": 83333.33,
+      "LimbRentMinus10": 53333.33,
+      "Exemption": 53333.33,
+      "LimitingLimb": "Rent minus 10% of salary"
+    },
+    {
+      "MonthIndex": 2,
+      "Year": 2026,
+      "Month": 5,
+      "City": "Mumbai",
+      "IsMetro": true,
+      "EligibleSalary": 166666.67,
+      "HraReceived": 232266.33,
+      "RentPaid": 70000,
+      "LimbActualHra": 232266.33,
+      "LimbCityPercent": 83333.33,
+      "LimbRentMinus10": 53333.33,
+      "Exemption": 53333.33,
+      "LimitingLimb": "Rent minus 10% of salary"
+    },
+    {
+      "MonthIndex": 3,
+      "Year": 2026,
+      "Month": 6,
+      "City": "Mumbai",
+      "IsMetro": true,
+      "EligibleSalary": 166666.67,
+      "HraReceived": 232266.33,
+      "RentPaid": 70000,
+      "LimbActualHra": 232266.33,
+      "LimbCityPercent": 83333.33,
+      "LimbRentMinus10": 53333.33,
+      "Exemption": 53333.33,
+      "LimitingLimb": "Rent minus 10% of salary"
+    },
+    {
+      "MonthIndex": 4,
+      "Year": 2026,
+      "Month": 7,
+      "City": "Mumbai",
+      "IsMetro": true,
+      "EligibleSalary": 166666.67,
+      "HraReceived": 232266.33,
+      "RentPaid": 70000,
+      "LimbActualHra": 232266.33,
+      "LimbCityPercent": 83333.33,
+      "LimbRentMinus10": 53333.33,
+      "Exemption": 53333.33,
+      "LimitingLimb": "Rent minus 10% of salary"
+    },
+    {
+      "MonthIndex": 5,
+      "Year": 2026,
+      "Month": 8,
+      "City": "Mumbai",
+      "IsMetro": true,
+      "EligibleSalary": 166666.67,
+      "HraReceived": 232266.33,
+      "RentPaid": 70000,
+      "LimbActualHra": 232266.33,
+      "LimbCityPercent": 83333.33,
+      "LimbRentMinus10": 53333.33,
+      "Exemption": 53333.33,
+      "LimitingLimb": "Rent minus 10% of salary"
+    },
+    {
+      "MonthIndex": 6,
+      "Year": 2026,
+      "Month": 9,
+      "City": "Mumbai",
+      "IsMetro": true,
+      "EligibleSalary": 166666.67,
+      "HraReceived": 232266.33,
+      "RentPaid": 70000,
+      "LimbActualHra": 232266.33,
+      "LimbCityPercent": 83333.33,
+      "LimbRentMinus10": 53333.33,
+      "Exemption": 53333.33,
+      "LimitingLimb": "Rent minus 10% of salary"
+    },
+    {
+      "MonthIndex": 7,
+      "Year": 2026,
+      "Month": 10,
+      "City": "Mumbai",
+      "IsMetro": true,
+      "EligibleSalary": 201612.92,
+      "HraReceived": 283511.5,
+      "RentPaid": 70000,
+      "LimbActualHra": 283511.5,
+      "LimbCityPercent": 100806.46,
+      "LimbRentMinus10": 49838.71,
+      "Exemption": 49838.71,
+      "LimitingLimb": "Rent minus 10% of salary"
+    },
+    {
+      "MonthIndex": 8,
+      "Year": 2026,
+      "Month": 11,
+      "City": "Mumbai",
+      "IsMetro": true,
+      "EligibleSalary": 201612.92,
+      "HraReceived": 283511.5,
+      "RentPaid": 70000,
+      "LimbActualHra": 283511.5,
+      "LimbCityPercent": 100806.46,
+      "LimbRentMinus10": 49838.71,
+      "Exemption": 49838.71,
+      "LimitingLimb": "Rent minus 10% of salary"
+    },
+    {
+      "MonthIndex": 9,
+      "Year": 2026,
+      "Month": 12,
+      "City": "Mumbai",
+      "IsMetro": true,
+      "EligibleSalary": 201612.92,
+      "HraReceived": 283511.5,
+      "RentPaid": 70000,
+      "LimbActualHra": 283511.5,
+      "LimbCityPercent": 100806.46,
+      "LimbRentMinus10": 49838.71,
+      "Exemption": 49838.71,
+      "LimitingLimb": "Rent minus 10% of salary"
+    },
+    {
+      "MonthIndex": 10,
+      "Year": 2027,
+      "Month": 1,
+      "City": "Mumbai",
+      "IsMetro": true,
+      "EligibleSalary": 201612.92,
+      "HraReceived": 283511.5,
+      "RentPaid": 70000,
+      "LimbActualHra": 283511.5,
+      "LimbCityPercent": 100806.46,
+      "LimbRentMinus10": 49838.71,
+      "Exemption": 49838.71,
+      "LimitingLimb": "Rent minus 10% of salary"
+    },
+    {
+      "MonthIndex": 11,
+      "Year": 2027,
+      "Month": 2,
+      "City": "Mumbai",
+      "IsMetro": true,
+      "EligibleSalary": 201612.92,
+      "HraReceived": 283511.5,
+      "RentPaid": 70000,
+      "LimbActualHra": 283511.5,
+      "LimbCityPercent": 100806.46,
+      "LimbRentMinus10": 49838.71,
+      "Exemption": 49838.71,
+      "LimitingLimb": "Rent minus 10% of salary"
+    },
+    {
+      "MonthIndex": 12,
+      "Year": 2027,
+      "Month": 3,
+      "City": "Mumbai",
+      "IsMetro": true,
+      "EligibleSalary": 201612.92,
+      "HraReceived": 283511.5,
+      "RentPaid": 70000,
+      "LimbActualHra": 283511.5,
+      "LimbCityPercent": 100806.46,
+      "LimbRentMinus10": 49838.71,
+      "Exemption": 49838.71,
+      "LimitingLimb": "Rent minus 10% of salary"
+    }
+  ],
+  "NewRegime": {
+    "Regime": "New",
+    "GrossSalary": 6518263,
+    "BonusIncome": 200000,
+    "EmployerPerquisiteExcess": 0,
+    "EmployerPerquisiteAccretion": 0,
+    "HraExemption": 0,
+    "StandardDeduction": 75000,
+    "ProfessionalTaxDeduction": 0,
+    "TaxableBeforeDeductions": 6564231,
+    "DeductionLines": [
+      {
+        "Category": "Sec123",
+        "Label": "Sec. 123 (formerly 80C)",
+        "Claimed": 150000,
+        "Allowed": 0,
+        "Cap": 150000,
+        "Note": "Not available in New Regime"
+      },
+      {
+        "Category": "Sec124EmployerNps",
+        "Label": "Sec. 124(1) Employer NPS (formerly 80CCD(2))",
+        "Claimed": 120968,
+        "Allowed": 120968,
+        "Cap": 309355,
+        "Note": "Capped at 14% of Basic + DA"
+      },
+      {
+        "Category": "Sec124OwnNps",
+        "Label": "Sec. 124(3) Own NPS (formerly 80CCD(1B))",
+        "Claimed": 50000,
+        "Allowed": 0,
+        "Cap": 50000,
+        "Note": "Old Regime only"
+      },
+      {
+        "Category": "Sec126SelfFamily",
+        "Label": "Sec. 126 Self & Family (80D)",
+        "Claimed": 25000,
+        "Allowed": 0,
+        "Cap": 25000,
+        "Note": "Old Regime only"
+      },
+      {
+        "Category": "Sec133",
+        "Label": "Sec. 133 Donations (formerly 80G)",
+        "Claimed": 10000,
+        "Allowed": 0,
+        "Cap": null,
+        "Note": "Old Regime only"
+      }
+    ],
+    "TotalDeductions": 120968,
+    "OtherTaxableIncome": 20000,
+    "TaxableIncomeRaw": 6463263,
+    "TaxableIncomeRounded": 6463260,
+    "SlabLines": [
+      {
+        "From": 0,
+        "To": 400000,
+        "Rate": 0,
+        "TaxableSlice": 400000,
+        "Tax": 0
+      },
+      {
+        "From": 400000,
+        "To": 800000,
+        "Rate": 0.05,
+        "TaxableSlice": 400000,
+        "Tax": 20000
+      },
+      {
+        "From": 800000,
+        "To": 1200000,
+        "Rate": 0.1,
+        "TaxableSlice": 400000,
+        "Tax": 40000
+      },
+      {
+        "From": 1200000,
+        "To": 1600000,
+        "Rate": 0.15,
+        "TaxableSlice": 400000,
+        "Tax": 60000
+      },
+      {
+        "From": 1600000,
+        "To": 2000000,
+        "Rate": 0.2,
+        "TaxableSlice": 400000,
+        "Tax": 80000
+      },
+      {
+        "From": 2000000,
+        "To": 2400000,
+        "Rate": 0.25,
+        "TaxableSlice": 400000,
+        "Tax": 100000
+      },
+      {
+        "From": 2400000,
+        "To": null,
+        "Rate": 0.3,
+        "TaxableSlice": 4063260,
+        "Tax": 1218978
+      }
+    ],
+    "SlabTax": 1518978,
+    "Rebate": 0,
+    "RebateMarginalRelief": 0,
+    "TaxAfterRebate": 1518978,
+    "SurchargeRate": 0.1,
+    "Surcharge": 151897.8,
+    "SurchargeMarginalRelief": 0,
+    "TaxBeforeCess": 1670875.8,
+    "Cess": 66835.032,
+    "TotalTaxRaw": 1737710.832,
+    "TotalTaxRounded": 1737710,
+    "EffectiveTaxRate": 0.2657754819590463093944064349,
+    "AnnualTakeHome": 4512892,
+    "MonthlyTakeHome": 376074,
+    "TdsPaid": 300000,
+    "TdsGap": 1437710,
+    "Trace": [
+      {
+        "Step": "Gross Salary & Perquisites",
+        "Formula": "Base Gross + Bonus + Employer NPS + Perquisite Excess + Accretion",
+        "Inputs": "₹63,18,263 + ₹2,00,000 + ₹1,20,968 + ₹0 + ₹0",
+        "Limit": null,
+        "Citation": null,
+        "RawAmount": 6639231,
+        "RoundedAmount": null,
+        "Note": null
+      },
+      {
+        "Step": "Standard Deduction",
+        "Formula": "min(Rule Limit, Gross − Exemptions)",
+        "Inputs": "Limit ₹75,000",
+        "Limit": "₹75,000",
+        "Citation": "New Regime Std. Deduction",
+        "RawAmount": 75000,
+        "RoundedAmount": null,
+        "Note": null
+      },
+      {
+        "Step": "Income Chargeable Under Salaries",
+        "Formula": "Gross − HRA Exemption − Standard Deduction − PT",
+        "Inputs": "₹66,39,231 − ₹0 − ₹75,000 − ₹0",
+        "Limit": null,
+        "Citation": null,
+        "RawAmount": 6564231,
+        "RoundedAmount": null,
+        "Note": null
+      },
+      {
+        "Step": "Total Taxable Income",
+        "Formula": "Salary + Consulting + Other − Deductions + Special-Rate Gains",
+        "Inputs": "₹65,64,231 + ₹0 + ₹20,000 − ₹1,20,968",
+        "Limit": null,
+        "Citation": "Sec. 516, Income-tax Act, 2025",
+        "RawAmount": 6463263,
+        "RoundedAmount": 6463260,
+        "Note": null
+      },
+      {
+        "Step": "Slab Tax",
+        "Formula": "Sum of slab slice × slab rate on rounded slab TI",
+        "Inputs": "Slab TI ₹64,63,260",
+        "Limit": null,
+        "Citation": "New Regime slabs (2026-27)",
+        "RawAmount": 1518978,
+        "RoundedAmount": null,
+        "Note": null
+      },
+      {
+        "Step": "Surcharge",
+        "Formula": "Tax after rebate × 10%",
+        "Inputs": "₹15,18,978.00",
+        "Limit": "TI > ₹50,00,000",
+        "Citation": null,
+        "RawAmount": 151897.8,
+        "RoundedAmount": null,
+        "Note": null
+      },
+      {
+        "Step": "Health & Education Cess",
+        "Formula": "Tax before cess × 4%",
+        "Inputs": "₹16,70,875.80 × 4%",
+        "Limit": null,
+        "Citation": null,
+        "RawAmount": 66835.032,
+        "RoundedAmount": null,
+        "Note": null
+      },
+      {
+        "Step": "Total Tax Payable",
+        "Formula": "Tax before cess + Cess, rounded per Sec. 516",
+        "Inputs": "₹16,70,875.80 + ₹66,835.03",
+        "Limit": null,
+        "Citation": "Sec. 516, Income-tax Act, 2025",
+        "RawAmount": 1737710.832,
+        "RoundedAmount": 1737710,
+        "Note": null
+      }
+    ],
+    "Warnings": [
+      {
+        "Code": "WageRuleBreach",
+        "Severity": "Warning",
+        "Message": "Wages are 48.08% of remuneration incl. NPS (48.97% excl. NPS), below the 50% floor. Warn-only mode: components were NOT auto-adjusted (Code on Wages, 2019 (effective 21 Nov 2025))."
+      },
+      {
+        "Code": "DraftRuleInUse",
+        "Severity": "Info",
+        "Message": "Calculating with DRAFT rule profile 'TY-2026-27-v1-draft'. Verify against official notifications before relying on final numbers."
+      }
+    ],
+    "ConsultingTaxableIncome": 0,
+    "DividendIncome": 0,
+    "SpecialRateStcgEquity": 0,
+    "SpecialRateLtcgEquity": 0,
+    "SpecialRateTax": 0,
+    "BasicExemptionUsedOnSpecialGains": 0,
+    "SpecialRateOtherLtcg": 0,
+    "SlabRateCapitalGains": 0
+  },
+  "OldRegime": {
+    "Regime": "Old",
+    "GrossSalary": 6518263,
+    "BonusIncome": 200000,
+    "EmployerPerquisiteExcess": 0,
+    "EmployerPerquisiteAccretion": 0,
+    "HraExemption": 619032,
+    "StandardDeduction": 50000,
+    "ProfessionalTaxDeduction": 2500,
+    "TaxableBeforeDeductions": 5967699,
+    "DeductionLines": [
+      {
+        "Category": "Sec123",
+        "Label": "Sec. 123 (formerly 80C)",
+        "Claimed": 150000,
+        "Allowed": 150000,
+        "Cap": 150000,
+        "Note": null
+      },
+      {
+        "Category": "Sec124EmployerNps",
+        "Label": "Sec. 124(1) Employer NPS (formerly 80CCD(2))",
+        "Claimed": 120968,
+        "Allowed": 120968,
+        "Cap": 220968,
+        "Note": "Capped at 10% of Basic + DA"
+      },
+      {
+        "Category": "Sec124OwnNps",
+        "Label": "Sec. 124(3) Own NPS (formerly 80CCD(1B))",
+        "Claimed": 50000,
+        "Allowed": 50000,
+        "Cap": 50000,
+        "Note": null
+      },
+      {
+        "Category": "Sec126SelfFamily",
+        "Label": "Sec. 126 Self & Family (80D)",
+        "Claimed": 25000,
+        "Allowed": 25000,
+        "Cap": 25000,
+        "Note": null
+      },
+      {
+        "Category": "Sec133",
+        "Label": "Sec. 133 Donations (formerly 80G)",
+        "Claimed": 10000,
+        "Allowed": 10000,
+        "Cap": null,
+        "Note": "Eligible amount entered"
+      }
+    ],
+    "TotalDeductions": 355968,
+    "OtherTaxableIncome": 20000,
+    "TaxableIncomeRaw": 5631731,
+    "TaxableIncomeRounded": 5631730,
+    "SlabLines": [
+      {
+        "From": 0,
+        "To": 250000,
+        "Rate": 0,
+        "TaxableSlice": 250000,
+        "Tax": 0
+      },
+      {
+        "From": 250000,
+        "To": 500000,
+        "Rate": 0.05,
+        "TaxableSlice": 250000,
+        "Tax": 12500
+      },
+      {
+        "From": 500000,
+        "To": 1000000,
+        "Rate": 0.2,
+        "TaxableSlice": 500000,
+        "Tax": 100000
+      },
+      {
+        "From": 1000000,
+        "To": null,
+        "Rate": 0.3,
+        "TaxableSlice": 4631730,
+        "Tax": 1389519
+      }
+    ],
+    "SlabTax": 1502019,
+    "Rebate": 0,
+    "RebateMarginalRelief": 0,
+    "TaxAfterRebate": 1502019,
+    "SurchargeRate": 0.1,
+    "Surcharge": 150201.9,
+    "SurchargeMarginalRelief": 0,
+    "TaxBeforeCess": 1652220.9,
+    "Cess": 66088.836,
+    "TotalTaxRaw": 1718309.736,
+    "TotalTaxRounded": 1718310,
+    "EffectiveTaxRate": 0.2628083330389126286293469688,
+    "AnnualTakeHome": 4532292,
+    "MonthlyTakeHome": 377691,
+    "TdsPaid": 300000,
+    "TdsGap": 1418310,
+    "Trace": [
+      {
+        "Step": "Gross Salary & Perquisites",
+        "Formula": "Base Gross + Bonus + Employer NPS + Perquisite Excess + Accretion",
+        "Inputs": "₹63,18,263 + ₹2,00,000 + ₹1,20,968 + ₹0 + ₹0",
+        "Limit": null,
+        "Citation": null,
+        "RawAmount": 6639231,
+        "RoundedAmount": null,
+        "Note": null
+      },
+      {
+        "Step": "HRA Exemption",
+        "Formula": "Sum of monthly min(Actual HRA, City% of Basic+DA, Rent − 10% of Basic+DA)",
+        "Inputs": "1 rent period(s)",
+        "Limit": "50% metro / 40% non-metro",
+        "Citation": "Rule 279, Income-tax Rules, 2026",
+        "RawAmount": 619032,
+        "RoundedAmount": null,
+        "Note": null
+      },
+      {
+        "Step": "Standard Deduction",
+        "Formula": "min(Rule Limit, Gross − Exemptions)",
+        "Inputs": "Limit ₹50,000",
+        "Limit": "₹50,000",
+        "Citation": "Old Regime Std. Deduction",
+        "RawAmount": 50000,
+        "RoundedAmount": null,
+        "Note": null
+      },
+      {
+        "Step": "Professional Tax Deduction",
+        "Formula": "Allowed under Old Regime only",
+        "Inputs": "₹2,500",
+        "Limit": null,
+        "Citation": "Old Regime only",
+        "RawAmount": 2500,
+        "RoundedAmount": null,
+        "Note": null
+      },
+      {
+        "Step": "Income Chargeable Under Salaries",
+        "Formula": "Gross − HRA Exemption − Standard Deduction − PT",
+        "Inputs": "₹66,39,231 − ₹6,19,032 − ₹50,000 − ₹2,500",
+        "Limit": null,
+        "Citation": null,
+        "RawAmount": 5967699,
+        "RoundedAmount": null,
+        "Note": null
+      },
+      {
+        "Step": "Total Taxable Income",
+        "Formula": "Salary + Consulting + Other − Deductions + Special-Rate Gains",
+        "Inputs": "₹59,67,699 + ₹0 + ₹20,000 − ₹3,55,968",
+        "Limit": null,
+        "Citation": "Sec. 516, Income-tax Act, 2025",
+        "RawAmount": 5631731,
+        "RoundedAmount": 5631730,
+        "Note": null
+      },
+      {
+        "Step": "Slab Tax",
+        "Formula": "Sum of slab slice × slab rate on rounded slab TI",
+        "Inputs": "Slab TI ₹56,31,730",
+        "Limit": null,
+        "Citation": "Old Regime slabs (2026-27)",
+        "RawAmount": 1502019,
+        "RoundedAmount": null,
+        "Note": null
+      },
+      {
+        "Step": "Surcharge",
+        "Formula": "Tax after rebate × 10%",
+        "Inputs": "₹15,02,019.00",
+        "Limit": "TI > ₹50,00,000",
+        "Citation": null,
+        "RawAmount": 150201.9,
+        "RoundedAmount": null,
+        "Note": null
+      },
+      {
+        "Step": "Health & Education Cess",
+        "Formula": "Tax before cess × 4%",
+        "Inputs": "₹16,52,220.90 × 4%",
+        "Limit": null,
+        "Citation": null,
+        "RawAmount": 66088.836,
+        "RoundedAmount": null,
+        "Note": null
+      },
+      {
+        "Step": "Total Tax Payable",
+        "Formula": "Tax before cess + Cess, rounded per Sec. 516",
+        "Inputs": "₹16,52,220.90 + ₹66,088.84",
+        "Limit": null,
+        "Citation": "Sec. 516, Income-tax Act, 2025",
+        "RawAmount": 1718309.736,
+        "RoundedAmount": 1718310,
+        "Note": null
+      }
+    ],
+    "Warnings": [
+      {
+        "Code": "WageRuleBreach",
+        "Severity": "Warning",
+        "Message": "Wages are 48.08% of remuneration incl. NPS (48.97% excl. NPS), below the 50% floor. Warn-only mode: components were NOT auto-adjusted (Code on Wages, 2019 (effective 21 Nov 2025))."
+      },
+      {
+        "Code": "DraftRuleInUse",
+        "Severity": "Info",
+        "Message": "Calculating with DRAFT rule profile 'TY-2026-27-v1-draft'. Verify against official notifications before relying on final numbers."
+      }
+    ],
+    "ConsultingTaxableIncome": 0,
+    "DividendIncome": 0,
+    "SpecialRateStcgEquity": 0,
+    "SpecialRateLtcgEquity": 0,
+    "SpecialRateTax": 0,
+    "BasicExemptionUsedOnSpecialGains": 0,
+    "SpecialRateOtherLtcg": 0,
+    "SlabRateCapitalGains": 0
+  },
+  "RecommendedRegime": "Old",
+  "AnnualSavings": 19400,
+  "SharedWarnings": [
+    {
+      "Code": "WageRuleBreach",
+      "Severity": "Warning",
+      "Message": "Wages are 48.08% of remuneration incl. NPS (48.97% excl. NPS), below the 50% floor. Warn-only mode: components were NOT auto-adjusted (Code on Wages, 2019 (effective 21 Nov 2025))."
+    },
+    {
+      "Code": "DraftRuleInUse",
+      "Severity": "Info",
+      "Message": "Calculating with DRAFT rule profile 'TY-2026-27-v1-draft'. Verify against official notifications before relying on final numbers."
+    }
+  ],
+  "ConsultingSummary": null,
+  "CapitalGainsSummary": null
+}

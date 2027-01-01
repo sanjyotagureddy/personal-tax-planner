@@ -1,0 +1,74 @@
+@page
+@model ProfileModel
+@{
+    ViewData["Title"] = "Personal Profile";
+    ViewData["ActivePage"] = "Profile";
+    var p = Model.Profile;
+}
+
+<section class="card">
+    <h2 class="card-title">
+        <span>Taxpayer Profile</span>
+        <span class="badge badge-verified">Shared across all tax years</span>
+    </h2>
+    <p class="trace-meta" style="margin-top:0;">
+        Identity, residency, GST registration, and regime-switch history live here once — every tax year (TY 2026-27, TY 2027-28, …) inherits these settings automatically into the central tax engine.
+    </p>
+    <form method="post">
+        <div class="form-grid">
+            <div class="field">
+                <label for="displayName">Profile Name</label>
+                <input id="displayName" name="displayName" required value="@p.DisplayName" placeholder="Primary Profile" />
+            </div>
+            <div class="field">
+                <label for="ageBracket">Age Bracket</label>
+                <select id="ageBracket" name="ageBracket">
+                    <option value="Under60" selected="@(p.AgeBracket == AgeBracket.Under60)">Under 60</option>
+                    <option value="Senior60To79" selected="@(p.AgeBracket == AgeBracket.Senior60To79)">Senior (60–79)</option>
+                    <option value="SuperSenior80Plus" selected="@(p.AgeBracket == AgeBracket.SuperSenior80Plus)">Super Senior (80+)</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="defaultCity">Default HRA City</label>
+                <select id="defaultCity" name="defaultCity">
+                    @foreach (var city in new[] { "Pune", "Bengaluru", "Hyderabad", "Ahmedabad", "Mumbai", "Delhi", "Kolkata", "Chennai", "Other" })
+                    {
+                        <option value="@city" selected="@(p.DefaultCity == city)">@city</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:16px;">
+            <div style="padding:12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:#fffdf8;">
+                <div class="rail-group-title"><span>Tax Status &amp; Employer</span></div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    <label class="field-inline">
+                        <input type="checkbox" name="isResident" value="true" checked="@p.IsResident" />
+                        Resident individual (enables Sec. 156 rebate &amp; unused basic exemption against capital gains)
+                    </label>
+                    <label class="field-inline">
+                        <input type="checkbox" name="isGovernmentEmployer" value="true" checked="@p.IsGovernmentEmployer" />
+                        Government employer (Old Regime Sec. 124(1) employer NPS cap 14% instead of 10%)
+                    </label>
+                </div>
+            </div>
+
+            <div style="padding:12px; border:1px solid var(--border); border-radius:var(--radius-sm); background:#fffdf8;">
+                <div class="rail-group-title"><span>GST &amp; Business Regime History (Cross-Year)</span></div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    <label class="field-inline"><input type="checkbox" name="isGstRegistered" value="true" checked="@p.IsGstRegistered" /> GST Registered</label>
+                    <label class="field-inline"><input type="checkbox" name="isQrmpFiler" value="true" checked="@p.IsQrmpFiler" /> QRMP Quarterly Filer (else Monthly)</label>
+                    <label class="field-inline"><input type="checkbox" name="isSpecialCategoryState" value="true" checked="@p.IsSpecialCategoryState" /> Special Category State (₹10L GST threshold)</label>
+                    <label class="field-inline"><input type="checkbox" name="hasOptedOutToOldRegime" value="true" checked="@p.HasOptedOutToOldRegime" /> Ever opted out to Old Regime with business income (Form 10-IEA)</label>
+                    <label class="field-inline"><input type="checkbox" name="hasUsedOneTimeSwitchBack" value="true" checked="@p.HasUsedOneTimeSwitchBack" /> Used one-time switch back to New Regime</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button type="submit" class="btn btn-primary">Save Personal Profile</button>
+            <a asp-page="/Tax" class="btn">Open Tax Calculator →</a>
+        </div>
+    </form>
+</section>

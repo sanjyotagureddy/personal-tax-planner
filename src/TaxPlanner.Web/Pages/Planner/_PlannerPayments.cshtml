@@ -1,0 +1,143 @@
+@model PlannerModel
+
+<section class="card">
+    <h2 class="card-title">
+        <span>Advance-Tax &amp; TDS Payments</span>
+        <button type="button" class="btn btn-primary" onclick="openPaymentModal()">+ Record Payment</button>
+    </h2>
+    @if (Model.Summary.AdvanceTaxSummary is { } at)
+    {
+        <div class="kpi-grid" style="margin-bottom:12px;">
+            <div style="padding:10px; border:1px solid var(--border); border-radius:var(--radius-sm); background:#fffdf8;">
+                <div class="kpi-label">Total Tax</div>
+                <div class="kpi-value" style="font-size:17px;">@FormatInr.Currency(at.TotalTax)</div>
+            </div>
+            <div style="padding:10px; border:1px solid var(--border); border-radius:var(--radius-sm); background:#fffdf8;">
+                <div class="kpi-label">TDS Credited</div>
+                <div class="kpi-value" style="font-size:17px;">@FormatInr.Currency(at.TotalTdsCredited)</div>
+            </div>
+            <div style="padding:10px; border:1px solid var(--border); border-radius:var(--radius-sm); background:#fffdf8;">
+                <div class="kpi-label">Advance Paid</div>
+                <div class="kpi-value" style="font-size:17px;">@FormatInr.Currency(at.AdvanceTaxPaid)</div>
+            </div>
+            <div style="padding:10px; border:1px solid var(--border); border-radius:var(--radius-sm); background:#fffdf8;">
+                <div class="kpi-label">Balance</div>
+                <div class="kpi-value" style="font-size:17px; color:@(at.IsAdvanceTaxRequired && at.BalanceRemaining > 0 ? "var(--terra-dark)" : "var(--forest)");">@FormatInr.Currency(at.BalanceRemaining)</div>
+                <div class="kpi-sub">
+                    @(at.IsAdvanceTaxRequired
+                        ? (at.NextDueDate.HasValue ? $"Next: {at.NextDueDate:dd MMM yyyy} ({FormatInr.Currency(at.NextDueAmount)})" : "All settled")
+                        : "Below ₹10k — not required")
+                </div>
+            </div>
+        </div>
+        @if (at.TotalEstimatedInterest > 0m)
+        {
+            <div class="banner banner-warn" style="margin-bottom:12px;">
+                Est. interest (Sec. 423–425 / 234A–C): <strong>@FormatInr.Currency(at.TotalEstimatedInterest)</strong>
+                (423: @FormatInr.Currency(at.EstimatedSec423Interest) · 424: @FormatInr.Currency(at.EstimatedSec424Interest) · 425: @FormatInr.Currency(at.EstimatedSec425Interest)).
+            </div>
+        }
+        @foreach (var w in at.Warnings)
+        {
+            <div class="banner banner-info" style="margin-bottom:10px;">@w.Message</div>
+        }
+    }
+    <div class="table-wrap" style="margin-bottom: 14px;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Installment</th>
+                    <th>Due Date</th>
+                    <th class="num">Cumulative Target</th>
+                    <th class="num">Paid by Date</th>
+                    <th class="num">Shortfall</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Summary.AdvanceTaxMilestones)
+                {
+                    <tr class="@(m.Shortfall > 0 ? "" : "row-winner")">
+                        <td>@m.Label</td>
+                        <td>@m.DueDate.ToString("dd MMM yyyy")</td>
+                        <td class="num">@FormatInr.Currency(m.CumulativeTarget)</td>
+                        <td class="num">@FormatInr.Currency(m.PaidByDueDate)</td>
+                        <td class="num" style="color:@(m.Shortfall > 0 ? "var(--terra-dark)" : "var(--forest)");">@FormatInr.Currency(m.Shortfall)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Summary.TaxPayments.Count > 0)
+    {
+        <div class="table-wrap" style="margin-top: 12px;">
+            <table>
+                <thead><tr><th>Date</th><th>Type</th><th>Notes</th><th class="num">Amount</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var tp in Model.Summary.TaxPayments)
+                    {
+                        <tr>
+                            <td>@tp.Date.ToString("dd MMM yyyy")</td>
+                            <td>@tp.Type.Label()</td>
+                            <td>@tp.Notes</td>
+                            <td class="num">@FormatInr.Currency(tp.Amount)</td>
+                            <td class="num" style="white-space:nowrap;">
+                                <button type="button" class="btn" style="padding:2px 8px; font-size:11px; margin-right:4px;"
+                                        data-id="@tp.Id"
+                                        data-employer-id="@(tp.EmployerPeriodId?.ToString() ?? "")"
+                                        data-type="@tp.Type"
+                                        data-date="@tp.Date.ToString("yyyy-MM-dd")"
+                                        data-amount="@tp.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                        data-notes="@tp.Notes"
+                                        onclick="openPaymentModal(this)">Edit</button>
+                                <form method="post" asp-page-handler="DeletePayment" style="display:inline;">
+                                    <input type="hidden" name="id" value="@tp.Id" />
+                                    <button type="submit" class="btn btn-danger" style="padding:2px 7px; font-size:11px;">×</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<dialog id="payment-modal" class="modal-dialog">
+    <form method="post" asp-page-handler="AddPayment">
+        <div class="modal-head">
+            <h3 id="payment-modal-title">Record Tax Payment</h3>
+            <button type="button" class="modal-close" aria-label="Close" onclick="document.getElementById('payment-modal').close()">×</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" asp-for="Payment.Id" id="pay-id" value="0" />
+            <input type="hidden" asp-for="Payment.EmployerPeriodId" id="pay-employer-id" value="" />
+            <div class="form-grid">
+                <div class="field">
+                    <label asp-for="Payment.Type">Type</label>
+                    <select asp-for="Payment.Type" id="pay-type">
+                        <option value="Tds">TDS</option>
+                        <option value="AdvanceTax">Advance Tax</option>
+                        <option value="SelfAssessment">Self-Assessment Tax</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label asp-for="Payment.Date">Date</label>
+                    <input asp-for="Payment.Date" id="pay-date" type="date" />
+                </div>
+                <div class="field">
+                    <label asp-for="Payment.Amount">Amount (₹)</label>
+                    <input asp-for="Payment.Amount" id="pay-amount" type="number" step="any" min="0" />
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                    <label asp-for="Payment.Notes">Notes</label>
+                    <input asp-for="Payment.Notes" id="pay-notes" placeholder="e.g. Monthly TDS, Challan 280, FnF TDS" />
+                </div>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="btn" onclick="document.getElementById('payment-modal').close()">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="payment-submit-btn">Record Payment</button>
+        </div>
+    </form>
+</dialog>

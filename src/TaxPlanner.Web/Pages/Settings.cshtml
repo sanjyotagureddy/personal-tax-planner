@@ -1,0 +1,218 @@
+@page
+@model SettingsModel
+@{
+    ViewData["Title"] = "Settings & Rules";
+    ViewData["ActivePage"] = "Settings";
+}
+
+<section class="card">
+    <h2 class="card-title">Tax Year Settings (TY @Model.TaxYear)</h2>
+    <form method="post" asp-page-handler="SaveSettings">
+        <div class="form-grid">
+            <div class="field">
+                <label asp-for="BonusAmount">Annual Bonus / Variable Pay (₹ / yr)</label>
+                <input asp-for="BonusAmount" type="number" step="any" min="0" />
+                <span class="field-hint">Synced with the Tax Calculator &amp; included across tax, dashboard, and planning.</span>
+            </div>
+            <div class="field">
+                <label asp-for="OtherTaxableIncome">Other Taxable Income (₹ / yr)</label>
+                <input asp-for="OtherTaxableIncome" type="number" step="any" min="0" />
+            </div>
+            <div class="field">
+                <label asp-for="EmployerExcessAccretion">Excess Employer Contribution Accretion (₹)</label>
+                <input asp-for="EmployerExcessAccretion" type="number" step="any" min="0" />
+                <span class="field-hint">Applies only if combined PF + NPS + SA &gt; ₹7,50,000.</span>
+            </div>
+            <div class="field">
+                <label asp-for="OtherPayrollDeductionsAnnual">Other Payroll Deductions (₹ / yr)</label>
+                <input asp-for="OtherPayrollDeductionsAnnual" type="number" step="any" min="0" />
+            </div>
+        </div>
+        <div class="btn-row" style="flex-direction:column; align-items:flex-start;">
+            <label class="field-inline">
+                <input asp-for="IsGovernmentEmployer" type="checkbox" />
+                Government employer (raises Old Regime Sec. 124(1) employer NPS cap from 10% to 14%)
+            </label>
+            <label class="field-inline">
+                <input asp-for="AutoIncludeEmployeePfInSec123" type="checkbox" />
+                Auto-add Employee PF into Sec. 123 (80C) headroom (disable if your Sec. 123 entry already includes EPF)
+            </label>
+            <button type="submit" class="btn btn-primary" style="margin-top:6px;">Save Settings</button>
+        </div>
+    </form>
+</section>
+
+<section class="card" id="create-tax-year">
+    <h2 class="card-title">
+        <span>Create New Tax Year (Rule JSON)</span>
+        <span class="badge badge-neutral">Live · No Restart</span>
+    </h2>
+    <p class="trace-meta" style="margin-top:0;">
+        Creates a new Draft rule file at <code>rules/ty-YYYY-YY.json</code> by cloning an existing year — useful for projecting next year (e.g. a Feb joining offer as a full Apr–Mar year in TY 2027-28).
+    </p>
+    <form method="post" asp-page-handler="CreateTaxYear">
+        <div class="form-grid">
+            <div class="field">
+                <label for="newTaxYear">New Tax Year</label>
+                <input id="newTaxYear" name="newTaxYear" required pattern="\d{4}-\d{2}" placeholder="2027-28" value="@Model.SuggestedNextTaxYear" />
+                <span class="field-hint">Format: YYYY-YY (e.g. 2027-28)</span>
+            </div>
+            <div class="field">
+                <label for="sourceTaxYear">Clone Rules From</label>
+                <select id="sourceTaxYear" name="sourceTaxYear">
+                    @foreach (var ty in Model.AvailableTaxYears)
+                    {
+                        <option value="@ty" selected="@(ty == Model.TaxYear)">TY @ty</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="btn-row" style="flex-direction:column; align-items:flex-start;">
+            <label class="field-inline">
+                <input type="checkbox" name="switchToNewYear" value="true" checked />
+                Switch to the new tax year immediately
+            </label>
+            <label class="field-inline">
+                <input type="checkbox" name="copyLatestSalaryFullYear" value="true" checked />
+                Copy latest current-employer salary profile as a full Apr–Mar year
+            </label>
+            <label class="field-inline">
+                <input type="checkbox" name="copyDeductions" value="true" />
+                Copy planned deductions (reset to Planned / Not Started)
+            </label>
+            <button type="submit" class="btn btn-primary" style="margin-top:6px;">Create Tax Year</button>
+        </div>
+    </form>
+</section>
+
+<div class="grid-2">
+    <section class="card">
+        <h2 class="card-title">
+            <span>Active Rule Profile</span>
+            <span style="display:flex; gap:6px; align-items:center;">
+                <a asp-page-handler="DownloadRuleJson" class="btn" style="padding:3px 9px; font-size:11px;">Download JSON</a>
+                <span class="badge @(Model.ActiveRule.Status == RuleStatus.Draft ? "badge-draft" : "badge-verified")">@Model.ActiveRule.Status</span>
+            </span>
+        </h2>
+        <table>
+            <tbody>
+                <tr><td>Version ID</td><td><code>@Model.ActiveRule.VersionId</code></td></tr>
+                <tr><td>Effective</td><td>@Model.ActiveRule.EffectiveFrom to @Model.ActiveRule.EffectiveTo</td></tr>
+                <tr><td>Rounding</td><td>@Model.ActiveRule.RoundingPolicy.Citation (nearest ₹@Model.ActiveRule.RoundingPolicy.MultipleOf)</td></tr>
+                <tr><td>HRA Rule</td><td>@Model.ActiveRule.Hra.Citation (@Model.ActiveRule.Hra.MetroCities.Count aliases → 50%)</td></tr>
+                <tr><td>Wage Rule</td><td>@FormatInr.Percent(Model.ActiveRule.WageRule.MinWageShareOfRemuneration, 0) floor — @Model.ActiveRule.WageRule.Enforcement</td></tr>
+                <tr><td>Local DB Path</td><td><code style="word-break:break-all; font-size:11px;">@Model.DatabasePath</code></td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card">
+        <h2 class="card-title">Backup, Restore &amp; Reset</h2>
+        <p class="trace-meta" style="margin-top:0;">
+            Backups include a SHA-256 integrity hash. Treat exported JSON files as private financial records.
+        </p>
+        <form method="get" asp-page="/Settings" style="display:flex; gap:8px; align-items:end; flex-wrap:wrap;">
+            <input type="hidden" name="handler" value="ExportBackup" />
+            <div class="field" style="flex:1; min-width:180px;">
+                <label>Encryption Passphrase (optional, AES-256-GCM)</label>
+                <input name="passphrase" type="password" placeholder="Leave blank for plain JSON" />
+            </div>
+            <button type="submit" class="btn btn-primary">Download Backup JSON</button>
+        </form>
+        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+        @if (Model.PendingBackup is { } pb && !string.IsNullOrEmpty(Model.PendingBackupToken))
+        {
+            <div class="banner banner-info" style="margin-bottom:12px;">
+                <div>
+                    <strong>Step 2 — Backup Integrity Verified (SHA-256 OK)</strong>
+                    <span class="badge badge-verified" style="margin-left:6px;">TY @pb.TaxYear</span>
+                    <span class="badge badge-neutral" style="margin-left:4px;">@(pb.WasEncrypted ? "AES-256-GCM Decrypted" : "Plain JSON")</span>
+                    <div class="trace-meta" style="margin-top:6px; color:var(--ink);">
+                        Contents:
+                        <strong>@pb.SalaryPeriodCount</strong> salary ·
+                        <strong>@pb.RentPeriodCount</strong> rent ·
+                        <strong>@pb.DeductionCount</strong> deductions ·
+                        <strong>@pb.TaxPaymentCount</strong> tax payments ·
+                        <strong>@pb.ConsultingReceiptCount</strong> invoices ·
+                        <strong>@pb.CapitalGainLotCount</strong> capital gain lots ·
+                        <strong>@pb.OtherIncomeCount</strong> other income ·
+                        <strong>@pb.AttachmentCount</strong> attachments@(pb.IncludesProfile ? " · Personal Profile" : "").
+                    </div>
+                    <div class="trace-meta" style="margin-top:4px; color:var(--terra-dark);">
+                        Confirming will replace all existing <strong>TY @pb.TaxYear</strong> records in your local database.
+                    </div>
+                    <div class="btn-row" style="margin-top:10px;">
+                        <form method="post" asp-page-handler="ConfirmRestore" style="display:inline;">
+                            <input type="hidden" name="restoreToken" value="@Model.PendingBackupToken" />
+                            <button type="submit" class="btn btn-primary">Confirm &amp; Restore Backup</button>
+                        </form>
+                        <form method="post" asp-page-handler="CancelRestore" style="display:inline;">
+                            <input type="hidden" name="restoreToken" value="@Model.PendingBackupToken" />
+                            <button type="submit" class="btn">Cancel</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="VerifyBackup" enctype="multipart/form-data">
+                <div class="form-grid">
+                    <div class="field">
+                        <label>Step 1 — Select Backup JSON to Verify</label>
+                        <input type="file" name="BackupFile" accept=".json,application/json" />
+                    </div>
+                    <div class="field">
+                        <label>Passphrase (if encrypted)</label>
+                        <input name="restorePassphrase" type="password" placeholder="Optional" />
+                    </div>
+                </div>
+                <div class="btn-row">
+                    <button type="submit" class="btn">Step 1: Verify Integrity</button>
+                </div>
+            </form>
+        }
+        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+        <form method="post" asp-page-handler="ResetYear" onsubmit="return confirm('Delete all TY @Model.TaxYear data from local SQLite?');">
+            <button type="submit" class="btn btn-danger">Reset TY @Model.TaxYear Data</button>
+        </form>
+    </section>
+</div>
+
+<section class="card">
+    <h2 class="card-title">Saved Calculation Snapshots</h2>
+    @if (Model.Snapshots.Count == 0)
+    {
+        <p class="trace-meta" style="margin:0;">No snapshots saved yet. Click <strong>Save Snapshot</strong> on the Tax Calculator page.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Saved (UTC)</th>
+                        <th>Regime</th>
+                        <th>Rule Version</th>
+                        <th class="num">Taxable Income</th>
+                        <th class="num">Total Tax (Sec. 516)</th>
+                        <th class="num">Eff. Rate</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var snap in Model.Snapshots)
+                    {
+                        <tr>
+                            <td>@snap.CreatedAtUtc[..19].Replace('T', ' ')</td>
+                            <td>@snap.Regime</td>
+                            <td><code>@snap.RuleVersionId</code></td>
+                            <td class="num">@FormatInr.Currency(snap.TaxableIncomeRounded)</td>
+                            <td class="num"><strong>@FormatInr.Currency(snap.TotalTaxRounded)</strong></td>
+                            <td class="num">@FormatInr.Percent(snap.EffectiveRate, 2)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

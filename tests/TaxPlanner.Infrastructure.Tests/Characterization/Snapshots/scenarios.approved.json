@@ -1,0 +1,3102 @@
+[
+  {
+    "Name": "Offer 7.5M + NPS",
+    "BaselineSummary": {
+      "Basic": 2000000,
+      "Basket": 1027196,
+      "Wages": 3027196,
+      "Hra": 2787196,
+      "OtherCash": 0,
+      "BaseSalaryGross": 5814392,
+      "EmployerPf": 240000,
+      "Remuneration": 6054392,
+      "Gratuity": 145608,
+      "EmployerNps": 0,
+      "Superannuation": 0,
+      "OtherCtc": 0,
+      "EmployeePf": 240000,
+      "AnnualCtc": 6200000,
+      "WagesToRemunerationRatio": 0.5,
+      "CombinedEmployerRetirementContributions": 240000,
+      "EmployerContributionExcess": 0,
+      "ProfessionalTaxAnnual": 2500,
+      "MonthlyGross": 484532.67,
+      "Warnings": []
+    },
+    "BaselineTax": {
+      "TaxYear": "2026-27",
+      "RuleVersion": "TY-2026-27-v1-draft",
+      "RuleStatus": "Draft",
+      "ActiveSources": {
+        "HasSalary": true,
+        "HasConsulting": false,
+        "HasCapitalGains": false,
+        "HasOtherIncome": false,
+        "HasAnyIncome": true,
+        "BadgeLabel": "Salary"
+      },
+      "SalarySummary": {
+        "Basic": 2000000,
+        "Basket": 1027196,
+        "Wages": 3027196,
+        "Hra": 2787196,
+        "OtherCash": 0,
+        "BaseSalaryGross": 5814392,
+        "EmployerPf": 240000,
+        "Remuneration": 6054392,
+        "Gratuity": 145608,
+        "EmployerNps": 0,
+        "Superannuation": 0,
+        "OtherCtc": 0,
+        "EmployeePf": 240000,
+        "AnnualCtc": 6200000,
+        "WagesToRemunerationRatio": 0.5,
+        "CombinedEmployerRetirementContributions": 240000,
+        "EmployerContributionExcess": 0,
+        "ProfessionalTaxAnnual": 2500,
+        "MonthlyGross": 484532.67,
+        "Warnings": []
+      },
+      "HraMonthlyBreakdowns": [
+        {
+          "MonthIndex": 1,
+          "Year": 2026,
+          "Month": 4,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 2,
+          "Year": 2026,
+          "Month": 5,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 3,
+          "Year": 2026,
+          "Month": 6,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 4,
+          "Year": 2026,
+          "Month": 7,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 5,
+          "Year": 2026,
+          "Month": 8,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 6,
+          "Year": 2026,
+          "Month": 9,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 7,
+          "Year": 2026,
+          "Month": 10,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 65000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 48333.33,
+          "Exemption": 48333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 8,
+          "Year": 2026,
+          "Month": 11,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 65000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 48333.33,
+          "Exemption": 48333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 9,
+          "Year": 2026,
+          "Month": 12,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 65000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 48333.33,
+          "Exemption": 48333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 10,
+          "Year": 2027,
+          "Month": 1,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 65000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 48333.33,
+          "Exemption": 48333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 11,
+          "Year": 2027,
+          "Month": 2,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 65000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 48333.33,
+          "Exemption": 48333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 12,
+          "Year": 2027,
+          "Month": 3,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 65000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 48333.33,
+          "Exemption": 48333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        }
+      ],
+      "NewRegime": {
+        "Regime": "New",
+        "GrossSalary": 5814392,
+        "BonusIncome": 0,
+        "EmployerPerquisiteExcess": 0,
+        "EmployerPerquisiteAccretion": 0,
+        "HraExemption": 0,
+        "StandardDeduction": 75000,
+        "ProfessionalTaxDeduction": 0,
+        "TaxableBeforeDeductions": 5739392,
+        "DeductionLines": [
+          {
+            "Category": "Sec123",
+            "Label": "Sec. 123 (formerly 80C)",
+            "Claimed": 150000,
+            "Allowed": 0,
+            "Cap": 150000,
+            "Note": "Not available in New Regime"
+          },
+          {
+            "Category": "Sec124OwnNps",
+            "Label": "Sec. 124(3) Own NPS (formerly 80CCD(1B))",
+            "Claimed": 50000,
+            "Allowed": 0,
+            "Cap": 50000,
+            "Note": "Old Regime only"
+          },
+          {
+            "Category": "Sec126SelfFamily",
+            "Label": "Sec. 126 Self & Family (80D)",
+            "Claimed": 25000,
+            "Allowed": 0,
+            "Cap": 25000,
+            "Note": "Old Regime only"
+          },
+          {
+            "Category": "Sec126Parents",
+            "Label": "Sec. 126 Parents (80D)",
+            "Claimed": 50000,
+            "Allowed": 0,
+            "Cap": 50000,
+            "Note": "Old Regime only"
+          },
+          {
+            "Category": "HomeLoanInterest",
+            "Label": "Home-loan Interest (Self-occupied)",
+            "Claimed": 200000,
+            "Allowed": 0,
+            "Cap": 200000,
+            "Note": "Old Regime only"
+          }
+        ],
+        "TotalDeductions": 0,
+        "OtherTaxableIncome": 0,
+        "TaxableIncomeRaw": 5739392,
+        "TaxableIncomeRounded": 5739390,
+        "SlabLines": [
+          {
+            "From": 0,
+            "To": 400000,
+            "Rate": 0,
+            "TaxableSlice": 400000,
+            "Tax": 0
+          },
+          {
+            "From": 400000,
+            "To": 800000,
+            "Rate": 0.05,
+            "TaxableSlice": 400000,
+            "Tax": 20000
+          },
+          {
+            "From": 800000,
+            "To": 1200000,
+            "Rate": 0.1,
+            "TaxableSlice": 400000,
+            "Tax": 40000
+          },
+          {
+            "From": 1200000,
+            "To": 1600000,
+            "Rate": 0.15,
+            "TaxableSlice": 400000,
+            "Tax": 60000
+          },
+          {
+            "From": 1600000,
+            "To": 2000000,
+            "Rate": 0.2,
+            "TaxableSlice": 400000,
+            "Tax": 80000
+          },
+          {
+            "From": 2000000,
+            "To": 2400000,
+            "Rate": 0.25,
+            "TaxableSlice": 400000,
+            "Tax": 100000
+          },
+          {
+            "From": 2400000,
+            "To": null,
+            "Rate": 0.3,
+            "TaxableSlice": 3339390,
+            "Tax": 1001817
+          }
+        ],
+        "SlabTax": 1301817,
+        "Rebate": 0,
+        "RebateMarginalRelief": 0,
+        "TaxAfterRebate": 1301817,
+        "SurchargeRate": 0.1,
+        "Surcharge": 130181.7,
+        "SurchargeMarginalRelief": 0,
+        "TaxBeforeCess": 1431998.7,
+        "Cess": 57279.948,
+        "TotalTaxRaw": 1489278.648,
+        "TotalTaxRounded": 1489280,
+        "EffectiveTaxRate": 0.2561368411348942417367112503,
+        "AnnualTakeHome": 4082612,
+        "MonthlyTakeHome": 340218,
+        "TdsPaid": 100000,
+        "TdsGap": 1389280,
+        "Trace": [
+          {
+            "Step": "Gross Salary & Perquisites",
+            "Formula": "Base Gross + Bonus + Employer NPS + Perquisite Excess + Accretion",
+            "Inputs": "₹58,14,392 + ₹0 + ₹0 + ₹0 + ₹0",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 5814392,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Standard Deduction",
+            "Formula": "min(Rule Limit, Gross − Exemptions)",
+            "Inputs": "Limit ₹75,000",
+            "Limit": "₹75,000",
+            "Citation": "New Regime Std. Deduction",
+            "RawAmount": 75000,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Income Chargeable Under Salaries",
+            "Formula": "Gross − HRA Exemption − Standard Deduction − PT",
+            "Inputs": "₹58,14,392 − ₹0 − ₹75,000 − ₹0",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 5739392,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Total Taxable Income",
+            "Formula": "Salary + Consulting + Other − Deductions + Special-Rate Gains",
+            "Inputs": "₹57,39,392 + ₹0 + ₹0 − ₹0",
+            "Limit": null,
+            "Citation": "Sec. 516, Income-tax Act, 2025",
+            "RawAmount": 5739392,
+            "RoundedAmount": 5739390,
+            "Note": null
+          },
+          {
+            "Step": "Slab Tax",
+            "Formula": "Sum of slab slice × slab rate on rounded slab TI",
+            "Inputs": "Slab TI ₹57,39,390",
+            "Limit": null,
+            "Citation": "New Regime slabs (2026-27)",
+            "RawAmount": 1301817,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Surcharge",
+            "Formula": "Tax after rebate × 10%",
+            "Inputs": "₹13,01,817.00",
+            "Limit": "TI > ₹50,00,000",
+            "Citation": null,
+            "RawAmount": 130181.7,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Health & Education Cess",
+            "Formula": "Tax before cess × 4%",
+            "Inputs": "₹14,31,998.70 × 4%",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 57279.948,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Total Tax Payable",
+            "Formula": "Tax before cess + Cess, rounded per Sec. 516",
+            "Inputs": "₹14,31,998.70 + ₹57,279.95",
+            "Limit": null,
+            "Citation": "Sec. 516, Income-tax Act, 2025",
+            "RawAmount": 1489278.648,
+            "RoundedAmount": 1489280,
+            "Note": null
+          }
+        ],
+        "Warnings": [
+          {
+            "Code": "DraftRuleInUse",
+            "Severity": "Info",
+            "Message": "Calculating with DRAFT rule profile 'TY-2026-27-v1-draft'. Verify against official notifications before relying on final numbers."
+          },
+          {
+            "Code": "LandlordPanMissing",
+            "Severity": "Info",
+            "Message": "Annual rent (₹6,90,000) exceeds ₹1,00,000. Ensure landlord PAN and relationship details are ready for Form 124 (Rule 205)."
+          }
+        ],
+        "ConsultingTaxableIncome": 0,
+        "DividendIncome": 0,
+        "SpecialRateStcgEquity": 0,
+        "SpecialRateLtcgEquity": 0,
+        "SpecialRateTax": 0,
+        "BasicExemptionUsedOnSpecialGains": 0,
+        "SpecialRateOtherLtcg": 0,
+        "SlabRateCapitalGains": 0
+      },
+      "OldRegime": {
+        "Regime": "Old",
+        "GrossSalary": 5814392,
+        "BonusIncome": 0,
+        "EmployerPerquisiteExcess": 0,
+        "EmployerPerquisiteAccretion": 0,
+        "HraExemption": 490000,
+        "StandardDeduction": 50000,
+        "ProfessionalTaxDeduction": 2500,
+        "TaxableBeforeDeductions": 5271892,
+        "DeductionLines": [
+          {
+            "Category": "Sec123",
+            "Label": "Sec. 123 (formerly 80C)",
+            "Claimed": 150000,
+            "Allowed": 150000,
+            "Cap": 150000,
+            "Note": null
+          },
+          {
+            "Category": "Sec124OwnNps",
+            "Label": "Sec. 124(3) Own NPS (formerly 80CCD(1B))",
+            "Claimed": 50000,
+            "Allowed": 50000,
+            "Cap": 50000,
+            "Note": null
+          },
+          {
+            "Category": "Sec126SelfFamily",
+            "Label": "Sec. 126 Self & Family (80D)",
+            "Claimed": 25000,
+            "Allowed": 25000,
+            "Cap": 25000,
+            "Note": null
+          },
+          {
+            "Category": "Sec126Parents",
+            "Label": "Sec. 126 Parents (80D)",
+            "Claimed": 50000,
+            "Allowed": 50000,
+            "Cap": 50000,
+            "Note": null
+          },
+          {
+            "Category": "HomeLoanInterest",
+            "Label": "Home-loan Interest (Self-occupied)",
+            "Claimed": 200000,
+            "Allowed": 200000,
+            "Cap": 200000,
+            "Note": null
+          }
+        ],
+        "TotalDeductions": 475000,
+        "OtherTaxableIncome": 0,
+        "TaxableIncomeRaw": 4796892,
+        "TaxableIncomeRounded": 4796890,
+        "SlabLines": [
+          {
+            "From": 0,
+            "To": 250000,
+            "Rate": 0,
+            "TaxableSlice": 250000,
+            "Tax": 0
+          },
+          {
+            "From": 250000,
+            "To": 500000,
+            "Rate": 0.05,
+            "TaxableSlice": 250000,
+            "Tax": 12500
+          },
+          {
+            "From": 500000,
+            "To": 1000000,
+            "Rate": 0.2,
+            "TaxableSlice": 500000,
+            "Tax": 100000
+          },
+          {
+            "From": 1000000,
+            "To": null,
+            "Rate": 0.3,
+            "TaxableSlice": 3796890,
+            "Tax": 1139067
+          }
+        ],
+        "SlabTax": 1251567,
+        "Rebate": 0,
+        "RebateMarginalRelief": 0,
+        "TaxAfterRebate": 1251567,
+        "SurchargeRate": 0,
+        "Surcharge": 0,
+        "SurchargeMarginalRelief": 0,
+        "TaxBeforeCess": 1251567,
+        "Cess": 50062.68,
+        "TotalTaxRaw": 1301629.68,
+        "TotalTaxRounded": 1301630,
+        "EffectiveTaxRate": 0.2238634753212373709925302594,
+        "AnnualTakeHome": 4270262,
+        "MonthlyTakeHome": 355855,
+        "TdsPaid": 100000,
+        "TdsGap": 1201630,
+        "Trace": [
+          {
+            "Step": "Gross Salary & Perquisites",
+            "Formula": "Base Gross + Bonus + Employer NPS + Perquisite Excess + Accretion",
+            "Inputs": "₹58,14,392 + ₹0 + ₹0 + ₹0 + ₹0",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 5814392,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "HRA Exemption",
+            "Formula": "Sum of monthly min(Actual HRA, City% of Basic+DA, Rent − 10% of Basic+DA)",
+            "Inputs": "2 rent period(s)",
+            "Limit": "50% metro / 40% non-metro",
+            "Citation": "Rule 279, Income-tax Rules, 2026",
+            "RawAmount": 490000,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Standard Deduction",
+            "Formula": "min(Rule Limit, Gross − Exemptions)",
+            "Inputs": "Limit ₹50,000",
+            "Limit": "₹50,000",
+            "Citation": "Old Regime Std. Deduction",
+            "RawAmount": 50000,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Professional Tax Deduction",
+            "Formula": "Allowed under Old Regime only",
+            "Inputs": "₹2,500",
+            "Limit": null,
+            "Citation": "Old Regime only",
+            "RawAmount": 2500,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Income Chargeable Under Salaries",
+            "Formula": "Gross − HRA Exemption − Standard Deduction − PT",
+            "Inputs": "₹58,14,392 − ₹4,90,000 − ₹50,000 − ₹2,500",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 5271892,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Total Taxable Income",
+            "Formula": "Salary + Consulting + Other − Deductions + Special-Rate Gains",
+            "Inputs": "₹52,71,892 + ₹0 + ₹0 − ₹4,75,000",
+            "Limit": null,
+            "Citation": "Sec. 516, Income-tax Act, 2025",
+            "RawAmount": 4796892,
+            "RoundedAmount": 4796890,
+            "Note": null
+          },
+          {
+            "Step": "Slab Tax",
+            "Formula": "Sum of slab slice × slab rate on rounded slab TI",
+            "Inputs": "Slab TI ₹47,96,890",
+            "Limit": null,
+            "Citation": "Old Regime slabs (2026-27)",
+            "RawAmount": 1251567,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Health & Education Cess",
+            "Formula": "Tax before cess × 4%",
+            "Inputs": "₹12,51,567.00 × 4%",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 50062.68,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Total Tax Payable",
+            "Formula": "Tax before cess + Cess, rounded per Sec. 516",
+            "Inputs": "₹12,51,567.00 + ₹50,062.68",
+            "Limit": null,
+            "Citation": "Sec. 516, Income-tax Act, 2025",
+            "RawAmount": 1301629.68,
+            "RoundedAmount": 1301630,
+            "Note": null
+          }
+        ],
+        "Warnings": [
+          {
+            "Code": "DraftRuleInUse",
+            "Severity": "Info",
+            "Message": "Calculating with DRAFT rule profile 'TY-2026-27-v1-draft'. Verify against official notifications before relying on final numbers."
+          },
+          {
+            "Code": "LandlordPanMissing",
+            "Severity": "Info",
+            "Message": "Annual rent (₹6,90,000) exceeds ₹1,00,000. Ensure landlord PAN and relationship details are ready for Form 124 (Rule 205)."
+          }
+        ],
+        "ConsultingTaxableIncome": 0,
+        "DividendIncome": 0,
+        "SpecialRateStcgEquity": 0,
+        "SpecialRateLtcgEquity": 0,
+        "SpecialRateTax": 0,
+        "BasicExemptionUsedOnSpecialGains": 0,
+        "SpecialRateOtherLtcg": 0,
+        "SlabRateCapitalGains": 0
+      },
+      "RecommendedRegime": "Old",
+      "AnnualSavings": 187650,
+      "SharedWarnings": [
+        {
+          "Code": "DraftRuleInUse",
+          "Severity": "Info",
+          "Message": "Calculating with DRAFT rule profile 'TY-2026-27-v1-draft'. Verify against official notifications before relying on final numbers."
+        },
+        {
+          "Code": "LandlordPanMissing",
+          "Severity": "Info",
+          "Message": "Annual rent (₹6,90,000) exceeds ₹1,00,000. Ensure landlord PAN and relationship details are ready for Form 124 (Rule 205)."
+        }
+      ],
+      "ConsultingSummary": null,
+      "CapitalGainsSummary": null
+    },
+    "RevisedPeriod": {
+      "EmployerName": "Synthetic Corp",
+      "StartDate": "2026-04-01",
+      "EndDate": "2027-03-31",
+      "IsPreviousEmployer": false,
+      "PfMode": "PercentOfBasic",
+      "PfRate": 0.12,
+      "GratuityRate": 0.0481,
+      "MinWageRatio": 0.5,
+      "ProfessionalTaxAnnual": 2500,
+      "Components": [
+        {
+          "Code": "Basic",
+          "Label": "Basic Salary",
+          "AnnualAmount": 2419355,
+          "PaidMonthly": true,
+          "Taxable": true,
+          "PfBasis": true,
+          "HraBasis": true,
+          "IsFixed": false
+        },
+        {
+          "Code": "Basket",
+          "Label": "Basket of Allowances",
+          "AnnualAmount": 1000640,
+          "PaidMonthly": true,
+          "Taxable": true,
+          "PfBasis": false,
+          "HraBasis": false,
+          "IsFixed": false
+        },
+        {
+          "Code": "Hra",
+          "Label": "House Rent Allowance (HRA)",
+          "AnnualAmount": 3402138,
+          "PaidMonthly": true,
+          "Taxable": true,
+          "PfBasis": false,
+          "HraBasis": false,
+          "IsFixed": false
+        },
+        {
+          "Code": "EmployerPf",
+          "Label": "Employer PF",
+          "AnnualAmount": 290323,
+          "PaidMonthly": false,
+          "Taxable": false,
+          "PfBasis": false,
+          "HraBasis": false,
+          "IsFixed": false
+        },
+        {
+          "Code": "Gratuity",
+          "Label": "Gratuity",
+          "AnnualAmount": 145608,
+          "PaidMonthly": false,
+          "Taxable": false,
+          "PfBasis": false,
+          "HraBasis": false,
+          "IsFixed": false
+        },
+        {
+          "Code": "EmployeePf",
+          "Label": "Employee PF",
+          "AnnualAmount": 290323,
+          "PaidMonthly": true,
+          "Taxable": false,
+          "PfBasis": false,
+          "HraBasis": false,
+          "IsFixed": false
+        },
+        {
+          "Code": "EmployerNps",
+          "Label": "Employer NPS (Sec. 124(1))",
+          "AnnualAmount": 241936,
+          "PaidMonthly": false,
+          "Taxable": false,
+          "PfBasis": false,
+          "HraBasis": false,
+          "IsFixed": false
+        }
+      ]
+    },
+    "RevisedSummary": {
+      "Basic": 2419355,
+      "Basket": 1000640,
+      "Wages": 3419995,
+      "Hra": 3402138,
+      "OtherCash": 0,
+      "BaseSalaryGross": 6822133,
+      "EmployerPf": 290323,
+      "Remuneration": 7112456,
+      "Gratuity": 145608,
+      "EmployerNps": 241936,
+      "Superannuation": 0,
+      "OtherCtc": 0,
+      "EmployeePf": 290323,
+      "AnnualCtc": 7500000,
+      "WagesToRemunerationRatio": 0.4650275644811970860405591652,
+      "CombinedEmployerRetirementContributions": 532259,
+      "EmployerContributionExcess": 0,
+      "ProfessionalTaxAnnual": 2500,
+      "MonthlyGross": 568511.08,
+      "Warnings": [
+        {
+          "Code": "WageRuleBreach",
+          "Severity": "Warning",
+          "Message": "Wages are 46.50% of remuneration incl. NPS (48.08% excl. NPS), below the 50% floor. Warn-only mode: components were NOT auto-adjusted (Code on Wages, 2019 (effective 21 Nov 2025))."
+        }
+      ]
+    },
+    "BaseChangeAmount": 1007741,
+    "BaseChangePercent": 17.33,
+    "CtcChangeAmount": 1300000,
+    "CtcChangePercent": 20.97,
+    "TaxResult": {
+      "TaxYear": "2026-27",
+      "RuleVersion": "TY-2026-27-v1-draft",
+      "RuleStatus": "Draft",
+      "ActiveSources": {
+        "HasSalary": true,
+        "HasConsulting": false,
+        "HasCapitalGains": false,
+        "HasOtherIncome": false,
+        "HasAnyIncome": true,
+        "BadgeLabel": "Salary"
+      },
+      "SalarySummary": {
+        "Basic": 2209678,
+        "Basket": 1013918,
+        "Wages": 3223596,
+        "Hra": 3094667,
+        "OtherCash": 0,
+        "BaseSalaryGross": 6318263,
+        "EmployerPf": 265161,
+        "Remuneration": 6583424,
+        "Gratuity": 145608,
+        "EmployerNps": 120968,
+        "Superannuation": 0,
+        "OtherCtc": 0,
+        "EmployeePf": 265161,
+        "AnnualCtc": 6850000,
+        "WagesToRemunerationRatio": 0.4808185440230821825454120224,
+        "CombinedEmployerRetirementContributions": 386129,
+        "EmployerContributionExcess": 0,
+        "ProfessionalTaxAnnual": 2500,
+        "MonthlyGross": 526521.92,
+        "Warnings": [
+          {
+            "Code": "WageRuleBreach",
+            "Severity": "Warning",
+            "Message": "Wages are 48.08% of remuneration incl. NPS (48.97% excl. NPS), below the 50% floor. Warn-only mode: components were NOT auto-adjusted (Code on Wages, 2019 (effective 21 Nov 2025))."
+          }
+        ]
+      },
+      "HraMonthlyBreakdowns": [
+        {
+          "MonthIndex": 1,
+          "Year": 2026,
+          "Month": 4,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 2,
+          "Year": 2026,
+          "Month": 5,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 3,
+          "Year": 2026,
+          "Month": 6,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 4,
+          "Year": 2026,
+          "Month": 7,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 5,
+          "Year": 2026,
+          "Month": 8,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 6,
+          "Year": 2026,
+          "Month": 9,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 7,
+          "Year": 2026,
+          "Month": 10,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 201612.92,
+          "HraReceived": 283511.5,
+          "RentPaid": 65000,
+          "LimbActualHra": 283511.5,
+          "LimbCityPercent": 100806.46,
+          "LimbRentMinus10": 44838.71,
+          "Exemption": 44838.71,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 8,
+          "Year": 2026,
+          "Month": 11,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 201612.92,
+          "HraReceived": 283511.5,
+          "RentPaid": 65000,
+          "LimbActualHra": 283511.5,
+          "LimbCityPercent": 100806.46,
+          "LimbRentMinus10": 44838.71,
+          "Exemption": 44838.71,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 9,
+          "Year": 2026,
+          "Month": 12,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 201612.92,
+          "HraReceived": 283511.5,
+          "RentPaid": 65000,
+          "LimbActualHra": 283511.5,
+          "LimbCityPercent": 100806.46,
+          "LimbRentMinus10": 44838.71,
+          "Exemption": 44838.71,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 10,
+          "Year": 2027,
+          "Month": 1,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 201612.92,
+          "HraReceived": 283511.5,
+          "RentPaid": 65000,
+          "LimbActualHra": 283511.5,
+          "LimbCityPercent": 100806.46,
+          "LimbRentMinus10": 44838.71,
+          "Exemption": 44838.71,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 11,
+          "Year": 2027,
+          "Month": 2,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 201612.92,
+          "HraReceived": 283511.5,
+          "RentPaid": 65000,
+          "LimbActualHra": 283511.5,
+          "LimbCityPercent": 100806.46,
+          "LimbRentMinus10": 44838.71,
+          "Exemption": 44838.71,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 12,
+          "Year": 2027,
+          "Month": 3,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 201612.92,
+          "HraReceived": 283511.5,
+          "RentPaid": 65000,
+          "LimbActualHra": 283511.5,
+          "LimbCityPercent": 100806.46,
+          "LimbRentMinus10": 44838.71,
+          "Exemption": 44838.71,
+          "LimitingLimb": "Rent minus 10% of salary"
+        }
+      ],
+      "NewRegime": {
+        "Regime": "New",
+        "GrossSalary": 6518263,
+        "BonusIncome": 200000,
+        "EmployerPerquisiteExcess": 0,
+        "EmployerPerquisiteAccretion": 0,
+        "HraExemption": 0,
+        "StandardDeduction": 75000,
+        "ProfessionalTaxDeduction": 0,
+        "TaxableBeforeDeductions": 6564231,
+        "DeductionLines": [
+          {
+            "Category": "Sec123",
+            "Label": "Sec. 123 (formerly 80C)",
+            "Claimed": 150000,
+            "Allowed": 0,
+            "Cap": 150000,
+            "Note": "Not available in New Regime"
+          },
+          {
+            "Category": "Sec124EmployerNps",
+            "Label": "Sec. 124(1) Employer NPS (formerly 80CCD(2))",
+            "Claimed": 120968,
+            "Allowed": 120968,
+            "Cap": 309355,
+            "Note": "Capped at 14% of Basic + DA"
+          },
+          {
+            "Category": "Sec124OwnNps",
+            "Label": "Sec. 124(3) Own NPS (formerly 80CCD(1B))",
+            "Claimed": 50000,
+            "Allowed": 0,
+            "Cap": 50000,
+            "Note": "Old Regime only"
+          },
+          {
+            "Category": "Sec126SelfFamily",
+            "Label": "Sec. 126 Self & Family (80D)",
+            "Claimed": 25000,
+            "Allowed": 0,
+            "Cap": 25000,
+            "Note": "Old Regime only"
+          },
+          {
+            "Category": "Sec126Parents",
+            "Label": "Sec. 126 Parents (80D)",
+            "Claimed": 50000,
+            "Allowed": 0,
+            "Cap": 50000,
+            "Note": "Old Regime only"
+          },
+          {
+            "Category": "HomeLoanInterest",
+            "Label": "Home-loan Interest (Self-occupied)",
+            "Claimed": 200000,
+            "Allowed": 0,
+            "Cap": 200000,
+            "Note": "Old Regime only"
+          }
+        ],
+        "TotalDeductions": 120968,
+        "OtherTaxableIncome": 0,
+        "TaxableIncomeRaw": 6443263,
+        "TaxableIncomeRounded": 6443260,
+        "SlabLines": [
+          {
+            "From": 0,
+            "To": 400000,
+            "Rate": 0,
+            "TaxableSlice": 400000,
+            "Tax": 0
+          },
+          {
+            "From": 400000,
+            "To": 800000,
+            "Rate": 0.05,
+            "TaxableSlice": 400000,
+            "Tax": 20000
+          },
+          {
+            "From": 800000,
+            "To": 1200000,
+            "Rate": 0.1,
+            "TaxableSlice": 400000,
+            "Tax": 40000
+          },
+          {
+            "From": 1200000,
+            "To": 1600000,
+            "Rate": 0.15,
+            "TaxableSlice": 400000,
+            "Tax": 60000
+          },
+          {
+            "From": 1600000,
+            "To": 2000000,
+            "Rate": 0.2,
+            "TaxableSlice": 400000,
+            "Tax": 80000
+          },
+          {
+            "From": 2000000,
+            "To": 2400000,
+            "Rate": 0.25,
+            "TaxableSlice": 400000,
+            "Tax": 100000
+          },
+          {
+            "From": 2400000,
+            "To": null,
+            "Rate": 0.3,
+            "TaxableSlice": 4043260,
+            "Tax": 1212978
+          }
+        ],
+        "SlabTax": 1512978,
+        "Rebate": 0,
+        "RebateMarginalRelief": 0,
+        "TaxAfterRebate": 1512978,
+        "SurchargeRate": 0.1,
+        "Surcharge": 151297.8,
+        "SurchargeMarginalRelief": 0,
+        "TaxBeforeCess": 1664275.8,
+        "Cess": 66571.032,
+        "TotalTaxRaw": 1730846.832,
+        "TotalTaxRounded": 1730850,
+        "EffectiveTaxRate": 0.2655385338087769701836210046,
+        "AnnualTakeHome": 4519752,
+        "MonthlyTakeHome": 376646,
+        "TdsPaid": 100000,
+        "TdsGap": 1630850,
+        "Trace": [
+          {
+            "Step": "Gross Salary & Perquisites",
+            "Formula": "Base Gross + Bonus + Employer NPS + Perquisite Excess + Accretion",
+            "Inputs": "₹63,18,263 + ₹2,00,000 + ₹1,20,968 + ₹0 + ₹0",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 6639231,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Standard Deduction",
+            "Formula": "min(Rule Limit, Gross − Exemptions)",
+            "Inputs": "Limit ₹75,000",
+            "Limit": "₹75,000",
+            "Citation": "New Regime Std. Deduction",
+            "RawAmount": 75000,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Income Chargeable Under Salaries",
+            "Formula": "Gross − HRA Exemption − Standard Deduction − PT",
+            "Inputs": "₹66,39,231 − ₹0 − ₹75,000 − ₹0",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 6564231,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Total Taxable Income",
+            "Formula": "Salary + Consulting + Other − Deductions + Special-Rate Gains",
+            "Inputs": "₹65,64,231 + ₹0 + ₹0 − ₹1,20,968",
+            "Limit": null,
+            "Citation": "Sec. 516, Income-tax Act, 2025",
+            "RawAmount": 6443263,
+            "RoundedAmount": 6443260,
+            "Note": null
+          },
+          {
+            "Step": "Slab Tax",
+            "Formula": "Sum of slab slice × slab rate on rounded slab TI",
+            "Inputs": "Slab TI ₹64,43,260",
+            "Limit": null,
+            "Citation": "New Regime slabs (2026-27)",
+            "RawAmount": 1512978,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Surcharge",
+            "Formula": "Tax after rebate × 10%",
+            "Inputs": "₹15,12,978.00",
+            "Limit": "TI > ₹50,00,000",
+            "Citation": null,
+            "RawAmount": 151297.8,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Health & Education Cess",
+            "Formula": "Tax before cess × 4%",
+            "Inputs": "₹16,64,275.80 × 4%",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 66571.032,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Total Tax Payable",
+            "Formula": "Tax before cess + Cess, rounded per Sec. 516",
+            "Inputs": "₹16,64,275.80 + ₹66,571.03",
+            "Limit": null,
+            "Citation": "Sec. 516, Income-tax Act, 2025",
+            "RawAmount": 1730846.832,
+            "RoundedAmount": 1730850,
+            "Note": null
+          }
+        ],
+        "Warnings": [
+          {
+            "Code": "WageRuleBreach",
+            "Severity": "Warning",
+            "Message": "Wages are 48.08% of remuneration incl. NPS (48.97% excl. NPS), below the 50% floor. Warn-only mode: components were NOT auto-adjusted (Code on Wages, 2019 (effective 21 Nov 2025))."
+          },
+          {
+            "Code": "DraftRuleInUse",
+            "Severity": "Info",
+            "Message": "Calculating with DRAFT rule profile 'TY-2026-27-v1-draft'. Verify against official notifications before relying on final numbers."
+          },
+          {
+            "Code": "LandlordPanMissing",
+            "Severity": "Info",
+            "Message": "Annual rent (₹6,90,000) exceeds ₹1,00,000. Ensure landlord PAN and relationship details are ready for Form 124 (Rule 205)."
+          }
+        ],
+        "ConsultingTaxableIncome": 0,
+        "DividendIncome": 0,
+        "SpecialRateStcgEquity": 0,
+        "SpecialRateLtcgEquity": 0,
+        "SpecialRateTax": 0,
+        "BasicExemptionUsedOnSpecialGains": 0,
+        "SpecialRateOtherLtcg": 0,
+        "SlabRateCapitalGains": 0
+      },
+      "OldRegime": {
+        "Regime": "Old",
+        "GrossSalary": 6518263,
+        "BonusIncome": 200000,
+        "EmployerPerquisiteExcess": 0,
+        "EmployerPerquisiteAccretion": 0,
+        "HraExemption": 469032,
+        "StandardDeduction": 50000,
+        "ProfessionalTaxDeduction": 2500,
+        "TaxableBeforeDeductions": 6117699,
+        "DeductionLines": [
+          {
+            "Category": "Sec123",
+            "Label": "Sec. 123 (formerly 80C)",
+            "Claimed": 150000,
+            "Allowed": 150000,
+            "Cap": 150000,
+            "Note": null
+          },
+          {
+            "Category": "Sec124EmployerNps",
+            "Label": "Sec. 124(1) Employer NPS (formerly 80CCD(2))",
+            "Claimed": 120968,
+            "Allowed": 120968,
+            "Cap": 220968,
+            "Note": "Capped at 10% of Basic + DA"
+          },
+          {
+            "Category": "Sec124OwnNps",
+            "Label": "Sec. 124(3) Own NPS (formerly 80CCD(1B))",
+            "Claimed": 50000,
+            "Allowed": 50000,
+            "Cap": 50000,
+            "Note": null
+          },
+          {
+            "Category": "Sec126SelfFamily",
+            "Label": "Sec. 126 Self & Family (80D)",
+            "Claimed": 25000,
+            "Allowed": 25000,
+            "Cap": 25000,
+            "Note": null
+          },
+          {
+            "Category": "Sec126Parents",
+            "Label": "Sec. 126 Parents (80D)",
+            "Claimed": 50000,
+            "Allowed": 50000,
+            "Cap": 50000,
+            "Note": null
+          },
+          {
+            "Category": "HomeLoanInterest",
+            "Label": "Home-loan Interest (Self-occupied)",
+            "Claimed": 200000,
+            "Allowed": 200000,
+            "Cap": 200000,
+            "Note": null
+          }
+        ],
+        "TotalDeductions": 595968,
+        "OtherTaxableIncome": 0,
+        "TaxableIncomeRaw": 5521731,
+        "TaxableIncomeRounded": 5521730,
+        "SlabLines": [
+          {
+            "From": 0,
+            "To": 250000,
+            "Rate": 0,
+            "TaxableSlice": 250000,
+            "Tax": 0
+          },
+          {
+            "From": 250000,
+            "To": 500000,
+            "Rate": 0.05,
+            "TaxableSlice": 250000,
+            "Tax": 12500
+          },
+          {
+            "From": 500000,
+            "To": 1000000,
+            "Rate": 0.2,
+            "TaxableSlice": 500000,
+            "Tax": 100000
+          },
+          {
+            "From": 1000000,
+            "To": null,
+            "Rate": 0.3,
+            "TaxableSlice": 4521730,
+            "Tax": 1356519
+          }
+        ],
+        "SlabTax": 1469019,
+        "Rebate": 0,
+        "RebateMarginalRelief": 0,
+        "TaxAfterRebate": 1469019,
+        "SurchargeRate": 0.1,
+        "Surcharge": 146901.9,
+        "SurchargeMarginalRelief": 0,
+        "TaxBeforeCess": 1615920.9,
+        "Cess": 64636.836,
+        "TotalTaxRaw": 1680557.736,
+        "TotalTaxRounded": 1680560,
+        "EffectiveTaxRate": 0.257823288198098174314230647,
+        "AnnualTakeHome": 4570042,
+        "MonthlyTakeHome": 380837,
+        "TdsPaid": 100000,
+        "TdsGap": 1580560,
+        "Trace": [
+          {
+            "Step": "Gross Salary & Perquisites",
+            "Formula": "Base Gross + Bonus + Employer NPS + Perquisite Excess + Accretion",
+            "Inputs": "₹63,18,263 + ₹2,00,000 + ₹1,20,968 + ₹0 + ₹0",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 6639231,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "HRA Exemption",
+            "Formula": "Sum of monthly min(Actual HRA, City% of Basic+DA, Rent − 10% of Basic+DA)",
+            "Inputs": "2 rent period(s)",
+            "Limit": "50% metro / 40% non-metro",
+            "Citation": "Rule 279, Income-tax Rules, 2026",
+            "RawAmount": 469032,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Standard Deduction",
+            "Formula": "min(Rule Limit, Gross − Exemptions)",
+            "Inputs": "Limit ₹50,000",
+            "Limit": "₹50,000",
+            "Citation": "Old Regime Std. Deduction",
+            "RawAmount": 50000,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Professional Tax Deduction",
+            "Formula": "Allowed under Old Regime only",
+            "Inputs": "₹2,500",
+            "Limit": null,
+            "Citation": "Old Regime only",
+            "RawAmount": 2500,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Income Chargeable Under Salaries",
+            "Formula": "Gross − HRA Exemption − Standard Deduction − PT",
+            "Inputs": "₹66,39,231 − ₹4,69,032 − ₹50,000 − ₹2,500",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 6117699,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Total Taxable Income",
+            "Formula": "Salary + Consulting + Other − Deductions + Special-Rate Gains",
+            "Inputs": "₹61,17,699 + ₹0 + ₹0 − ₹5,95,968",
+            "Limit": null,
+            "Citation": "Sec. 516, Income-tax Act, 2025",
+            "RawAmount": 5521731,
+            "RoundedAmount": 5521730,
+            "Note": null
+          },
+          {
+            "Step": "Slab Tax",
+            "Formula": "Sum of slab slice × slab rate on rounded slab TI",
+            "Inputs": "Slab TI ₹55,21,730",
+            "Limit": null,
+            "Citation": "Old Regime slabs (2026-27)",
+            "RawAmount": 1469019,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Surcharge",
+            "Formula": "Tax after rebate × 10%",
+            "Inputs": "₹14,69,019.00",
+            "Limit": "TI > ₹50,00,000",
+            "Citation": null,
+            "RawAmount": 146901.9,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Health & Education Cess",
+            "Formula": "Tax before cess × 4%",
+            "Inputs": "₹16,15,920.90 × 4%",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 64636.836,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Total Tax Payable",
+            "Formula": "Tax before cess + Cess, rounded per Sec. 516",
+            "Inputs": "₹16,15,920.90 + ₹64,636.84",
+            "Limit": null,
+            "Citation": "Sec. 516, Income-tax Act, 2025",
+            "RawAmount": 1680557.736,
+            "RoundedAmount": 1680560,
+            "Note": null
+          }
+        ],
+        "Warnings": [
+          {
+            "Code": "WageRuleBreach",
+            "Severity": "Warning",
+            "Message": "Wages are 48.08% of remuneration incl. NPS (48.97% excl. NPS), below the 50% floor. Warn-only mode: components were NOT auto-adjusted (Code on Wages, 2019 (effective 21 Nov 2025))."
+          },
+          {
+            "Code": "DraftRuleInUse",
+            "Severity": "Info",
+            "Message": "Calculating with DRAFT rule profile 'TY-2026-27-v1-draft'. Verify against official notifications before relying on final numbers."
+          },
+          {
+            "Code": "LandlordPanMissing",
+            "Severity": "Info",
+            "Message": "Annual rent (₹6,90,000) exceeds ₹1,00,000. Ensure landlord PAN and relationship details are ready for Form 124 (Rule 205)."
+          }
+        ],
+        "ConsultingTaxableIncome": 0,
+        "DividendIncome": 0,
+        "SpecialRateStcgEquity": 0,
+        "SpecialRateLtcgEquity": 0,
+        "SpecialRateTax": 0,
+        "BasicExemptionUsedOnSpecialGains": 0,
+        "SpecialRateOtherLtcg": 0,
+        "SlabRateCapitalGains": 0
+      },
+      "RecommendedRegime": "Old",
+      "AnnualSavings": 50290,
+      "SharedWarnings": [
+        {
+          "Code": "WageRuleBreach",
+          "Severity": "Warning",
+          "Message": "Wages are 48.08% of remuneration incl. NPS (48.97% excl. NPS), below the 50% floor. Warn-only mode: components were NOT auto-adjusted (Code on Wages, 2019 (effective 21 Nov 2025))."
+        },
+        {
+          "Code": "DraftRuleInUse",
+          "Severity": "Info",
+          "Message": "Calculating with DRAFT rule profile 'TY-2026-27-v1-draft'. Verify against official notifications before relying on final numbers."
+        },
+        {
+          "Code": "LandlordPanMissing",
+          "Severity": "Info",
+          "Message": "Annual rent (₹6,90,000) exceeds ₹1,00,000. Ensure landlord PAN and relationship details are ready for Form 124 (Rule 205)."
+        }
+      ],
+      "ConsultingSummary": null,
+      "CapitalGainsSummary": null
+    },
+    "AnnualPostTaxIncrement": 299780,
+    "MonthlyPostTaxIncrement": 24982,
+    "IncrementalTax": 378930,
+    "EffectivePostTaxHikePercent": 7.02,
+    "Warnings": [
+      {
+        "Code": "BalancerSubstituted",
+        "Severity": "Info",
+        "Message": "Preferred balancing component 'Basket' is locked; balanced target CTC delta into 'Hra' instead."
+      },
+      {
+        "Code": "WageRuleBreach",
+        "Severity": "Warning",
+        "Message": "Wages are 48.08% of remuneration incl. NPS (48.97% excl. NPS), below the 50% floor. Warn-only mode: components were NOT auto-adjusted (Code on Wages, 2019 (effective 21 Nov 2025))."
+      },
+      {
+        "Code": "DraftRuleInUse",
+        "Severity": "Info",
+        "Message": "Calculating with DRAFT rule profile 'TY-2026-27-v1-draft'. Verify against official notifications before relying on final numbers."
+      },
+      {
+        "Code": "LandlordPanMissing",
+        "Severity": "Info",
+        "Message": "Annual rent (₹6,90,000) exceeds ₹1,00,000. Ensure landlord PAN and relationship details are ready for Form 124 (Rule 205)."
+      }
+    ],
+    "EffectiveMonthCount": 6,
+    "PostEffectiveMonthlyIncrement": 49864
+  },
+  {
+    "Name": "10% Appraisal",
+    "BaselineSummary": {
+      "Basic": 2000000,
+      "Basket": 1027196,
+      "Wages": 3027196,
+      "Hra": 2787196,
+      "OtherCash": 0,
+      "BaseSalaryGross": 5814392,
+      "EmployerPf": 240000,
+      "Remuneration": 6054392,
+      "Gratuity": 145608,
+      "EmployerNps": 0,
+      "Superannuation": 0,
+      "OtherCtc": 0,
+      "EmployeePf": 240000,
+      "AnnualCtc": 6200000,
+      "WagesToRemunerationRatio": 0.5,
+      "CombinedEmployerRetirementContributions": 240000,
+      "EmployerContributionExcess": 0,
+      "ProfessionalTaxAnnual": 2500,
+      "MonthlyGross": 484532.67,
+      "Warnings": []
+    },
+    "BaselineTax": {
+      "TaxYear": "2026-27",
+      "RuleVersion": "TY-2026-27-v1-draft",
+      "RuleStatus": "Draft",
+      "ActiveSources": {
+        "HasSalary": true,
+        "HasConsulting": false,
+        "HasCapitalGains": false,
+        "HasOtherIncome": false,
+        "HasAnyIncome": true,
+        "BadgeLabel": "Salary"
+      },
+      "SalarySummary": {
+        "Basic": 2000000,
+        "Basket": 1027196,
+        "Wages": 3027196,
+        "Hra": 2787196,
+        "OtherCash": 0,
+        "BaseSalaryGross": 5814392,
+        "EmployerPf": 240000,
+        "Remuneration": 6054392,
+        "Gratuity": 145608,
+        "EmployerNps": 0,
+        "Superannuation": 0,
+        "OtherCtc": 0,
+        "EmployeePf": 240000,
+        "AnnualCtc": 6200000,
+        "WagesToRemunerationRatio": 0.5,
+        "CombinedEmployerRetirementContributions": 240000,
+        "EmployerContributionExcess": 0,
+        "ProfessionalTaxAnnual": 2500,
+        "MonthlyGross": 484532.67,
+        "Warnings": []
+      },
+      "HraMonthlyBreakdowns": [
+        {
+          "MonthIndex": 1,
+          "Year": 2026,
+          "Month": 4,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 2,
+          "Year": 2026,
+          "Month": 5,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 3,
+          "Year": 2026,
+          "Month": 6,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 4,
+          "Year": 2026,
+          "Month": 7,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 5,
+          "Year": 2026,
+          "Month": 8,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 6,
+          "Year": 2026,
+          "Month": 9,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 50000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 33333.33,
+          "Exemption": 33333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 7,
+          "Year": 2026,
+          "Month": 10,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 65000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 48333.33,
+          "Exemption": 48333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 8,
+          "Year": 2026,
+          "Month": 11,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 65000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 48333.33,
+          "Exemption": 48333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 9,
+          "Year": 2026,
+          "Month": 12,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 65000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 48333.33,
+          "Exemption": 48333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 10,
+          "Year": 2027,
+          "Month": 1,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 65000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 48333.33,
+          "Exemption": 48333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 11,
+          "Year": 2027,
+          "Month": 2,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 65000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 48333.33,
+          "Exemption": 48333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 12,
+          "Year": 2027,
+          "Month": 3,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 166666.67,
+          "HraReceived": 232266.33,
+          "RentPaid": 65000,
+          "LimbActualHra": 232266.33,
+          "LimbCityPercent": 83333.33,
+          "LimbRentMinus10": 48333.33,
+          "Exemption": 48333.33,
+          "LimitingLimb": "Rent minus 10% of salary"
+        }
+      ],
+      "NewRegime": {
+        "Regime": "New",
+        "GrossSalary": 5814392,
+        "BonusIncome": 0,
+        "EmployerPerquisiteExcess": 0,
+        "EmployerPerquisiteAccretion": 0,
+        "HraExemption": 0,
+        "StandardDeduction": 75000,
+        "ProfessionalTaxDeduction": 0,
+        "TaxableBeforeDeductions": 5739392,
+        "DeductionLines": [
+          {
+            "Category": "Sec123",
+            "Label": "Sec. 123 (formerly 80C)",
+            "Claimed": 150000,
+            "Allowed": 0,
+            "Cap": 150000,
+            "Note": "Not available in New Regime"
+          },
+          {
+            "Category": "Sec124OwnNps",
+            "Label": "Sec. 124(3) Own NPS (formerly 80CCD(1B))",
+            "Claimed": 50000,
+            "Allowed": 0,
+            "Cap": 50000,
+            "Note": "Old Regime only"
+          },
+          {
+            "Category": "Sec126SelfFamily",
+            "Label": "Sec. 126 Self & Family (80D)",
+            "Claimed": 25000,
+            "Allowed": 0,
+            "Cap": 25000,
+            "Note": "Old Regime only"
+          },
+          {
+            "Category": "Sec126Parents",
+            "Label": "Sec. 126 Parents (80D)",
+            "Claimed": 50000,
+            "Allowed": 0,
+            "Cap": 50000,
+            "Note": "Old Regime only"
+          },
+          {
+            "Category": "HomeLoanInterest",
+            "Label": "Home-loan Interest (Self-occupied)",
+            "Claimed": 200000,
+            "Allowed": 0,
+            "Cap": 200000,
+            "Note": "Old Regime only"
+          }
+        ],
+        "TotalDeductions": 0,
+        "OtherTaxableIncome": 0,
+        "TaxableIncomeRaw": 5739392,
+        "TaxableIncomeRounded": 5739390,
+        "SlabLines": [
+          {
+            "From": 0,
+            "To": 400000,
+            "Rate": 0,
+            "TaxableSlice": 400000,
+            "Tax": 0
+          },
+          {
+            "From": 400000,
+            "To": 800000,
+            "Rate": 0.05,
+            "TaxableSlice": 400000,
+            "Tax": 20000
+          },
+          {
+            "From": 800000,
+            "To": 1200000,
+            "Rate": 0.1,
+            "TaxableSlice": 400000,
+            "Tax": 40000
+          },
+          {
+            "From": 1200000,
+            "To": 1600000,
+            "Rate": 0.15,
+            "TaxableSlice": 400000,
+            "Tax": 60000
+          },
+          {
+            "From": 1600000,
+            "To": 2000000,
+            "Rate": 0.2,
+            "TaxableSlice": 400000,
+            "Tax": 80000
+          },
+          {
+            "From": 2000000,
+            "To": 2400000,
+            "Rate": 0.25,
+            "TaxableSlice": 400000,
+            "Tax": 100000
+          },
+          {
+            "From": 2400000,
+            "To": null,
+            "Rate": 0.3,
+            "TaxableSlice": 3339390,
+            "Tax": 1001817
+          }
+        ],
+        "SlabTax": 1301817,
+        "Rebate": 0,
+        "RebateMarginalRelief": 0,
+        "TaxAfterRebate": 1301817,
+        "SurchargeRate": 0.1,
+        "Surcharge": 130181.7,
+        "SurchargeMarginalRelief": 0,
+        "TaxBeforeCess": 1431998.7,
+        "Cess": 57279.948,
+        "TotalTaxRaw": 1489278.648,
+        "TotalTaxRounded": 1489280,
+        "EffectiveTaxRate": 0.2561368411348942417367112503,
+        "AnnualTakeHome": 4082612,
+        "MonthlyTakeHome": 340218,
+        "TdsPaid": 100000,
+        "TdsGap": 1389280,
+        "Trace": [
+          {
+            "Step": "Gross Salary & Perquisites",
+            "Formula": "Base Gross + Bonus + Employer NPS + Perquisite Excess + Accretion",
+            "Inputs": "₹58,14,392 + ₹0 + ₹0 + ₹0 + ₹0",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 5814392,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Standard Deduction",
+            "Formula": "min(Rule Limit, Gross − Exemptions)",
+            "Inputs": "Limit ₹75,000",
+            "Limit": "₹75,000",
+            "Citation": "New Regime Std. Deduction",
+            "RawAmount": 75000,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Income Chargeable Under Salaries",
+            "Formula": "Gross − HRA Exemption − Standard Deduction − PT",
+            "Inputs": "₹58,14,392 − ₹0 − ₹75,000 − ₹0",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 5739392,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Total Taxable Income",
+            "Formula": "Salary + Consulting + Other − Deductions + Special-Rate Gains",
+            "Inputs": "₹57,39,392 + ₹0 + ₹0 − ₹0",
+            "Limit": null,
+            "Citation": "Sec. 516, Income-tax Act, 2025",
+            "RawAmount": 5739392,
+            "RoundedAmount": 5739390,
+            "Note": null
+          },
+          {
+            "Step": "Slab Tax",
+            "Formula": "Sum of slab slice × slab rate on rounded slab TI",
+            "Inputs": "Slab TI ₹57,39,390",
+            "Limit": null,
+            "Citation": "New Regime slabs (2026-27)",
+            "RawAmount": 1301817,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Surcharge",
+            "Formula": "Tax after rebate × 10%",
+            "Inputs": "₹13,01,817.00",
+            "Limit": "TI > ₹50,00,000",
+            "Citation": null,
+            "RawAmount": 130181.7,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Health & Education Cess",
+            "Formula": "Tax before cess × 4%",
+            "Inputs": "₹14,31,998.70 × 4%",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 57279.948,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Total Tax Payable",
+            "Formula": "Tax before cess + Cess, rounded per Sec. 516",
+            "Inputs": "₹14,31,998.70 + ₹57,279.95",
+            "Limit": null,
+            "Citation": "Sec. 516, Income-tax Act, 2025",
+            "RawAmount": 1489278.648,
+            "RoundedAmount": 1489280,
+            "Note": null
+          }
+        ],
+        "Warnings": [
+          {
+            "Code": "DraftRuleInUse",
+            "Severity": "Info",
+            "Message": "Calculating with DRAFT rule profile 'TY-2026-27-v1-draft'. Verify against official notifications before relying on final numbers."
+          },
+          {
+            "Code": "LandlordPanMissing",
+            "Severity": "Info",
+            "Message": "Annual rent (₹6,90,000) exceeds ₹1,00,000. Ensure landlord PAN and relationship details are ready for Form 124 (Rule 205)."
+          }
+        ],
+        "ConsultingTaxableIncome": 0,
+        "DividendIncome": 0,
+        "SpecialRateStcgEquity": 0,
+        "SpecialRateLtcgEquity": 0,
+        "SpecialRateTax": 0,
+        "BasicExemptionUsedOnSpecialGains": 0,
+        "SpecialRateOtherLtcg": 0,
+        "SlabRateCapitalGains": 0
+      },
+      "OldRegime": {
+        "Regime": "Old",
+        "GrossSalary": 5814392,
+        "BonusIncome": 0,
+        "EmployerPerquisiteExcess": 0,
+        "EmployerPerquisiteAccretion": 0,
+        "HraExemption": 490000,
+        "StandardDeduction": 50000,
+        "ProfessionalTaxDeduction": 2500,
+        "TaxableBeforeDeductions": 5271892,
+        "DeductionLines": [
+          {
+            "Category": "Sec123",
+            "Label": "Sec. 123 (formerly 80C)",
+            "Claimed": 150000,
+            "Allowed": 150000,
+            "Cap": 150000,
+            "Note": null
+          },
+          {
+            "Category": "Sec124OwnNps",
+            "Label": "Sec. 124(3) Own NPS (formerly 80CCD(1B))",
+            "Claimed": 50000,
+            "Allowed": 50000,
+            "Cap": 50000,
+            "Note": null
+          },
+          {
+            "Category": "Sec126SelfFamily",
+            "Label": "Sec. 126 Self & Family (80D)",
+            "Claimed": 25000,
+            "Allowed": 25000,
+            "Cap": 25000,
+            "Note": null
+          },
+          {
+            "Category": "Sec126Parents",
+            "Label": "Sec. 126 Parents (80D)",
+            "Claimed": 50000,
+            "Allowed": 50000,
+            "Cap": 50000,
+            "Note": null
+          },
+          {
+            "Category": "HomeLoanInterest",
+            "Label": "Home-loan Interest (Self-occupied)",
+            "Claimed": 200000,
+            "Allowed": 200000,
+            "Cap": 200000,
+            "Note": null
+          }
+        ],
+        "TotalDeductions": 475000,
+        "OtherTaxableIncome": 0,
+        "TaxableIncomeRaw": 4796892,
+        "TaxableIncomeRounded": 4796890,
+        "SlabLines": [
+          {
+            "From": 0,
+            "To": 250000,
+            "Rate": 0,
+            "TaxableSlice": 250000,
+            "Tax": 0
+          },
+          {
+            "From": 250000,
+            "To": 500000,
+            "Rate": 0.05,
+            "TaxableSlice": 250000,
+            "Tax": 12500
+          },
+          {
+            "From": 500000,
+            "To": 1000000,
+            "Rate": 0.2,
+            "TaxableSlice": 500000,
+            "Tax": 100000
+          },
+          {
+            "From": 1000000,
+            "To": null,
+            "Rate": 0.3,
+            "TaxableSlice": 3796890,
+            "Tax": 1139067
+          }
+        ],
+        "SlabTax": 1251567,
+        "Rebate": 0,
+        "RebateMarginalRelief": 0,
+        "TaxAfterRebate": 1251567,
+        "SurchargeRate": 0,
+        "Surcharge": 0,
+        "SurchargeMarginalRelief": 0,
+        "TaxBeforeCess": 1251567,
+        "Cess": 50062.68,
+        "TotalTaxRaw": 1301629.68,
+        "TotalTaxRounded": 1301630,
+        "EffectiveTaxRate": 0.2238634753212373709925302594,
+        "AnnualTakeHome": 4270262,
+        "MonthlyTakeHome": 355855,
+        "TdsPaid": 100000,
+        "TdsGap": 1201630,
+        "Trace": [
+          {
+            "Step": "Gross Salary & Perquisites",
+            "Formula": "Base Gross + Bonus + Employer NPS + Perquisite Excess + Accretion",
+            "Inputs": "₹58,14,392 + ₹0 + ₹0 + ₹0 + ₹0",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 5814392,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "HRA Exemption",
+            "Formula": "Sum of monthly min(Actual HRA, City% of Basic+DA, Rent − 10% of Basic+DA)",
+            "Inputs": "2 rent period(s)",
+            "Limit": "50% metro / 40% non-metro",
+            "Citation": "Rule 279, Income-tax Rules, 2026",
+            "RawAmount": 490000,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Standard Deduction",
+            "Formula": "min(Rule Limit, Gross − Exemptions)",
+            "Inputs": "Limit ₹50,000",
+            "Limit": "₹50,000",
+            "Citation": "Old Regime Std. Deduction",
+            "RawAmount": 50000,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Professional Tax Deduction",
+            "Formula": "Allowed under Old Regime only",
+            "Inputs": "₹2,500",
+            "Limit": null,
+            "Citation": "Old Regime only",
+            "RawAmount": 2500,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Income Chargeable Under Salaries",
+            "Formula": "Gross − HRA Exemption − Standard Deduction − PT",
+            "Inputs": "₹58,14,392 − ₹4,90,000 − ₹50,000 − ₹2,500",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 5271892,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Total Taxable Income",
+            "Formula": "Salary + Consulting + Other − Deductions + Special-Rate Gains",
+            "Inputs": "₹52,71,892 + ₹0 + ₹0 − ₹4,75,000",
+            "Limit": null,
+            "Citation": "Sec. 516, Income-tax Act, 2025",
+            "RawAmount": 4796892,
+            "RoundedAmount": 4796890,
+            "Note": null
+          },
+          {
+            "Step": "Slab Tax",
+            "Formula": "Sum of slab slice × slab rate on rounded slab TI",
+            "Inputs": "Slab TI ₹47,96,890",
+            "Limit": null,
+            "Citation": "Old Regime slabs (2026-27)",
+            "RawAmount": 1251567,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Health & Education Cess",
+            "Formula": "Tax before cess × 4%",
+            "Inputs": "₹12,51,567.00 × 4%",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 50062.68,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Total Tax Payable",
+            "Formula": "Tax before cess + Cess, rounded per Sec. 516",
+            "Inputs": "₹12,51,567.00 + ₹50,062.68",
+            "Limit": null,
+            "Citation": "Sec. 516, Income-tax Act, 2025",
+            "RawAmount": 1301629.68,
+            "RoundedAmount": 1301630,
+            "Note": null
+          }
+        ],
+        "Warnings": [
+          {
+            "Code": "DraftRuleInUse",
+            "Severity": "Info",
+            "Message": "Calculating with DRAFT rule profile 'TY-2026-27-v1-draft'. Verify against official notifications before relying on final numbers."
+          },
+          {
+            "Code": "LandlordPanMissing",
+            "Severity": "Info",
+            "Message": "Annual rent (₹6,90,000) exceeds ₹1,00,000. Ensure landlord PAN and relationship details are ready for Form 124 (Rule 205)."
+          }
+        ],
+        "ConsultingTaxableIncome": 0,
+        "DividendIncome": 0,
+        "SpecialRateStcgEquity": 0,
+        "SpecialRateLtcgEquity": 0,
+        "SpecialRateTax": 0,
+        "BasicExemptionUsedOnSpecialGains": 0,
+        "SpecialRateOtherLtcg": 0,
+        "SlabRateCapitalGains": 0
+      },
+      "RecommendedRegime": "Old",
+      "AnnualSavings": 187650,
+      "SharedWarnings": [
+        {
+          "Code": "DraftRuleInUse",
+          "Severity": "Info",
+          "Message": "Calculating with DRAFT rule profile 'TY-2026-27-v1-draft'. Verify against official notifications before relying on final numbers."
+        },
+        {
+          "Code": "LandlordPanMissing",
+          "Severity": "Info",
+          "Message": "Annual rent (₹6,90,000) exceeds ₹1,00,000. Ensure landlord PAN and relationship details are ready for Form 124 (Rule 205)."
+        }
+      ],
+      "ConsultingSummary": null,
+      "CapitalGainsSummary": null
+    },
+    "RevisedPeriod": {
+      "EmployerName": "Synthetic Corp",
+      "StartDate": "2026-04-01",
+      "EndDate": "2027-03-31",
+      "IsPreviousEmployer": false,
+      "PfMode": "PercentOfBasic",
+      "PfRate": 0.12,
+      "GratuityRate": 0.0481,
+      "MinWageRatio": 0.5,
+      "ProfessionalTaxAnnual": 2500,
+      "Components": [
+        {
+          "Code": "Basic",
+          "Label": "Basic Salary",
+          "AnnualAmount": 2200000,
+          "PaidMonthly": true,
+          "Taxable": true,
+          "PfBasis": true,
+          "HraBasis": true,
+          "IsFixed": false
+        },
+        {
+          "Code": "Basket",
+          "Label": "Basket of Allowances",
+          "AnnualAmount": 1129915,
+          "PaidMonthly": true,
+          "Taxable": true,
+          "PfBasis": false,
+          "HraBasis": false,
+          "IsFixed": false
+        },
+        {
+          "Code": "Hra",
+          "Label": "House Rent Allowance (HRA)",
+          "AnnualAmount": 3065916,
+          "PaidMonthly": true,
+          "Taxable": true,
+          "PfBasis": false,
+          "HraBasis": false,
+          "IsFixed": false
+        },
+        {
+          "Code": "EmployerPf",
+          "Label": "Employer PF",
+          "AnnualAmount": 264000,
+          "PaidMonthly": false,
+          "Taxable": false,
+          "PfBasis": false,
+          "HraBasis": false,
+          "IsFixed": false
+        },
+        {
+          "Code": "Gratuity",
+          "Label": "Gratuity",
+          "AnnualAmount": 160169,
+          "PaidMonthly": false,
+          "Taxable": false,
+          "PfBasis": false,
+          "HraBasis": false,
+          "IsFixed": false
+        },
+        {
+          "Code": "EmployeePf",
+          "Label": "Employee PF",
+          "AnnualAmount": 264000,
+          "PaidMonthly": true,
+          "Taxable": false,
+          "PfBasis": false,
+          "HraBasis": false,
+          "IsFixed": false
+        }
+      ]
+    },
+    "RevisedSummary": {
+      "Basic": 2200000,
+      "Basket": 1129915,
+      "Wages": 3329915,
+      "Hra": 3065916,
+      "OtherCash": 0,
+      "BaseSalaryGross": 6395831,
+      "EmployerPf": 264000,
+      "Remuneration": 6659831,
+      "Gratuity": 160169,
+      "EmployerNps": 0,
+      "Superannuation": 0,
+      "OtherCtc": 0,
+      "EmployeePf": 264000,
+      "AnnualCtc": 6820000,
+      "WagesToRemunerationRatio": 0.4999999249230198183707664654,
+      "CombinedEmployerRetirementContributions": 264000,
+      "EmployerContributionExcess": 0,
+      "ProfessionalTaxAnnual": 2500,
+      "MonthlyGross": 532985.92,
+      "Warnings": [
+        {
+          "Code": "WageRuleBreach",
+          "Severity": "Warning",
+          "Message": "Wages are 50.00% of remuneration, below the 50% floor. Warn-only mode: components were NOT auto-adjusted (Code on Wages, 2019 (effective 21 Nov 2025))."
+        }
+      ]
+    },
+    "BaseChangeAmount": 581439,
+    "BaseChangePercent": 10,
+    "CtcChangeAmount": 620000,
+    "CtcChangePercent": 10,
+    "TaxResult": {
+      "TaxYear": "2026-27",
+      "RuleVersion": "TY-2026-27-v1-draft",
+      "RuleStatus": "Draft",
+      "ActiveSources": {
+        "HasSalary": true,
+        "HasConsulting": false,
+        "HasCapitalGains": false,
+        "HasOtherIncome": false,
+        "HasAnyIncome": true,
+        "BadgeLabel": "Salary"
+      },
+      "SalarySummary": {
+        "Basic": 2200000,
+        "Basket": 1129915,
+        "Wages": 3329915,
+        "Hra": 3065916,
+        "OtherCash": 0,
+        "BaseSalaryGross": 6395831,
+        "EmployerPf": 264000,
+        "Remuneration": 6659831,
+        "Gratuity": 160169,
+        "EmployerNps": 0,
+        "Superannuation": 0,
+        "OtherCtc": 0,
+        "EmployeePf": 264000,
+        "AnnualCtc": 6820000,
+        "WagesToRemunerationRatio": 0.4999999249230198183707664654,
+        "CombinedEmployerRetirementContributions": 264000,
+        "EmployerContributionExcess": 0,
+        "ProfessionalTaxAnnual": 2500,
+        "MonthlyGross": 532985.92,
+        "Warnings": [
+          {
+            "Code": "WageRuleBreach",
+            "Severity": "Warning",
+            "Message": "Wages are 50.00% of remuneration, below the 50% floor. Warn-only mode: components were NOT auto-adjusted (Code on Wages, 2019 (effective 21 Nov 2025))."
+          }
+        ]
+      },
+      "HraMonthlyBreakdowns": [
+        {
+          "MonthIndex": 1,
+          "Year": 2026,
+          "Month": 4,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 183333.33,
+          "HraReceived": 255493,
+          "RentPaid": 50000,
+          "LimbActualHra": 255493,
+          "LimbCityPercent": 91666.67,
+          "LimbRentMinus10": 31666.67,
+          "Exemption": 31666.67,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 2,
+          "Year": 2026,
+          "Month": 5,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 183333.33,
+          "HraReceived": 255493,
+          "RentPaid": 50000,
+          "LimbActualHra": 255493,
+          "LimbCityPercent": 91666.67,
+          "LimbRentMinus10": 31666.67,
+          "Exemption": 31666.67,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 3,
+          "Year": 2026,
+          "Month": 6,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 183333.33,
+          "HraReceived": 255493,
+          "RentPaid": 50000,
+          "LimbActualHra": 255493,
+          "LimbCityPercent": 91666.67,
+          "LimbRentMinus10": 31666.67,
+          "Exemption": 31666.67,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 4,
+          "Year": 2026,
+          "Month": 7,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 183333.33,
+          "HraReceived": 255493,
+          "RentPaid": 50000,
+          "LimbActualHra": 255493,
+          "LimbCityPercent": 91666.67,
+          "LimbRentMinus10": 31666.67,
+          "Exemption": 31666.67,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 5,
+          "Year": 2026,
+          "Month": 8,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 183333.33,
+          "HraReceived": 255493,
+          "RentPaid": 50000,
+          "LimbActualHra": 255493,
+          "LimbCityPercent": 91666.67,
+          "LimbRentMinus10": 31666.67,
+          "Exemption": 31666.67,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 6,
+          "Year": 2026,
+          "Month": 9,
+          "City": "Pune",
+          "IsMetro": true,
+          "EligibleSalary": 183333.33,
+          "HraReceived": 255493,
+          "RentPaid": 50000,
+          "LimbActualHra": 255493,
+          "LimbCityPercent": 91666.67,
+          "LimbRentMinus10": 31666.67,
+          "Exemption": 31666.67,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 7,
+          "Year": 2026,
+          "Month": 10,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 183333.33,
+          "HraReceived": 255493,
+          "RentPaid": 65000,
+          "LimbActualHra": 255493,
+          "LimbCityPercent": 91666.67,
+          "LimbRentMinus10": 46666.67,
+          "Exemption": 46666.67,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 8,
+          "Year": 2026,
+          "Month": 11,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 183333.33,
+          "HraReceived": 255493,
+          "RentPaid": 65000,
+          "LimbActualHra": 255493,
+          "LimbCityPercent": 91666.67,
+          "LimbRentMinus10": 46666.67,
+          "Exemption": 46666.67,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 9,
+          "Year": 2026,
+          "Month": 12,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 183333.33,
+          "HraReceived": 255493,
+          "RentPaid": 65000,
+          "LimbActualHra": 255493,
+          "LimbCityPercent": 91666.67,
+          "LimbRentMinus10": 46666.67,
+          "Exemption": 46666.67,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 10,
+          "Year": 2027,
+          "Month": 1,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 183333.33,
+          "HraReceived": 255493,
+          "RentPaid": 65000,
+          "LimbActualHra": 255493,
+          "LimbCityPercent": 91666.67,
+          "LimbRentMinus10": 46666.67,
+          "Exemption": 46666.67,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 11,
+          "Year": 2027,
+          "Month": 2,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 183333.33,
+          "HraReceived": 255493,
+          "RentPaid": 65000,
+          "LimbActualHra": 255493,
+          "LimbCityPercent": 91666.67,
+          "LimbRentMinus10": 46666.67,
+          "Exemption": 46666.67,
+          "LimitingLimb": "Rent minus 10% of salary"
+        },
+        {
+          "MonthIndex": 12,
+          "Year": 2027,
+          "Month": 3,
+          "City": "Bengaluru",
+          "IsMetro": true,
+          "EligibleSalary": 183333.33,
+          "HraReceived": 255493,
+          "RentPaid": 65000,
+          "LimbActualHra": 255493,
+          "LimbCityPercent": 91666.67,
+          "LimbRentMinus10": 46666.67,
+          "Exemption": 46666.67,
+          "LimitingLimb": "Rent minus 10% of salary"
+        }
+      ],
+      "NewRegime": {
+        "Regime": "New",
+        "GrossSalary": 6395831,
+        "BonusIncome": 0,
+        "EmployerPerquisiteExcess": 0,
+        "EmployerPerquisiteAccretion": 0,
+        "HraExemption": 0,
+        "StandardDeduction": 75000,
+        "ProfessionalTaxDeduction": 0,
+        "TaxableBeforeDeductions": 6320831,
+        "DeductionLines": [
+          {
+            "Category": "Sec123",
+            "Label": "Sec. 123 (formerly 80C)",
+            "Claimed": 150000,
+            "Allowed": 0,
+            "Cap": 150000,
+            "Note": "Not available in New Regime"
+          },
+          {
+            "Category": "Sec124OwnNps",
+            "Label": "Sec. 124(3) Own NPS (formerly 80CCD(1B))",
+            "Claimed": 50000,
+            "Allowed": 0,
+            "Cap": 50000,
+            "Note": "Old Regime only"
+          },
+          {
+            "Category": "Sec126SelfFamily",
+            "Label": "Sec. 126 Self & Family (80D)",
+            "Claimed": 25000,
+            "Allowed": 0,
+            "Cap": 25000,
+            "Note": "Old Regime only"
+          },
+          {
+            "Category": "Sec126Parents",
+            "Label": "Sec. 126 Parents (80D)",
+            "Claimed": 50000,
+            "Allowed": 0,
+            "Cap": 50000,
+            "Note": "Old Regime only"
+          },
+          {
+            "Category": "HomeLoanInterest",
+            "Label": "Home-loan Interest (Self-occupied)",
+            "Claimed": 200000,
+            "Allowed": 0,
+            "Cap": 200000,
+            "Note": "Old Regime only"
+          }
+        ],
+        "TotalDeductions": 0,
+        "OtherTaxableIncome": 0,
+        "TaxableIncomeRaw": 6320831,
+        "TaxableIncomeRounded": 6320830,
+        "SlabLines": [
+          {
+            "From": 0,
+            "To": 400000,
+            "Rate": 0,
+            "TaxableSlice": 400000,
+            "Tax": 0
+          },
+          {
+            "From": 400000,
+            "To": 800000,
+            "Rate": 0.05,
+            "TaxableSlice": 400000,
+            "Tax": 20000
+          },
+          {
+            "From": 800000,
+            "To": 1200000,
+            "Rate": 0.1,
+            "TaxableSlice": 400000,
+            "Tax": 40000
+          },
+          {
+            "From": 1200000,
+            "To": 1600000,
+            "Rate": 0.15,
+            "TaxableSlice": 400000,
+            "Tax": 60000
+          },
+          {
+            "From": 1600000,
+            "To": 2000000,
+            "Rate": 0.2,
+            "TaxableSlice": 400000,
+            "Tax": 80000
+          },
+          {
+            "From": 2000000,
+            "To": 2400000,
+            "Rate": 0.25,
+            "TaxableSlice": 400000,
+            "Tax": 100000
+          },
+          {
+            "From": 2400000,
+            "To": null,
+            "Rate": 0.3,
+            "TaxableSlice": 3920830,
+            "Tax": 1176249
+          }
+        ],
+        "SlabTax": 1476249,
+        "Rebate": 0,
+        "RebateMarginalRelief": 0,
+        "TaxAfterRebate": 1476249,
+        "SurchargeRate": 0.1,
+        "Surcharge": 147624.9,
+        "SurchargeMarginalRelief": 0,
+        "TaxBeforeCess": 1623873.9,
+        "Cess": 64954.956,
+        "TotalTaxRaw": 1688828.856,
+        "TotalTaxRounded": 1688830,
+        "EffectiveTaxRate": 0.2640516924227672682408275015,
+        "AnnualTakeHome": 4440501,
+        "MonthlyTakeHome": 370042,
+        "TdsPaid": 100000,
+        "TdsGap": 1588830,
+        "Trace": [
+          {
+            "Step": "Gross Salary & Perquisites",
+            "Formula": "Base Gross + Bonus + Employer NPS + Perquisite Excess + Accretion",
+            "Inputs": "₹63,95,831 + ₹0 + ₹0 + ₹0 + ₹0",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 6395831,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Standard Deduction",
+            "Formula": "min(Rule Limit, Gross − Exemptions)",
+            "Inputs": "Limit ₹75,000",
+            "Limit": "₹75,000",
+            "Citation": "New Regime Std. Deduction",
+            "RawAmount": 75000,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Income Chargeable Under Salaries",
+            "Formula": "Gross − HRA Exemption − Standard Deduction − PT",
+            "Inputs": "₹63,95,831 − ₹0 − ₹75,000 − ₹0",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 6320831,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Total Taxable Income",
+            "Formula": "Salary + Consulting + Other − Deductions + Special-Rate Gains",
+            "Inputs": "₹63,20,831 + ₹0 + ₹0 − ₹0",
+            "Limit": null,
+            "Citation": "Sec. 516, Income-tax Act, 2025",
+            "RawAmount": 6320831,
+            "RoundedAmount": 6320830,
+            "Note": null
+          },
+          {
+            "Step": "Slab Tax",
+            "Formula": "Sum of slab slice × slab rate on rounded slab TI",
+            "Inputs": "Slab TI ₹63,20,830",
+            "Limit": null,
+            "Citation": "New Regime slabs (2026-27)",
+            "RawAmount": 1476249,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Surcharge",
+            "Formula": "Tax after rebate × 10%",
+            "Inputs": "₹14,76,249.00",
+            "Limit": "TI > ₹50,00,000",
+            "Citation": null,
+            "RawAmount": 147624.9,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Health & Education Cess",
+            "Formula": "Tax before cess × 4%",
+            "Inputs": "₹16,23,873.90 × 4%",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 64954.956,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Total Tax Payable",
+            "Formula": "Tax before cess + Cess, rounded per Sec. 516",
+            "Inputs": "₹16,23,873.90 + ₹64,954.96",
+            "Limit": null,
+            "Citation": "Sec. 516, Income-tax Act, 2025",
+            "RawAmount": 1688828.856,
+            "RoundedAmount": 1688830,
+            "Note": null
+          }
+        ],
+        "Warnings": [
+          {
+            "Code": "WageRuleBreach",
+            "Severity": "Warning",
+            "Message": "Wages are 50.00% of remuneration, below the 50% floor. Warn-only mode: components were NOT auto-adjusted (Code on Wages, 2019 (effective 21 Nov 2025))."
+          },
+          {
+            "Code": "DraftRuleInUse",
+            "Severity": "Info",
+            "Message": "Calculating with DRAFT rule profile 'TY-2026-27-v1-draft'. Verify against official notifications before relying on final numbers."
+          },
+          {
+            "Code": "LandlordPanMissing",
+            "Severity": "Info",
+            "Message": "Annual rent (₹6,90,000) exceeds ₹1,00,000. Ensure landlord PAN and relationship details are ready for Form 124 (Rule 205)."
+          }
+        ],
+        "ConsultingTaxableIncome": 0,
+        "DividendIncome": 0,
+        "SpecialRateStcgEquity": 0,
+        "SpecialRateLtcgEquity": 0,
+        "SpecialRateTax": 0,
+        "BasicExemptionUsedOnSpecialGains": 0,
+        "SpecialRateOtherLtcg": 0,
+        "SlabRateCapitalGains": 0
+      },
+      "OldRegime": {
+        "Regime": "Old",
+        "GrossSalary": 6395831,
+        "BonusIncome": 0,
+        "EmployerPerquisiteExcess": 0,
+        "EmployerPerquisiteAccretion": 0,
+        "HraExemption": 470000,
+        "StandardDeduction": 50000,
+        "ProfessionalTaxDeduction": 2500,
+        "TaxableBeforeDeductions": 5873331,
+        "DeductionLines": [
+          {
+            "Category": "Sec123",
+            "Label": "Sec. 123 (formerly 80C)",
+            "Claimed": 150000,
+            "Allowed": 150000,
+            "Cap": 150000,
+            "Note": null
+          },
+          {
+            "Category": "Sec124OwnNps",
+            "Label": "Sec. 124(3) Own NPS (formerly 80CCD(1B))",
+            "Claimed": 50000,
+            "Allowed": 50000,
+            "Cap": 50000,
+            "Note": null
+          },
+          {
+            "Category": "Sec126SelfFamily",
+            "Label": "Sec. 126 Self & Family (80D)",
+            "Claimed": 25000,
+            "Allowed": 25000,
+            "Cap": 25000,
+            "Note": null
+          },
+          {
+            "Category": "Sec126Parents",
+            "Label": "Sec. 126 Parents (80D)",
+            "Claimed": 50000,
+            "Allowed": 50000,
+            "Cap": 50000,
+            "Note": null
+          },
+          {
+            "Category": "HomeLoanInterest",
+            "Label": "Home-loan Interest (Self-occupied)",
+            "Claimed": 200000,
+            "Allowed": 200000,
+            "Cap": 200000,
+            "Note": null
+          }
+        ],
+        "TotalDeductions": 475000,
+        "OtherTaxableIncome": 0,
+        "TaxableIncomeRaw": 5398331,
+        "TaxableIncomeRounded": 5398330,
+        "SlabLines": [
+          {
+            "From": 0,
+            "To": 250000,
+            "Rate": 0,
+            "TaxableSlice": 250000,
+            "Tax": 0
+          },
+          {
+            "From": 250000,
+            "To": 500000,
+            "Rate": 0.05,
+            "TaxableSlice": 250000,
+            "Tax": 12500
+          },
+          {
+            "From": 500000,
+            "To": 1000000,
+            "Rate": 0.2,
+            "TaxableSlice": 500000,
+            "Tax": 100000
+          },
+          {
+            "From": 1000000,
+            "To": null,
+            "Rate": 0.3,
+            "TaxableSlice": 4398330,
+            "Tax": 1319499
+          }
+        ],
+        "SlabTax": 1431999,
+        "Rebate": 0,
+        "RebateMarginalRelief": 0,
+        "TaxAfterRebate": 1431999,
+        "SurchargeRate": 0.1,
+        "Surcharge": 143199.9,
+        "SurchargeMarginalRelief": 0,
+        "TaxBeforeCess": 1575198.9,
+        "Cess": 63007.956,
+        "TotalTaxRaw": 1638206.856,
+        "TotalTaxRounded": 1638210,
+        "EffectiveTaxRate": 0.2561371618480851041873995733,
+        "AnnualTakeHome": 4491121,
+        "MonthlyTakeHome": 374260,
+        "TdsPaid": 100000,
+        "TdsGap": 1538210,
+        "Trace": [
+          {
+            "Step": "Gross Salary & Perquisites",
+            "Formula": "Base Gross + Bonus + Employer NPS + Perquisite Excess + Accretion",
+            "Inputs": "₹63,95,831 + ₹0 + ₹0 + ₹0 + ₹0",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 6395831,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "HRA Exemption",
+            "Formula": "Sum of monthly min(Actual HRA, City% of Basic+DA, Rent − 10% of Basic+DA)",
+            "Inputs": "2 rent period(s)",
+            "Limit": "50% metro / 40% non-metro",
+            "Citation": "Rule 279, Income-tax Rules, 2026",
+            "RawAmount": 470000,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Standard Deduction",
+            "Formula": "min(Rule Limit, Gross − Exemptions)",
+            "Inputs": "Limit ₹50,000",
+            "Limit": "₹50,000",
+            "Citation": "Old Regime Std. Deduction",
+            "RawAmount": 50000,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Professional Tax Deduction",
+            "Formula": "Allowed under Old Regime only",
+            "Inputs": "₹2,500",
+            "Limit": null,
+            "Citation": "Old Regime only",
+            "RawAmount": 2500,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Income Chargeable Under Salaries",
+            "Formula": "Gross − HRA Exemption − Standard Deduction − PT",
+            "Inputs": "₹63,95,831 − ₹4,70,000 − ₹50,000 − ₹2,500",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 5873331,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Total Taxable Income",
+            "Formula": "Salary + Consulting + Other − Deductions + Special-Rate Gains",
+            "Inputs": "₹58,73,331 + ₹0 + ₹0 − ₹4,75,000",
+            "Limit": null,
+            "Citation": "Sec. 516, Income-tax Act, 2025",
+            "RawAmount": 5398331,
+            "RoundedAmount": 5398330,
+            "Note": null
+          },
+          {
+            "Step": "Slab Tax",
+            "Formula": "Sum of slab slice × slab rate on rounded slab TI",
+            "Inputs": "Slab TI ₹53,98,330",
+            "Limit": null,
+            "Citation": "Old Regime slabs (2026-27)",
+            "RawAmount": 1431999,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Surcharge",
+            "Formula": "Tax after rebate × 10%",
+            "Inputs": "₹14,31,999.00",
+            "Limit": "TI > ₹50,00,000",
+            "Citation": null,
+            "RawAmount": 143199.9,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Health & Education Cess",
+            "Formula": "Tax before cess × 4%",
+            "Inputs": "₹15,75,198.90 × 4%",
+            "Limit": null,
+            "Citation": null,
+            "RawAmount": 63007.956,
+            "RoundedAmount": null,
+            "Note": null
+          },
+          {
+            "Step": "Total Tax Payable",
+            "Formula": "Tax before cess + Cess, rounded per Sec. 516",
+            "Inputs": "₹15,75,198.90 + ₹63,007.96",
+            "Limit": null,
+            "Citation": "Sec. 516, Income-tax Act, 2025",
+            "RawAmount": 1638206.856,
+            "RoundedAmount": 1638210,
+            "Note": null
+          }
+        ],
+        "Warnings": [
+          {
+            "Code": "WageRuleBreach",
+            "Severity": "Warning",
+            "Message": "Wages are 50.00% of remuneration, below the 50% floor. Warn-only mode: components were NOT auto-adjusted (Code on Wages, 2019 (effective 21 Nov 2025))."
+          },
+          {
+            "Code": "DraftRuleInUse",
+            "Severity": "Info",
+            "Message": "Calculating with DRAFT rule profile 'TY-2026-27-v1-draft'. Verify against official notifications before relying on final numbers."
+          },
+          {
+            "Code": "LandlordPanMissing",
+            "Severity": "Info",
+            "Message": "Annual rent (₹6,90,000) exceeds ₹1,00,000. Ensure landlord PAN and relationship details are ready for Form 124 (Rule 205)."
+          }
+        ],
+        "ConsultingTaxableIncome": 0,
+        "DividendIncome": 0,
+        "SpecialRateStcgEquity": 0,
+        "SpecialRateLtcgEquity": 0,
+        "SpecialRateTax": 0,
+        "BasicExemptionUsedOnSpecialGains": 0,
+        "SpecialRateOtherLtcg": 0,
+        "SlabRateCapitalGains": 0
+      },
+      "RecommendedRegime": "Old",
+      "AnnualSavings": 50620,
+      "SharedWarnings": [
+        {
+          "Code": "WageRuleBreach",
+          "Severity": "Warning",
+          "Message": "Wages are 50.00% of remuneration, below the 50% floor. Warn-only mode: components were NOT auto-adjusted (Code on Wages, 2019 (effective 21 Nov 2025))."
+        },
+        {
+          "Code": "DraftRuleInUse",
+          "Severity": "Info",
+          "Message": "Calculating with DRAFT rule profile 'TY-2026-27-v1-draft'. Verify against official notifications before relying on final numbers."
+        },
+        {
+          "Code": "LandlordPanMissing",
+          "Severity": "Info",
+          "Message": "Annual rent (₹6,90,000) exceeds ₹1,00,000. Ensure landlord PAN and relationship details are ready for Form 124 (Rule 205)."
+        }
+      ],
+      "ConsultingSummary": null,
+      "CapitalGainsSummary": null
+    },
+    "AnnualPostTaxIncrement": 220859,
+    "MonthlyPostTaxIncrement": 18405,
+    "IncrementalTax": 336580,
+    "EffectivePostTaxHikePercent": 5.17,
+    "Warnings": [
+      {
+        "Code": "ProportionalBasisNote",
+        "Severity": "Info",
+        "Message": "With proportional scaling and no locked components, applying the same % on Base Salary or CTC yields the same result (apart from ₹1 rounding)."
+      },
+      {
+        "Code": "WageRuleBreach",
+        "Severity": "Warning",
+        "Message": "Wages are 50.00% of remuneration, below the 50% floor. Warn-only mode: components were NOT auto-adjusted (Code on Wages, 2019 (effective 21 Nov 2025))."
+      },
+      {
+        "Code": "DraftRuleInUse",
+        "Severity": "Info",
+        "Message": "Calculating with DRAFT rule profile 'TY-2026-27-v1-draft'. Verify against official notifications before relying on final numbers."
+      },
+      {
+        "Code": "LandlordPanMissing",
+        "Severity": "Info",
+        "Message": "Annual rent (₹6,90,000) exceeds ₹1,00,000. Ensure landlord PAN and relationship details are ready for Form 124 (Rule 205)."
+      }
+    ],
+    "EffectiveMonthCount": 12,
+    "PostEffectiveMonthlyIncrement": 18405
+  }
+]

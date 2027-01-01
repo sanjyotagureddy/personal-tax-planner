@@ -1,0 +1,399 @@
+@page
+@model IncomeModel
+@{
+    ViewData["Title"] = "Income & Consulting";
+    ViewData["ActivePage"] = "Income";
+    var v = Model.View;
+    var cs = v.ConsultingSummary;
+    var s = v.ConsultingSettings;
+    var limitPct = cs.ApplicablePresumptiveLimit > 0 ? Math.Min(100m, (cs.GrossReceipts / cs.ApplicablePresumptiveLimit) * 100m) : 0m;
+    var gstPct = cs.GstThreshold > 0 ? Math.Min(100m, (cs.GstTurnover / cs.GstThreshold) * 100m) : 0m;
+    var defaultDate = TaxPlanner.Domain.Common.TaxYear.Parse(v.TaxYear).StartDate.ToString("yyyy-MM-dd");
+}
+
+<section class="kpi-grid">
+    <div class="card">
+        <div class="kpi-label">Active Sources</div>
+        <div class="kpi-value" style="font-size:17px;">@v.Comparison.ActiveSources.BadgeLabel</div>
+        <div class="kpi-sub">TY @v.TaxYear</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">Gross Receipts (excl. GST)</div>
+        <div class="kpi-value">@FormatInr.Currency(cs.GrossReceipts)</div>
+        <div class="kpi-sub">Cash: @FormatInr.Percent(cs.CashReceiptShare, 1) · TDS: @FormatInr.Currency(cs.TotalTdsDeducted)</div>
+    </div>
+    <div class="card @(cs.SelectedMethod == ConsultingMethod.PresumptiveSec58 ? "card-winner" : "")">
+        <div class="kpi-label">Sec. 58 Presumptive (50%)</div>
+        <div class="kpi-value">@FormatInr.Currency(cs.PresumptiveDeclaredProfit)</div>
+        <div class="kpi-sub">@(cs.IsPresumptiveEligible ? $"Limit {FormatInr.Currency(cs.ApplicablePresumptiveLimit)}" : "Blocked (over limit)")</div>
+    </div>
+    <div class="card @(cs.SelectedMethod == ConsultingMethod.ActualExpenses ? "card-winner" : "")">
+        <div class="kpi-label">Actual Expenses Profit</div>
+        <div class="kpi-value">@FormatInr.Currency(cs.ActualProfitTaxable)</div>
+        <div class="kpi-sub">Exp: @FormatInr.Currency(cs.TotalExpenses) · Depr: @FormatInr.Currency(cs.TotalDepreciation)</div>
+    </div>
+    <div class="card">
+        <div class="kpi-label">GST Turnover</div>
+        <div class="kpi-value">@FormatInr.Currency(cs.GstTurnover)</div>
+        <div class="kpi-sub">Threshold: @FormatInr.Currency(cs.GstThreshold)@(cs.HasExportOfServices ? " · Exports" : "")</div>
+    </div>
+</section>
+
+@foreach (var w in cs.Warnings)
+{
+    var cls = w.Severity == WarningSeverity.Error ? "banner-error"
+        : w.Severity == WarningSeverity.Warning ? "banner-warn"
+        : "banner-info";
+    <div class="banner @cls">@w.Message</div>
+}
+
+<div class="grid-2">
+    <section class="card">
+        <h2 class="card-title">
+            <span>Sec. 58 (44ADA) Eligibility &amp; Method</span>
+            <span class="badge @(cs.BooksAndAuditRequired ? "badge-draft" : "badge-verified")">
+                @(cs.BooksAndAuditRequired ? "Books / Audit Flag" : "No Audit Required")
+            </span>
+        </h2>
+
+        <div style="margin-bottom: 12px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                <span>Limit used (@(cs.IsEnhancedLimitApplicable ? "₹75L enhanced — cash ≤ 5%" : "₹50L base"))</span>
+                <strong>@limitPct.ToString("F0")%</strong>
+            </div>
+            <div class="raise-bar">
+                <div class="raise-bar-seg" style="width:@limitPct.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%; background:@(cs.IsPresumptiveEligible ? (limitPct >= 80m ? "var(--warn)" : "var(--forest)") : "var(--danger)");"></div>
+            </div>
+        </div>
+
+        <form method="post" asp-page-handler="SaveSettings">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="method">Taxable Profit Method</label>
+                    <select id="method" name="method">
+                        <option value="PresumptiveSec58" selected="@(s.Method == ConsultingMethod.PresumptiveSec58)">Presumptive (Sec. 58 / 50%)</option>
+                        <option value="ActualExpenses" selected="@(s.Method == ConsultingMethod.ActualExpenses)">Actual Expenses &amp; Depreciation</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="declaredProfitOverride">Declared Profit Override (₹)</label>
+                    <input id="declaredProfitOverride" name="declaredProfitOverride" type="number" step="any" min="0" value="@s.DeclaredProfitOverride" placeholder="Auto (≥ 50%)" />
+                    <span class="field-hint">Declaring below 50% flags books &amp; audit.</span>
+                </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px; margin-top:12px;">
+                <label class="field-inline"><input type="checkbox" name="isGstRegistered" value="true" checked="@s.IsGstRegistered" /> GST Registered</label>
+                <label class="field-inline"><input type="checkbox" name="isQrmpFiler" value="true" checked="@s.IsQrmpFiler" /> QRMP Quarterly Filer (else Monthly)</label>
+                <label class="field-inline"><input type="checkbox" name="isSpecialCategoryState" value="true" checked="@s.IsSpecialCategoryState" /> Special Category State (₹10L GST threshold)</label>
+                <label class="field-inline"><input type="checkbox" name="hasOptedOutToOldRegime" value="true" checked="@s.HasOptedOutToOldRegime" /> Opted out to Old Regime (Form 10-IEA)</label>
+                <label class="field-inline"><input type="checkbox" name="hasUsedOneTimeSwitchBack" value="true" checked="@s.HasUsedOneTimeSwitchBack" /> Used one-time switch back to New Regime</label>
+            </div>
+            <div class="btn-row">
+                <button type="submit" class="btn btn-primary">Save Consulting &amp; GST Settings</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 class="card-title">
+            <span>GST Registration &amp; Return Tracker</span>
+            <span class="badge @(cs.GstRegistrationRequired && !s.IsGstRegistered ? "badge-error" : "badge-neutral")">
+                @(s.IsGstRegistered ? "Registered" : (cs.GstRegistrationRequired ? "Registration Due" : "Below Threshold"))
+            </span>
+        </h2>
+
+        <div style="margin-bottom: 12px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                <span>Aggregate turnover vs @FormatInr.Currency(cs.GstThreshold)</span>
+                <strong>@gstPct.ToString("F0")%</strong>
+            </div>
+            <div class="raise-bar">
+                <div class="raise-bar-seg" style="width:@gstPct.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)%; background:@(cs.GstRegistrationRequired ? "var(--terra)" : "var(--forest)");"></div>
+            </div>
+        </div>
+
+        <p class="trace-meta" style="margin-top:0;">
+            Total GST collected: <strong>@FormatInr.Currency(cs.TotalGstCollected)</strong> (excluded from Sec. 58 gross receipts — confirm with CA).
+            @if (cs.HasExportOfServices)
+            {
+                <span> Zero-rated exports present (LUT avoids IGST).</span>
+            }
+        </p>
+
+        <div class="table-wrap" style="max-height: 220px; overflow-y: auto;">
+            <table class="compact-table">
+                <thead>
+                    <tr>
+                        <th>Return</th>
+                        <th>Period</th>
+                        <th class="num">Due Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in cs.UpcomingGstDueDates)
+                    {
+                        <tr>
+                            <td><strong>@d.ReturnName</strong></td>
+                            <td>@d.PeriodLabel</td>
+                            <td class="num">@d.DueDate.ToString("dd MMM yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<section class="card">
+    <h2 class="card-title">Consulting Invoice Register</h2>
+    <form method="post" asp-page-handler="AddReceipt" style="margin-bottom:14px;">
+        <div class="form-grid">
+            <div class="field"><label>Client</label><input name="clientName" required placeholder="Acme Corp" /></div>
+            <div class="field"><label>Invoice Date</label><input name="invoiceDate" type="date" required value="@defaultDate" /></div>
+            <div class="field"><label>Received Date</label><input name="receivedDate" type="date" /></div>
+            <div class="field"><label>Amount before GST (₹)</label><input name="amountBeforeGst" type="number" step="any" min="0" required value="0" /></div>
+            <div class="field"><label>GST (₹)</label><input name="gstAmount" type="number" step="any" min="0" value="0" /></div>
+            <div class="field"><label>TDS Deducted (₹)</label><input name="tdsDeducted" type="number" step="any" min="0" value="0" /></div>
+            <div class="field">
+                <label>Receipt Mode</label>
+                <select name="receiptMode">
+                    <option value="BankTransfer">Bank Transfer</option>
+                    <option value="Upi">UPI</option>
+                    <option value="WireExport">Wire (Export)</option>
+                    <option value="Cheque">Cheque</option>
+                    <option value="Cash">Cash</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Supply Type</label>
+                <select name="supplyType">
+                    <option value="Domestic">Domestic</option>
+                    <option value="ExportZeroRated">Export of Services (Zero-Rated)</option>
+                </select>
+            </div>
+        </div>
+        <div class="btn-row">
+            <button type="submit" class="btn btn-primary">Add Invoice</button>
+        </div>
+    </form>
+
+    @if (v.Receipts.Count > 0)
+    {
+        <div class="table-wrap">
+            <table class="compact-table">
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>Invoice</th>
+                        <th>Received</th>
+                        <th>Mode</th>
+                        <th>Supply</th>
+                        <th class="num">Before GST</th>
+                        <th class="num">GST</th>
+                        <th class="num">TDS</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in v.Receipts)
+                    {
+                        <tr>
+                            <td><strong>@r.ClientName</strong></td>
+                            <td>@r.InvoiceDate.ToString("dd MMM yyyy")</td>
+                            <td>@(r.ReceivedDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                            <td>@r.ReceiptMode</td>
+                            <td>@(r.SupplyType == GstSupplyType.ExportZeroRated ? "Export" : "Domestic")</td>
+                            <td class="num">@FormatInr.Currency(r.AmountBeforeGst)</td>
+                            <td class="num">@FormatInr.Currency(r.GstAmount)</td>
+                            <td class="num">@FormatInr.Currency(r.TdsDeducted)</td>
+                            <td class="num">
+                                <form method="post" asp-page-handler="DeleteReceipt" style="display:inline;">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <button type="submit" class="btn btn-danger" style="padding:2px 7px; font-size:11px;">×</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="trace-meta" style="margin:0;">No consulting invoices recorded for TY @v.TaxYear.</p>
+    }
+</section>
+
+<div class="grid-2">
+    <section class="card">
+        <h2 class="card-title">Actual Expenses &amp; Depreciation</h2>
+        <form method="post" asp-page-handler="AddExpense" style="margin-bottom:12px;">
+            <div class="form-grid">
+                <div class="field"><label>Category</label><input name="category" required placeholder="Laptop, Software, Rent…" /></div>
+                <div class="field"><label>Date</label><input name="expenseDate" type="date" required value="@defaultDate" /></div>
+                <div class="field"><label>Amount (₹)</label><input name="amount" type="number" step="any" min="0" required value="0" /></div>
+                <div class="field" style="justify-content:end;"><label class="field-inline"><input type="checkbox" name="isDepreciation" value="true" /> Depreciation</label></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn">Add Expense</button></div>
+        </form>
+        @if (v.Expenses.Count > 0)
+        {
+            <table class="compact-table">
+                <thead><tr><th>Category</th><th>Date</th><th>Type</th><th class="num">Amount</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var e in v.Expenses)
+                    {
+                        <tr>
+                            <td>@e.Category</td>
+                            <td>@e.ExpenseDate.ToString("dd MMM yyyy")</td>
+                            <td>@(e.IsDepreciation ? "Depr." : "Expense")</td>
+                            <td class="num">@FormatInr.Currency(e.Amount)</td>
+                            <td class="num">
+                                <form method="post" asp-page-handler="DeleteExpense" style="display:inline;">
+                                    <input type="hidden" name="id" value="@e.Id" />
+                                    <button type="submit" class="btn btn-danger" style="padding:2px 7px; font-size:11px;">×</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <section class="card">
+        <h2 class="card-title">Other Income (Interest &amp; Dividends)</h2>
+        <form method="post" asp-page-handler="AddOtherIncome" style="margin-bottom:12px;">
+            <div class="form-grid">
+                <div class="field">
+                    <label>Type</label>
+                    <select name="type">
+                        <option value="SavingsInterest">Savings Interest</option>
+                        <option value="FdInterest">FD Interest</option>
+                        <option value="Dividend">Dividend</option>
+                        <option value="OtherSlab">Other (Slab Rate)</option>
+                    </select>
+                </div>
+                <div class="field"><label>Date</label><input name="date" type="date" required value="@defaultDate" /></div>
+                <div class="field"><label>Amount (₹)</label><input name="amount" type="number" step="any" min="0" required value="0" /></div>
+                <div class="field"><label>TDS (₹)</label><input name="tdsDeducted" type="number" step="any" min="0" value="0" /></div>
+                <div class="field"><label>Description</label><input name="description" placeholder="Bank / Company" /></div>
+            </div>
+            <div class="btn-row"><button type="submit" class="btn">Add Other Income</button></div>
+        </form>
+        @if (v.OtherIncomeEntries.Count > 0)
+        {
+            <table class="compact-table">
+                <thead><tr><th>Type</th><th>Description</th><th class="num">Amount</th><th class="num">TDS</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var o in v.OtherIncomeEntries)
+                    {
+                        <tr>
+                            <td>@o.Type</td>
+                            <td>@o.Description</td>
+                            <td class="num">@FormatInr.Currency(o.Amount)</td>
+                            <td class="num">@FormatInr.Currency(o.TdsDeducted)</td>
+                            <td class="num">
+                                <form method="post" asp-page-handler="DeleteOtherIncome" style="display:inline;">
+                                    <input type="hidden" name="id" value="@o.Id" />
+                                    <button type="submit" class="btn btn-danger" style="padding:2px 7px; font-size:11px;">×</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+</div>
+
+<section class="card">
+    <h2 class="card-title">Capital Gain Lots (M1 Base — full FIFO &amp; CSV import coming in M3)</h2>
+    <form method="post" asp-page-handler="AddCapitalGain" style="margin-bottom:12px;">
+        <div class="form-grid">
+            <div class="field">
+                <label>Category</label>
+                <select name="assetCategory">
+                    <option value="ListedEquity">Listed Equity</option>
+                    <option value="EquityMutualFund">Equity Mutual Fund</option>
+                    <option value="DebtMutualFund">Debt Mutual Fund</option>
+                    <option value="GoldOrOtherFund">Gold / Other Fund</option>
+                    <option value="UnlistedEquity">Unlisted Equity</option>
+                </select>
+            </div>
+            <div class="field"><label>Security / Fund</label><input name="securityName" required placeholder="Nifty 50 Index Fund" /></div>
+            <div class="field"><label>Buy Date</label><input name="buyDate" type="date" required value="@defaultDate" /></div>
+            <div class="field"><label>Sell Date</label><input name="sellDate" type="date" /></div>
+            <div class="field"><label>Buy Cost (₹)</label><input name="buyCost" type="number" step="any" min="0" value="0" /></div>
+            <div class="field"><label>Sale Value (₹)</label><input name="saleValue" type="number" step="any" min="0" value="0" /></div>
+            <div class="field"><label>Transfer Expenses (₹)</label><input name="transferExpenses" type="number" step="any" min="0" value="0" /></div>
+            <div class="field"><label>FMV 31 Jan 2018 (₹)</label><input name="fairMarketValue2018" type="number" step="any" min="0" /></div>
+        </div>
+        <div class="btn-row"><button type="submit" class="btn">Add Lot</button></div>
+    </form>
+    <form method="post" asp-page-handler="ImportCapitalGainsCsv" enctype="multipart/form-data" style="margin-bottom:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+        <input type="file" name="csvFile" accept=".csv,text/csv" />
+        <button type="submit" class="btn">Import CSV (Deduped)</button>
+        <span class="trace-meta">Format: AssetCategory,SecurityName,BuyDate,SellDate,BuyCost,SaleValue[,Fmv2018,Expenses,Units,Note]</span>
+    </form>
+    @if (v.CapitalGainLots.Count > 0)
+    {
+        <table class="compact-table">
+            <thead><tr><th>Security</th><th>Category</th><th>Buy</th><th>Sell</th><th class="num">Cost</th><th class="num">Sale</th><th class="num">Gain / Loss</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var l in v.CapitalGainLots)
+                {
+                    var gain = l.SellDate.HasValue ? l.SaleValue - l.BuyCost - l.TransferExpenses : 0m;
+                    <tr>
+                        <td><strong>@l.SecurityName</strong></td>
+                        <td>@l.AssetCategory</td>
+                        <td>@l.BuyDate.ToString("dd MMM yyyy")</td>
+                        <td>@(l.SellDate?.ToString("dd MMM yyyy") ?? "Held")</td>
+                        <td class="num">@FormatInr.Currency(l.BuyCost)</td>
+                        <td class="num">@FormatInr.Currency(l.SaleValue)</td>
+                        <td class="num" style="color:@(gain < 0 ? "var(--terra-dark)" : "var(--forest)");">@(l.SellDate.HasValue ? FormatInr.Currency(gain) : "—")</td>
+                        <td class="num">
+                            <form method="post" asp-page-handler="DeleteCapitalGain" style="display:inline;">
+                                <input type="hidden" name="id" value="@l.Id" />
+                                <button type="submit" class="btn btn-danger" style="padding:2px 7px; font-size:11px;">×</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</section>
+
+<section class="card">
+    <h2 class="card-title">Salaried Offer vs Consulting Contract Comparator</h2>
+    <form method="get" asp-page="/Income">
+        <div class="form-grid">
+            <div class="field"><label>Salaried Annual CTC (₹)</label><input name="offerCtc" type="number" step="any" min="0" value="@(Model.OfferComparison?.SalariedAnnualCtc ?? 5000000m)" /></div>
+            <div class="field"><label>Consulting Annual Contract (₹)</label><input name="contractAmount" type="number" step="any" min="0" value="@(Model.OfferComparison?.ConsultingAnnualContract ?? 5000000m)" /></div>
+            <div class="field"><label>Self-Funded Health Insurance (₹/yr)</label><input name="healthInsurance" type="number" step="any" min="0" value="@(Model.OfferComparison?.ConsultingInsuranceCost ?? 35000m)" /></div>
+        </div>
+        <div class="btn-row"><button type="submit" class="btn btn-primary">Compare</button></div>
+    </form>
+    @if (Model.OfferComparison is { } oc)
+    {
+        <div class="table-wrap" style="margin-top:12px;">
+            <table class="compact-table">
+                <thead><tr><th>Metric</th><th class="num">Salaried</th><th class="num">Consulting (Sec. 58)</th></tr></thead>
+                <tbody>
+                    <tr><td>Gross / Contract</td><td class="num">@FormatInr.Currency(oc.SalariedAnnualCtc)</td><td class="num">@FormatInr.Currency(oc.ConsultingAnnualContract)</td></tr>
+                    <tr><td>Tax (Recommended Regime)</td><td class="num">@FormatInr.Currency(oc.SalariedTax)</td><td class="num">@FormatInr.Currency(oc.ConsultingTax)</td></tr>
+                    <tr><td>PF / Gratuity / Insurance</td><td class="num">+PF @FormatInr.Currency(oc.SalariedEmployerPf) · +Grat @FormatInr.Currency(oc.SalariedGratuity)</td><td class="num">−Ins @FormatInr.Currency(oc.ConsultingInsuranceCost)</td></tr>
+                    <tr class="row-winner">
+                        <td>Total Annual Value</td>
+                        <td class="num">@FormatInr.Currency(oc.SalariedNetTakeHome)</td>
+                        <td class="num">@FormatInr.Currency(oc.ConsultingNetAfterBenefits)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="trace-meta" style="margin-bottom:0;">
+            Difference: <strong>@(oc.AdvantageConsulting >= 0 ? $"Consulting ahead by {FormatInr.Currency(oc.AdvantageConsulting)}/yr" : $"Salaried ahead by {FormatInr.Currency(-oc.AdvantageConsulting)}/yr")</strong> (confirm Sec. 58 eligibility &amp; GST obligations with your CA).
+        </p>
+    }
+</section>

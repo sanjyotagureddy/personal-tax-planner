@@ -1,0 +1,66 @@
+@page
+@model ReconcileModel
+@{
+    ViewData["Title"] = "Reconcile & CA Pack";
+    ViewData["ActivePage"] = "Reconcile";
+}
+
+<section class="card">
+    <h2 class="card-title">
+        <span>Form 16 / 26AS / AIS Reconciliation (TY @Model.TaxYear)</span>
+        <a asp-page-handler="ExportCaPack" class="btn btn-primary">Download Year-End CA Pack (CSV)</a>
+    </h2>
+    <p class="trace-meta" style="margin-top:0;">
+        Enter totals from your Form 16, Form 26AS, or AIS to spot every variance against your records in this app.
+    </p>
+    <form method="post" asp-page-handler="Compare">
+        <div class="form-grid">
+            <div class="field"><label>Gross Salary (₹)</label><input name="salaryGross" type="number" step="any" min="0" value="@Model.StatementTotals.SalaryGross" /></div>
+            <div class="field"><label>Consulting Receipts (₹)</label><input name="consultingReceipts" type="number" step="any" min="0" value="@Model.StatementTotals.ConsultingReceipts" /></div>
+            <div class="field"><label>Dividends (₹)</label><input name="dividends" type="number" step="any" min="0" value="@Model.StatementTotals.Dividends" /></div>
+            <div class="field"><label>Interest — Savings + FD (₹)</label><input name="interest" type="number" step="any" min="0" value="@Model.StatementTotals.Interest" /></div>
+            <div class="field"><label>Capital Gains Sale Value (₹)</label><input name="capitalGainsSaleValue" type="number" step="any" min="0" value="@Model.StatementTotals.CapitalGainsSaleValue" /></div>
+            <div class="field"><label>Total TDS Credited (₹)</label><input name="tdsTotal" type="number" step="any" min="0" value="@Model.StatementTotals.TdsTotal" /></div>
+        </div>
+        <div class="btn-row">
+            <button type="submit" class="btn btn-primary">Compare Against App Records</button>
+        </div>
+    </form>
+</section>
+
+@if (Model.Report is { } report)
+{
+    <section class="card">
+        <h2 class="card-title">
+            <span>Variance Report</span>
+            <span class="badge @(report.HasAnyMismatch ? "badge-draft" : "badge-verified")">
+                @(report.HasAnyMismatch ? "Differences Found" : "All Matched")
+            </span>
+        </h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Field</th>
+                        <th class="num">App Records</th>
+                        <th class="num">Form 16 / AIS</th>
+                        <th class="num">Difference</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var line in report.Lines)
+                    {
+                        <tr class="@(line.HasMismatch ? "" : "row-winner")">
+                            <td><strong>@line.Field</strong></td>
+                            <td class="num">@FormatInr.Currency(line.AppValue)</td>
+                            <td class="num">@FormatInr.Currency(line.StatementValue)</td>
+                            <td class="num" style="color:@(line.HasMismatch ? "var(--terra-dark)" : "var(--forest)");">@FormatInr.Currency(line.Difference)</td>
+                            <td><span class="badge @(line.HasMismatch ? "badge-draft" : "badge-verified")">@(line.HasMismatch ? "Mismatch" : "Match")</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
