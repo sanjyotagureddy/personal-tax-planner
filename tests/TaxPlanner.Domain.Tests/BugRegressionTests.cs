@@ -9,6 +9,88 @@ public sealed class BugRegressionTests
 {
     private static readonly TaxYear Ty2026 = TaxYear.Parse("2026-27");
 
+    [Theory]
+    [InlineData(19_000_000, 2_000_000)]
+    [InlineData(19_000_000, 40_000_000)]
+    public void Surcharge_SpecialGainsAloneCrossEnhancedThreshold_AllTaxIsCapped(
+        decimal ordinaryIncome, decimal gain)
+    {
+        var result = TaxEngine.Compare(new TaxCalculationInput(
+            Ty2026.ToString(), false, [], [], [], ordinaryIncome, 0m, 0m, TestRules.Load(),
+            CapitalGainLots: [new(AssetCategory.ListedEquity, "Stock",
+                new DateOnly(2026, 5, 1), new DateOnly(2026, 9, 1), 0m, gain)]));
+
+        foreach (var regime in new[] { result.NewRegime, result.OldRegime })
+            Assert.Equal((regime.TaxAfterRebate + regime.SpecialRateTax) * 0.15m, regime.Surcharge);
+    }
+
+    [Fact]
+    public void Surcharge_DividendsAloneCrossEnhancedThreshold_AllTaxIsCapped()
+    {
+        var result = TaxEngine.Compare(new TaxCalculationInput(
+            Ty2026.ToString(), false, [], [], [], 19_000_000m, 0m, 0m, TestRules.Load(),
+            OtherIncomeEntries: [new(OtherIncomeType.Dividend, new DateOnly(2026, 9, 1), 2_000_000m)]));
+
+        foreach (var regime in new[] { result.NewRegime, result.OldRegime })
+            Assert.Equal(regime.TaxAfterRebate * 0.15m, regime.Surcharge);
+    }
+
+    [Fact]
+    public void SurchargeMarginalRelief_SpecialRateOnly_UsesSpecialRateAtThreshold()
+    {
+        var result = TaxEngine.Compare(new TaxCalculationInput(
+            Ty2026.ToString(), false, [], [], [], 0m, 0m, 0m, TestRules.Load(),
+            IsResident: false,
+            CapitalGainLots: [new(AssetCategory.ListedEquity, "Stock",
+                new DateOnly(2026, 5, 1), new DateOnly(2026, 9, 1), 0m, 5_000_100m)]));
+
+        foreach (var regime in new[] { result.NewRegime, result.OldRegime })
+        {
+            Assert.Equal(99_922m, regime.SurchargeMarginalRelief);
+            Assert.Equal(1_040_104m, regime.TotalTaxRaw);
+        }
+    }
+
+    [Fact]
+    public void SurchargeMarginalRelief_MixedIncome_RetainsGainsAtThreshold()
+    {
+        var result = TaxEngine.Compare(new TaxCalculationInput(
+            Ty2026.ToString(), false, [], [], [], 4_000_100m, 0m, 0m, TestRules.Load(),
+            CapitalGainLots: [new(AssetCategory.ListedEquity, "Stock",
+                new DateOnly(2026, 5, 1), new DateOnly(2026, 9, 1), 0m, 1_000_000m)]));
+
+        Assert.Equal(97_933m, result.NewRegime.SurchargeMarginalRelief);
+        Assert.Equal(1_019_304m, result.NewRegime.TotalTaxRaw);
+    }
+
+    [Fact]
+    public void SurchargeMarginalRelief_OrdinaryIncomeCrossesTwoCrore_RetainsSpecialIncome()
+    {
+        var result = TaxEngine.Compare(new TaxCalculationInput(
+            Ty2026.ToString(), false, [], [], [], 20_000_100m, 0m, 0m, TestRules.Load(),
+            CapitalGainLots: [new(AssetCategory.ListedEquity, "Stock",
+                new DateOnly(2026, 5, 1), new DateOnly(2026, 9, 1), 0m, 1_000_000m)]));
+
+        Assert.Equal(557_937.5m, result.NewRegime.SurchargeMarginalRelief);
+        Assert.Equal(6_912_984m, result.NewRegime.TotalTaxRaw);
+    }
+
+    [Fact]
+    public void TakeHome_IncludesActualRealizedGainsAndOneOffIncome_NotTaxableGrandfatheredGain()
+    {
+        var result = TaxEngine.Compare(new TaxCalculationInput(
+            Ty2026.ToString(), false, [], [], [], 200_000m, 0m, 0m, TestRules.Load(),
+            CapitalGainLots: [
+                new(AssetCategory.ListedEquity, "Grandfathered", new DateOnly(2017, 1, 1),
+                    new DateOnly(2026, 9, 1), 100_000m, 1_000_000m, TransferExpenses: 10_000m, FairMarketValue2018: 600_000m),
+                new(AssetCategory.ListedEquity, "Loss", new DateOnly(2026, 5, 1),
+                    new DateOnly(2026, 9, 1), 100_000m, 50_000m),
+                new(AssetCategory.ListedEquity, "Unsold", new DateOnly(2026, 5, 1), null, 100_000m, 2_000_000m)]));
+
+        foreach (var regime in new[] { result.NewRegime, result.OldRegime })
+            Assert.Equal(1_040_000m - regime.TotalTaxRounded, regime.AnnualTakeHome);
+    }
+
     [Fact]
     public void OtherLtcgGoldFund_10LakhGain_Adds130000Tax()
     {

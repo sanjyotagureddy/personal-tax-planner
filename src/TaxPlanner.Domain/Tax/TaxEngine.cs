@@ -492,9 +492,12 @@ public static class TaxEngine
         decimal surchargeRate = 0m;
         decimal surcharge = 0m;
         decimal surchargeMr = 0m;
+        var specialRateIncome = taxableStcgEquity + taxableOtherLtcg + taxableLtcgEquity;
+        var cappedDividendIncome = Math.Min(dividendIncome, slabTaxableRounded);
+        var ordinaryIncome = Math.Max(0m, slabTaxableRounded - cappedDividendIncome);
         var matchedTier = config.SurchargeTiers
             .OrderByDescending(t => t.Threshold)
-            .FirstOrDefault(t => taxableRounded > t.Threshold);
+            .FirstOrDefault(t => (t.Rate > cgRule.SpecialRateSurchargeCap ? ordinaryIncome : taxableRounded) > t.Threshold);
 
         if (matchedTier is not null)
         {
@@ -508,19 +511,33 @@ public static class TaxEngine
 
             surcharge = (cappedPortionTax * effectiveCappedRate) + (uncappedPortionTax * surchargeRate);
 
-            var (_, taxAtThreshold) = ComputeSlabTax(matchedTier.Threshold, config.Slabs);
-            var totalAtThreshold = taxAtThreshold * (1m + matchedTier.PreviousRate);
-            var maxAllowedWithMr = totalAtThreshold + (taxableRounded - matchedTier.Threshold);
+            var incomeForTier = surchargeRate > cgRule.SpecialRateSurchargeCap ? ordinaryIncome : taxableRounded;
+            var excessIncome = incomeForTier - matchedTier.Threshold;
+            // Retain special-rate income at the threshold; remove the excess from ordinary income first.
+            var ordinaryAtThreshold = Math.Max(0m, ordinaryIncome - excessIncome);
+            var remainingReduction = Math.Max(0m, excessIncome - ordinaryIncome);
+            var dividendAtThreshold = Math.Max(0m, cappedDividendIncome - remainingReduction);
+            var specialAtThreshold = Math.Max(0m, specialRateIncome - Math.Max(0m, remainingReduction - cappedDividendIncome));
+            var specialTaxAtThreshold = specialRateIncome > 0m
+                ? specialRateTax * specialAtThreshold / specialRateIncome : 0m;
+            var slabAtThreshold = ordinaryAtThreshold + dividendAtThreshold;
+            var (_, taxAtThreshold) = ComputeSlabTax(slabAtThreshold, config.Slabs);
+            var dividendTaxAtThreshold = slabAtThreshold > 0m
+                ? taxAtThreshold * dividendAtThreshold / slabAtThreshold : 0m;
+            var totalAtThreshold = taxAtThreshold + specialTaxAtThreshold
+                + (taxAtThreshold - dividendTaxAtThreshold) * matchedTier.PreviousRate
+                + (dividendTaxAtThreshold + specialTaxAtThreshold) * Math.Min(matchedTier.PreviousRate, cgRule.SpecialRateSurchargeCap);
+            var maxAllowedWithMr = totalAtThreshold + excessIncome;
             if (taxBeforeSurcharge + surcharge > maxAllowedWithMr)
                 surchargeMr = (taxBeforeSurcharge + surcharge) - maxAllowedWithMr;
 
             trace.Add(new TraceNode(
                 "Surcharge",
                 surchargeRate > cgRule.SpecialRateSurchargeCap && cappedPortionTax > 0m
-                    ? string.Create(IndianFormat.Culture, $"15% cap on equity/dividend + {surchargeRate:P0} on remaining")
+                    ? string.Create(IndianFormat.Culture, $"15% cap on specified capital gains/dividend + {surchargeRate:P0} on remaining")
                     : string.Create(IndianFormat.Culture, $"Tax after rebate × {surchargeRate:P0}"),
                 string.Create(IndianFormat.Culture, $"₹{taxBeforeSurcharge:N2}"),
-                string.Create(IndianFormat.Culture, $"TI > ₹{matchedTier.Threshold:N0}"),
+                string.Create(IndianFormat.Culture, $"{(surchargeRate > cgRule.SpecialRateSurchargeCap ? "TI excluding specified gains/dividends" : "TI")} > ₹{matchedTier.Threshold:N0}"),
                 surchargeRate > cgRule.SpecialRateSurchargeCap && cappedPortionTax > 0m ? cgRule.SurchargeCapCitation : null,
                 surcharge));
 
@@ -529,7 +546,7 @@ public static class TaxEngine
                 trace.Add(new TraceNode(
                     "Surcharge Marginal Relief",
                     "(Tax + Surcharge) − (Tax at threshold + Excess over threshold)",
-                    string.Create(IndianFormat.Culture, $"Threshold ₹{matchedTier.Threshold:N0}, Excess ₹{taxableRounded - matchedTier.Threshold:N0}"),
+                    string.Create(IndianFormat.Culture, $"Threshold ₹{matchedTier.Threshold:N0}, Excess ₹{excessIncome:N0}"),
                     null,
                     null,
                     surchargeMr));
@@ -563,7 +580,10 @@ public static class TaxEngine
         var effectiveBase = summary.BaseSalaryGross + bonusIncome + consultingProfit + totalOtherSlabIncome + taxableStcgEquity + taxableOtherLtcg + taxableLtcgEquity;
         var effectiveRate = effectiveBase > 0m ? totalTaxRounded / effectiveBase : 0m;
         var consultingCash = consulting is null ? 0m : consulting.GrossReceipts - consulting.TotalExpenses;
+        var realizedGains = cgSummary?.ClassifiedLots
+            .Where(l => l.Lot.SellDate.HasValue).Sum(l => l.Lot.SaleValue - l.Lot.BuyCost - l.Lot.TransferExpenses) ?? 0m;
         var annualTakeHome = (summary.BaseSalaryGross + bonusIncome + consultingCash + otherEntriesTotal
+            + input.OtherTaxableIncome + realizedGains
             + properties.Sum(p => p.CashIncome))
             - summary.EmployeePf
             - summary.ProfessionalTaxAnnual

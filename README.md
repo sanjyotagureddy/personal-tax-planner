@@ -6,7 +6,7 @@ A private, locally operated, **non-SPA** web app for planning Indian salary stru
 
 ## Architecture
 
-Hybrid **Clean Architecture** (pure Domain core) + **Vertical Slice Architecture** + **lightweight CQRS** (hand-written `ICommandHandler` / `IQueryHandler`, no MediatR), running as a server-rendered **ASP.NET Core 10 Razor Pages + self-hosted HTMX + SQLite (Dapper)** MPA bound strictly to `127.0.0.1`.
+Hybrid **Clean Architecture** (pure Domain core) + **Vertical Slice Architecture** + **lightweight CQRS** (hand-written `ICommandHandler` / `IQueryHandler`, no MediatR), running as a server-rendered **ASP.NET Core 11 Razor Pages + self-hosted HTMX + SQLite (Dapper)** MPA bound strictly to `127.0.0.1`.
 
 ```text
 Browser (HTML + CSS + self-hosted HTMX; zero tax math, zero CDN calls)
@@ -61,6 +61,8 @@ On first launch, `DatabaseInitializer` runs SQLite migrations, registers all pro
 - Salary in-hand is displayed only when salary is an active source. Unticking Salary in the tax preview hides its in-hand panel without deleting saved salary records or excluding other selected income sources.
 - Property calculations apply ownership share, deduct municipal taxes and 30% of net annual value, then deduct interest. Old-regime cross-head property-loss set-off is capped at 200,000; new-regime cross-head loss set-off is disallowed. Carry-forward losses and automated expected-rent/vacancy valuation are not supported; enter the applicable gross annual value after checking with your CA. Do not claim the same interest again as a self-occupied home-loan deduction.
 - Rental inputs are included in each tax-year backup. Draft tax rules still require verification before filing.
+- Estimated take-home includes actual realized capital gains (sale value less original cost and transfer expenses), one-off income, and rental cash income. Tax exemptions, grandfathered costs and brought-forward losses affect tax, not this cash-income figure; it is not a bank-balance reconciliation.
+- Enhanced surcharge tiers use income excluding specified special-rate gains and dividends. Threshold marginal relief retains those income components and their tax rates, rather than taxing all threshold income at slab rates. Rule profiles remain Draft; these corrections do not certify their tax-year values.
 
 ## Build & Test
 
@@ -70,6 +72,8 @@ dotnet test personal-tax-planner.slnx
 ```
 
 Shared MSBuild settings live in `Directory.Build.props` (`net11.0`, `UseArtifactsOutput`, `TreatWarningsAsErrors`, `AnalysisLevel=latest-recommended`, `EnforceCodeStyleInBuild`), with NuGet versions centralized in `Directory.Packages.props`.
+
+GitHub Actions builds and tests a clean checkout using the SDK pinned in `global.json`.
 
 ## Adding a Feature Slice
 

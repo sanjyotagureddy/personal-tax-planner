@@ -325,8 +325,8 @@
     "TotalTaxRaw": 1496142.648,
     "TotalTaxRounded": 1496140,
     "EffectiveTaxRate": 0.2564346036399336897486490452,
-    "AnnualTakeHome": 4075752,
-    "MonthlyTakeHome": 339646,
+    "AnnualTakeHome": 4095752,
+    "MonthlyTakeHome": 341313,
     "TdsPaid": 300000,
     "TdsGap": 1196140,
     "Trace": [
@@ -517,8 +517,8 @@
     "TotalTaxRaw": 1335949.68,
     "TotalTaxRounded": 1335950,
     "EffectiveTaxRate": 0.2289784436835920520938599943,
-    "AnnualTakeHome": 4235942,
-    "MonthlyTakeHome": 352995,
+    "AnnualTakeHome": 4255942,
+    "MonthlyTakeHome": 354662,
     "TdsPaid": 300000,
     "TdsGap": 1035950,
     "Trace": [
